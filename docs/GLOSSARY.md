@@ -26,6 +26,10 @@ Plain meanings of the terms used in this project.
 | Random number generator | A formula whose outputs look random. The same start always gives the same outputs |
 | Seed | The number that starts a random number generator |
 | Stream | One independent sequence of random numbers, such as the one for placement |
+| Bit | One binary digit, 0 or 1 |
+| Double | JavaScript's normal number: 64 bits, about 16 decimal digits |
+| Unit in the last digit (ulp) | The gap between a double and the next one. Errors in math functions are measured in it |
+| Byte order | Which end of a number is stored first. Big-endian means the highest byte comes first |
 | Hash | A short fingerprint of some data. Any change to the data gives a different fingerprint |
 | Keyframe | A full snapshot inside a recording, so a jump does not replay everything |
 | Long-term support (LTS) | A version that keeps getting fixes for years |
