@@ -54,9 +54,11 @@ One entry per decision: the options, the choice and the reason. "OPEN" numbers r
 
 ### D-09 Pinned tools
 
-- **Options:** version ranges, or exact versions.
-- **Choice:** Node 24, an exact pnpm version and a committed lockfile. GitHub Actions installs from the lockfile without changing it.
-- **Reason:** every machine should run the same tools.
+- **Options:** version ranges, or exact versions. For Node, 24 or 26.
+- **Choice:** Node 26, an exact pnpm version and a committed lockfile. The exact numbers are in `package.json`, and GitHub Actions will read them from there and install from the lockfile without changing it.
+- **Reason:** every machine should run the same tools. Node 26 is the current long-term support version and is already installed on the development machine.
+- **Changed on December 25, 2026:** this entry first said Node 24.
+- **Still open:** the pin is 26.5.0, the installed version, from July 8, 2026. Long-term support started later, with 26.13.0 on October 28, and four releases since 26.5.0 are marked as security releases. Moving to 26.15.1 means updating Node on the development machine, so the owner decides.
 
 ## Decided by the builder
 
@@ -76,7 +78,7 @@ One entry per decision: the options, the choice and the reason. "OPEN" numbers r
 
 - **Options:** ESLint with Prettier, or one combined tool such as Biome.
 - **Choice:** ESLint and Prettier, with Vitest for unit tests and Playwright for browser tests.
-- **Reason:** ESLint and Prettier both have plugins for Astro files, and ESLint makes it easy to ban specific functions in `engine/`.
+- **Reason:** ESLint and Prettier both have plugins for Astro files, and ESLint makes it easy to ban specific functions in `engine/`. The code rules are TypeScript's strict mode plus the recommended type-aware checks.
 
 ### D-13 Replay method (OPEN-10, decided)
 
@@ -95,6 +97,6 @@ One entry per decision: the options, the choice and the reason. "OPEN" numbers r
 - **R-1 M0 finish line.** The plan states it twice. The stricter version counts: the same hash in Node and three browsers, not only the same result twice.
 - **R-2 Numbers on the site.** Published results come from `bench/results.json`. Live counters are computed on the page at that moment. Nothing is typed by hand.
 - **R-3 What the result hash covers.** Everything except measured times. Run times differ between identical runs, so including them would break the comparison.
-- **R-4 Banned math in `engine/`.** The JavaScript standard allows small differences in `Math.exp`, `log`, `sin`, `cos`, `pow`, `hypot` and the `**` operator, so the linter bans all of them, not only `Math.random`. `Math.sqrt` is exact and allowed.
+- **R-4 Banned math in `engine/`.** The JavaScript standard allows small differences in `Math.exp`, `log`, `sin`, `cos`, `pow`, `hypot` and the `**` operator, so banning only `Math.random` is not enough. The linter allows a short list of exact functions, such as `Math.sqrt` and `Math.floor`, and refuses the rest of `Math`. Clock reads are refused too. No comment can switch these rules off.
 
 Still open: whether logic optimization and gate mapping count as core files everywhere in the plan (settle before M2), and the sign of clock skew in the slack formula (settle in M3).

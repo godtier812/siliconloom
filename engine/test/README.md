@@ -1,3 +1,3 @@
 # engine/test
 
-Planned for M0: automatic tests for the engine, including the saved hashes that every browser must match.
+Automatic tests. Today they check the guards that keep engine code repeatable. The saved hashes that every browser must match are planned for M0.

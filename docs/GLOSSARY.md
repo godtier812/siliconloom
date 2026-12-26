@@ -19,9 +19,13 @@ Plain meanings of the terms used in this project.
 | Package manager | A program that installs packages and keeps track of their versions |
 | Lockfile | A list of the exact version of every installed package |
 | Linter | A program that reads code and flags banned or risky patterns |
+| Workspace | Several packages that live in one repo and can use each other |
+| Type | A label that says what kind of value something is, so mistakes show up before the code runs |
+| Test runner | A program that runs all the tests and reports which passed |
 | Formatter | A program that gives all code the same layout |
 | Hash | A short fingerprint of some data. Any change to the data gives a different fingerprint |
 | Keyframe | A full snapshot inside a recording, so a jump does not replay everything |
+| Long-term support (LTS) | A version that keeps getting fixes for years |
 | GitHub Actions | A GitHub service that runs a project's tests on every push |
 
 ## Chips and algorithms

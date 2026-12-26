@@ -47,4 +47,11 @@ For each step: say what and why, write a failing test, build the smallest thing 
 
 ## Commands
 
-None yet. M0 step 2 adds the tools and the commands to run them.
+| Command | What it does |
+| --- | --- |
+| `pnpm install --frozen-lockfile` | Installs the exact versions in the lockfile |
+| `pnpm check` | Runs the linter, the type checker and the format check |
+| `pnpm test` | Runs all tests |
+| `pnpm format` | Fixes the layout of the code |
+
+Import local TypeScript files with their `.ts` ending. Tests named `*.node.test.ts` need Node and will not run in browsers.

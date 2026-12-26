@@ -6,21 +6,23 @@ Updated December 25, 2026. Current milestone: **M0, skeleton**.
 
 - Git ignores the local notes in `private/`.
 - The folder plan, working rules and project documents are in place.
+- The tools are installed at exact versions. An install with a different Node version is refused.
+- The linter refuses random numbers, inexact math and clock reads in `engine/src`. The type checker refuses the page, timers and files there. Tests check each of these guards.
 
-There is no code yet, so there is nothing to run.
+The engine itself is still empty. To check the project, run `pnpm install --frozen-lockfile`, then `pnpm check`, then `pnpm test`.
 
 ## What is broken
 
-Nothing known.
+Nothing known. The pinned Node version, 26.5.0, is behind the newest 26 release. See D-09 in `DECISIONS.md`.
 
 ## Next step
 
-**M0 step 2, tools:** pin Node 24 and an exact pnpm version, set up strict TypeScript, the linter, the formatter and the test runner, and commit the lockfile.
+**M0 step 3, seeded random numbers:** write `engine/src/core/random.ts`, an integer-only generator with a separate stream for each stage.
 
 ## M0 steps
 
 - [x] 1. Repo, ignore rule, folders and documents
-- [ ] 2. Tools
+- [x] 2. Tools
 - [ ] 3. Seeded random numbers
 - [ ] 4. Repeatable math
 - [ ] 5. Hashing, saved expected hashes and the event log
