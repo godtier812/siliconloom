@@ -8,7 +8,7 @@ One entry per decision: the options, the choice and the reason. "OPEN" numbers r
 
 - **Options:** keep the working name, or rename.
 - **Choice:** SiliconLoom in titles and text, `siliconloom` for the repo, package names and URLs. Never "Loom" alone.
-- **Reason:** the working name was already used by an npm package and several GitHub projects. On December 25, 2026, `siliconloom` was free on npm, and this repo was the only GitHub match. The owner avoids "Loom" because another circuit compiler uses that name (not checked independently).
+- **Reason:** the working name was already used by an npm package and several GitHub projects. On December 25, 2026, `siliconloom` was free on npm, and this repo was the only GitHub match. As for "Loom": an open-source chip language and compiler used that name from September 2024 until November 16, 2026, when it became [Bok](https://github.com/broccolimicro/bok). Its old address, `broccolimicro/loom`, now redirects there. Older links and mentions still say Loom, so the short form would confuse people.
 
 ### D-02 License
 

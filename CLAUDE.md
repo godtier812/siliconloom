@@ -7,7 +7,7 @@ The full instructions are in `private/MASTER_PROMPT.md`, with background facts i
 ## Settings
 
 - Current milestone: **M0**. Never work beyond it.
-- Name: **SiliconLoom** in titles and text, `siliconloom` for the repo, package names and URLs. Never shorten it to "Loom". Another circuit compiler uses that name.
+- Name: **SiliconLoom** in titles and text, `siliconloom` for the repo, package names and URLs. Never shorten it to "Loom". Another circuit compiler had that name until November 2026.
 - Core algorithms (placement, routing, logic optimization, gate mapping, timing): the owner writes them. Provide typed stubs, failing tests and hints. Give full code only when asked, and never show the reference solution unasked.
 - Factory process: SKY130 only until version 1.0.
 - Language: TypeScript. WebAssembly only after profiling.
