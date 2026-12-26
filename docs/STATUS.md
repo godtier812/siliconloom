@@ -11,7 +11,8 @@ Updated December 25, 2026. Current milestone: **M0, skeleton**.
 - Seeded random numbers work, in `engine/src/core/random.ts`. They match the generator's published outputs, each stage can have its own stream, and picks from a range are even. So far this is tested in Node only.
 - `exp`, `log`, `sin` and `cos` work, in `engine/src/core/math.ts`. On every input in a table of correct answers they are off by less than one unit in the last digit. Run `pnpm math:errors` for the worst cases. Raw results are saved for comparing browsers, which is planned for step 7.
 - Hashing works, in `engine/src/core/hash.ts`. A result has exactly one form in bytes, and its SHA-256 matches the published test values and Node's own version.
-- The event log works, in `engine/src/core/eventlog.ts`. A jump to any time gives the same state as playing from the start, and a damaged or cut-off log is refused. So far only a small test algorithm uses it. Run `pnpm log:measure` for memory and jump times.
+- The event log works, in `engine/src/core/eventlog.ts`. A jump to any time gives the same state as playing from the start, and a damaged or cut-off log is refused. Run `pnpm log:measure` for memory and jump times.
+- A toy algorithm works, in `engine/src/toy/`: settling dots. It is not a chip stage. It uses the random streams, all four math functions, the hash and the event log together. Its hashes are saved for comparing browsers. Run `pnpm toy:show` to see its results.
 
 No chip stage exists yet. To check the project, run `pnpm install --frozen-lockfile`, then `pnpm check`, then `pnpm test`.
 
@@ -21,7 +22,7 @@ Nothing known.
 
 ## Next step
 
-**M0 step 6, the toy algorithm:** settling dots, in `engine/src/toy/`.
+**M0 step 7:** run the same tests in Chromium, Firefox and WebKit.
 
 ## M0 steps
 
@@ -30,7 +31,7 @@ Nothing known.
 - [x] 3. Seeded random numbers
 - [x] 4. Repeatable math, with saved raw results
 - [x] 5. Hashing and the event log
-- [ ] 6. Toy algorithm: settling dots
+- [x] 6. Toy algorithm: settling dots
 - [ ] 7. The same tests in Chromium, Firefox and WebKit
 - [ ] 8. One page with a time scrubber
 - [ ] 9. GitHub Actions

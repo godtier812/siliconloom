@@ -10,3 +10,4 @@ What changed in each release. Nothing has been released yet.
 - Add `exp`, `log`, `sin` and `cos` built from basic arithmetic, a table of correct answers, and saved raw results.
 - Add a hash for results: SHA-256 over one exact form in bytes.
 - Add an event log with a snapshot every 1024 events by default. It can jump to any time, and it refuses damaged recordings.
+- Add a toy algorithm, settling dots, that uses all of these together. It is not a chip stage.

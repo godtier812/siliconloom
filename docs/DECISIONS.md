@@ -69,6 +69,17 @@ One entry per decision: the options, the choice and the reason. "OPEN" numbers r
 - **Choice:** 1024 by default. Every log stores its own spacing, and the player only uses that one, so older logs still open if the default changes.
 - **Reason:** with 1024, the snapshots are a small part of the log, and even the longest jump is far shorter than one screen frame.
 
+### D-22 How the toy works
+
+- **Options for moving:** always drift toward the ring, or try random moves and keep some of them by chance.
+- **Choice:** dots only drift. Chance decides where they start and whose turn it is, never whether a move is kept. The toy stops after a fixed number of steps and never looks at a clock.
+- **Reason:** keeping moves by chance is the heart of placement, which the owner writes in M1. The toy should not give that away.
+- **Options for the hash:** only the final whole-number positions, or also the exact values from before rounding.
+- **Choice:** both, as two hashes. The exact values are the start and the ring place of every dot, and every move before it is rounded.
+- **Reason:** in a trial with one math function off by one unit in the last digit on every call, the final positions never changed, but the exact values did.
+- **Limit:** if a single `log` result is off by that much, the square root after it hides the difference about half the time. The saved math results compare `log` directly (D-07).
+- **Details chosen by the builder:** the moves are hashed before they are added to a position, because adding a small number to a large one drops its last digits. The seed is not part of the hash. Otherwise two seeds would always give two hashes, even if the seed had no effect.
+
 ## Decided by the builder
 
 ### D-10 Package manager (OPEN-09, decided)
@@ -160,3 +171,4 @@ Still open: whether logic optimization and gate mapping count as core files ever
 | Date | New or changed results | Reason |
 | --- | --- | --- |
 | 2026-12-25 | exp: 10895 of 10895, log: 10904 of 10904, sin: 11026 of 11026, cos: 11026 of 11026 | First version, saved when the four functions were written (M0 step 4) |
+| 2026-12-25 | toy: 6 of 6 seeds | First version of the settling dots toy (M0 step 6) |

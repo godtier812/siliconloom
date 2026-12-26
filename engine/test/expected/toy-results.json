@@ -1,0 +1,27 @@
+{
+  "about": "Toy: settling dots, not a chip stage. Hashes of the final positions and of the exact values before rounding. Written only by pnpm expected:update.",
+  "seed 1": {
+    "positions": "ba0a541ef05217873d6754def15335e4871bc26412645fa0878a06e990e0fc82",
+    "exact": "ee57fe5247eb1fdc7cf06fb0476691415e34e329e6bde1b7ff6f5c1197e7f067"
+  },
+  "seed 2": {
+    "positions": "c40ecab4e6da9ec69f9780eb1c65a8b32acb13bca1f91450a309c3e9bceab9cc",
+    "exact": "9234b2bdb3d4c921184e4436b77d3abcdb17e7f8bc2e25c0d46a6bc5acf7b7a1"
+  },
+  "seed 3": {
+    "positions": "a446e74727c14aadcbace35d3f034974a063d7b6699c0a23b22d3c2bd1ea0467",
+    "exact": "cd9361fad1605aa498a532fbecfd2dfe8639f1dce79b062d308bf48cd113e64f"
+  },
+  "seed 4": {
+    "positions": "89f5b8ef63e09242b3de652cf5d95950841a73477204b8de21894f1a3efe7bce",
+    "exact": "76d3fdab001e8471565498ece74baa9073401cefc548cadb7f6f28d2e6126c4e"
+  },
+  "seed 5": {
+    "positions": "0d9fd5340dd78789ef1f77e7a6466ee4cd708dcc08129ef4e7465532774a9598",
+    "exact": "94865be1ddc1af5de2d55f6f31bc1d4d81e37c05a520f1ec6e42561728d991a1"
+  },
+  "seed 9007199254740991": {
+    "positions": "69605a4fae73b8898ae696c8a317d5b1cb9a4cb58e677429804e341aa933928b",
+    "exact": "78a1e99b1645ef14f0aa907e7c3f32318930466121c9b32f365a4a8a0768fa3d"
+  }
+}

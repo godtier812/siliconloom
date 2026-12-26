@@ -34,6 +34,8 @@ Plain meanings of the terms used in this project.
 | SHA-256 | A published standard hash. Its result is 256 bits, written as 64 hex digits |
 | Type tag | A small number in front of some data that says what kind of data it is |
 | Format version | A number that says which rules were used to write some data |
+| Toy algorithm | A small stand-in that tests the shared tools. It is not part of any chip |
+| Rounding | Replacing a number by the nearest whole one. It can hide tiny differences |
 | Event log | A recording of every change an algorithm made, in order |
 | Replay | Carrying out recorded events again to rebuild what happened |
 | Snapshot (keyframe) | A full copy of the state inside a recording, so a jump does not replay everything |
