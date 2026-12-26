@@ -95,6 +95,19 @@ One entry per decision: the options, the choice and the reason. "OPEN" numbers r
 - **Choice:** SHA-256, written with integer math inside the engine.
 - **Reason:** it has published test values and can be checked against Node's own version. The browser's built-in version is a browser feature, which the engine may not use.
 
+### D-15 Random number generator
+
+- **Options:** Philox4x32-10, Mersenne Twister, PCG32 or xoshiro128**.
+- **Choice:** Philox4x32-10, by Salmon, Moraes, Dror and Shaw (2011). The seed is its key. Its counter holds the stream name and the block number.
+- **Reason:** two independent sources publish reference outputs for it, the authors' Random123 library and the C++ standard draft. It needs only 32-bit integer math. For one seed, two streams can never share a block of output, because the scramble is one-to-one. That is a guarantee and not only a small chance.
+- **Cost:** stream names are limited to 12 characters, and a stream repeats after 2^34 draws.
+
+### D-16 Picking from a range
+
+- **Options:** the remainder of a draw, or the remainder after throwing away the uneven part.
+- **Choice:** throw away draws at or above the largest multiple of the range that fits in 2^32, then take the remainder.
+- **Reason:** plain remainders favor small results. The effect is tiny for small ranges, but for a range of 3 x 2^30, half of the results land in the lowest third.
+
 ## How unclear parts of the plan are read
 
 - **R-1 M0 finish line.** The plan states it twice. The stricter version counts: the same hash in Node and three browsers, not only the same result twice.

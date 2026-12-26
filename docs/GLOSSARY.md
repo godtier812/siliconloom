@@ -23,6 +23,9 @@ Plain meanings of the terms used in this project.
 | Type | A label that says what kind of value something is, so mistakes show up before the code runs |
 | Test runner | A program that runs all the tests and reports which passed |
 | Formatter | A program that gives all code the same layout |
+| Random number generator | A formula whose outputs look random. The same start always gives the same outputs |
+| Seed | The number that starts a random number generator |
+| Stream | One independent sequence of random numbers, such as the one for placement |
 | Hash | A short fingerprint of some data. Any change to the data gives a different fingerprint |
 | Keyframe | A full snapshot inside a recording, so a jump does not replay everything |
 | Long-term support (LTS) | A version that keeps getting fixes for years |

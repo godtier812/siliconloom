@@ -1,3 +1,3 @@
 # core
 
-Planned for M0: the basics every stage shares, such as IDs, units, random numbers, repeatable math, hashing, the event log and errors.
+The basics every stage will share. Seeded random numbers work today. IDs, units, repeatable math, hashing, the event log and errors are planned for M0.

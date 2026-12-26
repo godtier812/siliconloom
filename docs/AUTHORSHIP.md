@@ -21,5 +21,14 @@ For these files, AI will provide typed stubs, tests and hints. This table will n
 | `LICENSE` | Apache 2.0 text, added by GitHub |
 | Folder plan, working rules and documents | Claude Code (Claude Opus 5.6), following the owner's plan and decisions |
 | Tool settings and the tests for the engine's guards | Claude Code (Claude Opus 5.6) |
+| `engine/src/core/random.ts` and its tests | Claude Code (Claude Opus 5.6) |
 
 Commits made with AI help say so in their last line.
+
+## Borrowed work
+
+| What | Source | How it is used |
+| --- | --- | --- |
+| Philox4x32-10 random number generator | J. K. Salmon, M. A. Moraes, R. O. Dror and D. E. Shaw, "Parallel Random Numbers: As Easy as 1, 2, 3" (SC11, 2011) | Our own code for the published method |
+| Philox constants and three reference outputs | [Random123](https://github.com/DEShawResearch/random123), copyright 2010-2012, D. E. Shaw Research, BSD 3-clause license | In `random.ts` and its tests |
+| One more Philox reference output | [C++ standard draft](https://github.com/cplusplus/draft), section on predefined random number engines | In the tests |
