@@ -26,6 +26,20 @@ The same tests run in Node, Chromium, Firefox and WebKit. That is less than "eve
 - Playwright's Firefox is also a patched build. Its Chromium is a small build without a window, not the Chrome that people install.
 - So far, all four run on one kind of computer only: macOS with an ARM processor.
 
+The page has its own limits:
+
+- Nobody has tested it on a real phone or in Safari itself. The tests use screens of phone size in the three test browsers. A real swipe runs in Chromium only, because Playwright cannot swipe in the other two.
+- Nobody has tried it with a screen reader. The tests only check the names and values that a screen reader would read.
+- The commands have run on macOS only. On Windows, `pnpm build`, `pnpm preview`, `pnpm dev` and `pnpm check` probably fail, because they set a variable in a way that its usual command line does not understand.
+
+## What the toy page simplifies
+
+- **The cloth rounds the counters.** One stitch stands for 10 or 20 dots, and one column for 25 to 250 steps, depending on the size of the screen. A group with very few dots may not show at all.
+- **The dots stop near the ring, not on it.** Every turn covers a part of the way that is left, and the run ends after a fixed number of steps. For some seeds, a few dots are still more than 2% away at the end.
+- **The four groups, from far to at the ring, are the page's choice.** The engine knows nothing about them. "At the ring" means at most 2% of the ring's radius away, not exactly on it.
+- **The pink thread is only a drawing aid.** On larger screens, it joins dots that are close to the ring, in their order around it. The algorithm makes no connections.
+- **Colors can look alike.** With some kinds of color blindness, two neighboring colors are close. The counters therefore have names, and in the picture the distance to the ring shows the same thing as the color.
+
 ## Not modeled
 
 Aging, electromigration, package effects, statistical variation and layout-dependent effects. There are no plans to model them.

@@ -54,11 +54,14 @@ For each step: say what and why, write a failing test, build the smallest thing 
 | `pnpm test` | Runs all tests in Node |
 | `pnpm exec playwright install --only-shell chromium firefox webkit` | Downloads the three test browsers. Needed once per Playwright version |
 | `pnpm test:browsers` | Runs the same tests in Chromium, Firefox and WebKit |
+| `pnpm test:page` | Builds the page and tests it in Chromium, Firefox and WebKit |
+| `pnpm build`, then `pnpm preview` | Builds the page, then shows it at http://localhost:4321 |
+| `pnpm dev` | Shows the page while you edit it |
 | `pnpm format` | Fixes the layout of the code |
 | `pnpm math:errors` | Prints the worst error of each math function |
-| `pnpm math:compare` | Counts how often the built-in math functions differ between Node and the browsers |
+| `pnpm math:compare` | Counts how often the built-in math functions differ between Node and the browsers, and saves the counts in `bench/results.json` |
 | `pnpm toy:show` | Prints the results of the toy algorithm, settling dots |
 | `pnpm log:measure` | Measures the event log's memory and jump time for several snapshot spacings |
 | `pnpm expected:update --reason "..."` | Saves new expected results. **Owner only** |
 
-Import local TypeScript files with their `.ts` ending. Tests named `*.node.test.ts` need Node and will not run in browsers.
+Import local TypeScript files with their `.ts` ending. Tests named `*.node.test.ts` need Node and will not run in browsers. Tests named `*.spec.ts` drive the built page and run with `pnpm test:page`.

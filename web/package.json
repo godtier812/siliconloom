@@ -2,10 +2,20 @@
   "name": "@siliconloom/web",
   "version": "0.0.0",
   "private": true,
-  "description": "The website. No code yet.",
+  "description": "The website. So far one page, which shows a toy.",
   "license": "Apache-2.0",
   "type": "module",
+  "scripts": {
+    "dev": "ASTRO_TELEMETRY_DISABLED=1 astro dev",
+    "build": "ASTRO_TELEMETRY_DISABLED=1 astro build",
+    "preview": "ASTRO_TELEMETRY_DISABLED=1 astro preview",
+    "types": "ASTRO_TELEMETRY_DISABLED=1 astro check"
+  },
   "dependencies": {
     "@siliconloom/engine": "workspace:*"
+  },
+  "devDependencies": {
+    "@astrojs/check": "0.9.12",
+    "astro": "7.5.3"
   }
 }

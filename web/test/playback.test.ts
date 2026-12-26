@@ -1,0 +1,100 @@
+import { expect, test } from "vitest";
+import { Playback, STEPS_PER_SECOND, STILL_TIME, WAIT } from "../src/toy/playback.ts";
+import { parseSeed } from "../src/toy/seed.ts";
+
+const LENGTH = 5000;
+
+test("the time follows the clock and the speed, and stops at the end", () => {
+  const playback = new Playback(LENGTH);
+  playback.play();
+  playback.advance(100);
+  expect(playback.time).toBe(Math.floor(STEPS_PER_SECOND / 10));
+  playback.speed = 0.1;
+  const before = playback.time;
+  for (let i = 0; i < 10; i++) playback.advance(100);
+  expect(Math.abs(playback.time - before - STEPS_PER_SECOND / 10)).toBeLessThanOrEqual(1);
+  playback.speed = 4;
+  for (let i = 0; i < 100; i++) playback.advance(100);
+  expect(playback.time).toBe(LENGTH);
+  expect(playback.playing).toBe(false);
+});
+
+test("the frame rate does not change how far it gets", () => {
+  const times = [4, 7, 16.7, 33.3].map((milliseconds) => {
+    const playback = new Playback(LENGTH);
+    playback.speed = 0.25;
+    playback.play();
+    for (let passed = 0; passed < 2000; passed += milliseconds) playback.advance(milliseconds);
+    return playback.time;
+  });
+  const expected = 2 * 0.25 * STEPS_PER_SECOND;
+  for (const time of times) expect(Math.abs(time - expected)).toBeLessThanOrEqual(6);
+});
+
+test("a long break, such as a hidden tab, does not skip ahead", () => {
+  const playback = new Playback(LENGTH);
+  playback.play();
+  playback.advance(60_000);
+  expect(playback.time).toBeLessThanOrEqual(STEPS_PER_SECOND / 10);
+});
+
+test("playing again from the end starts over", () => {
+  const playback = new Playback(LENGTH);
+  playback.jump(LENGTH);
+  playback.play();
+  expect([playback.time, playback.playing]).toEqual([0, true]);
+});
+
+test("a jump lands on a whole step inside the run, and pauses", () => {
+  const playback = new Playback(LENGTH);
+  playback.play();
+  playback.jump(12.6);
+  expect([playback.time, playback.playing]).toEqual([13, false]);
+  playback.jump(-5);
+  expect(playback.time).toBe(0);
+  playback.jump(1e9);
+  expect(playback.time).toBe(LENGTH);
+});
+
+test("after a pause it goes on from the same step", () => {
+  const playback = new Playback(LENGTH);
+  playback.play();
+  playback.advance(50);
+  playback.pause();
+  const { time } = playback;
+  playback.advance(1000);
+  expect(playback.time).toBe(time);
+});
+
+test("a first run waits a moment, so the start can be seen", () => {
+  const playback = new Playback(LENGTH);
+  playback.play({ wait: true });
+  for (let passed = 0; passed < WAIT; passed += 50) playback.advance(50);
+  expect([playback.time, playback.playing]).toEqual([0, true]);
+  playback.advance(50);
+  expect(playback.time).toBeGreaterThan(0);
+});
+
+test("with less motion it shows two still pictures per second, at the same overall speed", () => {
+  const playback = new Playback(LENGTH);
+  playback.stills = true;
+  playback.play();
+  const seen = new Set<number>();
+  for (let i = 0; i < 200; i++) {
+    playback.advance(10);
+    seen.add(playback.time);
+  }
+  expect(STILL_TIME).toBe(500);
+  expect(seen.size).toBe(5); // the start, then four pictures in two seconds
+  expect(playback.time).toBe(2 * STEPS_PER_SECOND);
+});
+
+test("a seed is a whole number that the engine can hold exactly", () => {
+  expect(parseSeed("0")).toBe(0);
+  expect(parseSeed(" 42 ")).toBe(42);
+  expect(parseSeed("007")).toBe(7);
+  expect(parseSeed("9007199254740991")).toBe(Number.MAX_SAFE_INTEGER);
+  for (const bad of ["", " ", "-1", "1.5", "1e3", "0x10", "abc", "1 2", "9007199254740992"]) {
+    expect([bad, parseSeed(bad)]).toEqual([bad, undefined]);
+  }
+});

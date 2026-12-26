@@ -44,6 +44,12 @@ Plain meanings of the terms used in this project.
 | Replay | Carrying out recorded events again to rebuild what happened |
 | Snapshot (keyframe) | A full copy of the state inside a recording, so a jump does not replay everything |
 | Checksum | A hash stored next to some data, so damage can be noticed later |
+| Canvas | An area of a web page that a program draws on, pixel by pixel |
+| Pixel density | How many real screen pixels make up one layout pixel. Many phones have 3 |
+| Time scrubber | A bar you drag to move through a recording, as in a video player |
+| Reduced motion | A setting in the operating system that asks apps and websites to avoid animation |
+| Metadata | Hidden text in a page, such as the description that search engines and link previews show |
+| Astro | A tool that turns page files into a finished website |
 | Long-term support (LTS) | A version that keeps getting fixes for years |
 | GitHub Actions | A GitHub service that runs a project's tests on every push |
 

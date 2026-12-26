@@ -1,0 +1,208 @@
+---
+/** TOY PAGE. The only page so far. It shows the settling dots toy, which is not a chip stage. */
+import { TOY_DOTS, TOY_STEPS } from "@siliconloom/engine";
+import results from "../../../bench/results.json";
+import b612License from "../fonts/b612-mono/OFL.txt?url";
+import jostLicense from "../fonts/jost/OFL.txt?url";
+import jost from "../fonts/jost/jost-latin-wght-normal.woff2?url";
+import "../styles/site.css";
+import { GROUPS } from "../toy/replay.ts";
+
+const write = (number: number) => number.toLocaleString("en-US");
+const { versions, inputs, different } = results.builtInMath;
+const title = "Toy: settling dots | SiliconLoom";
+const description = `A toy, not a chip stage: ${TOY_DOTS} dots move toward a ring, and every step can be replayed. SiliconLoom is in early development. Its chip stages are not built yet.`;
+const colors = ["--far", "--near", "--close", "--there"];
+const icon = { width: 24, height: 24, viewBox: "0 0 24 24", "aria-hidden": "true" } as const;
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:type" content="website" />
+    <meta name="theme-color" content="#0a0b0f" />
+    <link rel="icon" type="image/svg+xml" href={`${import.meta.env.BASE_URL}favicon.svg`} />
+    <link rel="preload" as="font" type="font/woff2" href={jost} crossorigin />
+  </head>
+  <body>
+    <header>
+      <div>
+        <b>SiliconLoom</b>
+        <small>planned chip compiler</small>
+      </div>
+      <span>This is a toy. No chip stage is built yet.</span>
+    </header>
+    <main>
+      {/* Shown after a moment, unless the script has started. */}
+      <p id="problem" role="alert">
+        The toy runs in your browser with JavaScript, but its script did not start.
+      </p>
+
+      <section id="player" aria-label="Replay of the toy">
+        <div class="intro">
+          <h1>Toy: settling dots</h1>
+          <p>{TOY_DOTS} dots start at random places. Step by step, they move closer to the ring.</p>
+        </div>
+
+        <canvas id="picture" role="img" aria-label="The dots and the ring"></canvas>
+
+        <div class="counters">
+          <p>Still to go, in percent of the ring's radius</p>
+          <ul>
+            {GROUPS.map(({ name, range }, i) => (
+              <li style={`--group: var(${colors[i]})`}>
+                <b data-count></b>
+                <span>{name}</span>
+                <small>{range}</small>
+              </li>
+            ))}
+          </ul>
+        </div>
+
+        <div class="notes">
+          <p class="note">The line behind each dot shows where it came from.</p>
+          <p class="note" id="pink" style="--line: var(--pink)">
+            The pink thread only shows the order of the dots, once they are close to the ring. It is
+            not a connection that the algorithm made.
+          </p>
+        </div>
+
+        <p class="note about-cloth">The cloth shows these counts over time. Drag it to replay.</p>
+        <div
+          id="timeline"
+          role="slider"
+          tabindex="0"
+          aria-label="Step"
+          aria-valuemin="0"
+          aria-valuemax={TOY_STEPS}
+          aria-valuenow="0"
+          aria-describedby="stitch"
+        >
+          <canvas id="cloth" aria-hidden="true"></canvas>
+          <div id="handle">
+            <svg width="26" height="72" viewBox="0 0 26 72" aria-hidden="true">
+              <path fill="#ece6d8" d="M13 0Q30 36 13 72Q-4 36 13 0Z"></path>
+              <ellipse fill="#0a0b0f" cx="13" cy="36" rx="2.6" ry="13"></ellipse>
+            </svg>
+          </div>
+        </div>
+
+        <form id="controls" novalidate>
+          <button id="play" type="button">
+            <svg class="play" {...icon}>
+              <path d="M7 4.5v15l12-7.5z"></path>
+            </svg>
+            <svg class="pause" {...icon}>
+              <path d="M6 5h4.2v14H6zM13.8 5H18v14h-4.2z"></path>
+            </svg>
+            <span id="play-label">Play</span>
+          </button>
+          <button id="back" type="button" aria-label="One step back">
+            <svg {...icon}>
+              <path d="M17 5v14L7.5 12zM5 5h2v14H5z"></path>
+            </svg>
+          </button>
+          <button id="next" type="button" aria-label="One step forward">
+            <svg {...icon}>
+              <path d="M7 5v14l9.5-7zM17 5h2v14h-2z"></path>
+            </svg>
+          </button>
+          <label>
+            Speed
+            <select id="speed" autocomplete="off">
+              <option value="0.02">0.02x</option>
+              <option value="0.1">0.1x</option>
+              <option value="0.25">0.25x</option>
+              <option value="0.5">0.5x</option>
+              <option value="1" selected>
+                1x
+              </option>
+              <option value="2">2x</option>
+              <option value="4">4x</option>
+            </select>
+          </label>
+          <label>
+            Seed
+            <input
+              id="seed"
+              value="1"
+              inputmode="numeric"
+              autocomplete="off"
+              aria-describedby="seed-problem"
+            />
+          </label>
+          <button type="submit">Run</button>
+          <p id="seed-problem" role="alert"></p>
+          <div class="now">
+            <b id="step"></b>
+            <span id="there"></span> <span id="turn"></span>
+          </div>
+        </form>
+        <p class="note" id="stitch"></p>
+      </section>
+
+      <div class="details">
+        <section class="hash" aria-labelledby="about-hash">
+          <h2 id="about-hash">Hash of the finished run</h2>
+          <canvas id="square" aria-hidden="true"></canvas>
+          <div>
+            <p id="verdict" aria-live="polite">
+              Not checked yet.
+            </p>
+            <p id="hash"></p>
+          </div>
+          <p class="note">
+            A hash is a fingerprint: the same seed must always give the same one. This one is of the
+            final positions. The exact values before rounding have a second one, and "same" means
+            that both match. The woven square is the hash as a picture: an upright stitch is a 1, a
+            flat one is a 0.
+          </p>
+          <p class="note">
+            The seed decides where the dots start and whose turn it is. Try one with a saved result:
+          </p>
+          <div id="saved-seeds"></div>
+        </section>
+
+        <section aria-labelledby="about-math">
+          <h2 id="about-math">Why our own math</h2>
+          <p id="math">
+            The built-in <code>exp</code>, <code>log</code>, <code>sin</code> and <code>cos</code>
+            {` of Node ${versions.node}, Chromium ${versions.chromium}, Firefox ${versions.firefox} and WebKit ${versions.webkit} disagree on ${write(different)} of ${write(inputs)} test inputs, so SiliconLoom has its own, translated from Sun's fdlibm, which give the same results in all four.`}
+          </p>
+        </section>
+
+        <section aria-labelledby="about-keys">
+          <h2 id="about-keys">Keyboard</h2>
+          <p class="note">
+            Click the cloth, or press Tab until it has a white outline (Option and Tab in Safari).
+            Then:
+          </p>
+          <dl class="note">
+            <dt>Space</dt>
+            <dd>play or pause</dd>
+            <dt>Left, Right</dt>
+            <dd>one step</dd>
+            <dt>Page Up, Page Down</dt>
+            <dd>100 steps</dd>
+            <dt>Home, End</dt>
+            <dd>first or last step</dd>
+          </dl>
+        </section>
+      </div>
+    </main>
+    <footer>
+      SiliconLoom is planned as a chip compiler for the browser. This toy only tests the tools that
+      its stages will share: random numbers, math, the recording and the hash. Fonts: Jost (
+      <a href={jostLicense}>license</a>) and B612 Mono (<a href={b612License}>license</a>).
+    </footer>
+    <script>
+      import "../toy/page.ts";
+    </script>
+  </body>
+</html>

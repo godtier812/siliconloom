@@ -80,6 +80,13 @@ One entry per decision: the options, the choice and the reason. "OPEN" numbers r
 - **Limit:** if a single `log` result is off by that much, the square root after it hides the difference about half the time. The saved math results compare `log` directly (D-07).
 - **Details chosen by the builder:** the moves are hashed before they are added to a position, because adding a small number to a large one drops its last digits. The seed is not part of the hash. Otherwise two seeds would always give two hashes, even if the seed had no effect.
 
+### D-24 Look of the toy page (OPEN-17, first part decided)
+
+- **Options:** look A, "Thread", where the timeline is a cloth that gets woven as time passes, or look B, "Layers", where four counters show how far the dots still have to go.
+- **Choice:** look A with B's four counters. Short captions explain the cloth, the woven hash and the pink thread. Phones get thinner threads and large buttons.
+- **Reason:** the cloth fits the name, and the counters say in plain numbers what is happening. Someone new should understand the page within 10 seconds.
+- **Still open:** the colors of chip layers, which first matter in M1.
+
 ## Decided by the builder
 
 ### D-10 Package manager (OPEN-09, decided)
@@ -162,6 +169,32 @@ One entry per decision: the options, the choice and the reason. "OPEN" numbers r
 - **Reason:** there is only one set of tests and saved results, so the places cannot drift apart. Two commands keep the quick check free of browsers.
 - **Versions:** each Playwright version comes with one fixed version of each browser, so the exact version in `package.json` pins the browsers too.
 - **If one browser differs:** the test names the first input that differs, with the saved and the actual bits. The engine gets fixed. The saved results do not change to make a browser pass (D-08).
+
+### D-25 How the page is built
+
+- **Choice:** Astro writes one finished HTML page, plus one script without an interface framework. The fonts are files in this repo, so the page loads nothing from other websites. Astro's usage reports are off in every command.
+- **Tests:** `pnpm test:page` builds the page and drives it in the three browsers with Playwright's own test runner, which is already part of the installed package.
+
+### D-26 What the page shows
+
+- **One meaning per color.** Blue, teal, green and gold always mean how far a dot still has to go: in the dots, their trails, the counters and the cloth. Look A first used two colors for dots that start inside and outside the ring, which would have clashed with the counters.
+- **Limits of the four groups:** 25%, 10% and 2% of the ring's radius. With these, dots change groups all through the run.
+- **The first run starts by itself** after a short wait and takes 8 seconds, so the page explains itself. Whoever asked their system for reduced motion sees the finished run instead, and Play then shows two still pictures per second.
+- **The cloth shows the four counters over time**, and only for the past. In look A, a stitch had the color of the last dot that had a turn there. Two AI models that saw only screenshots, as stand-ins for new visitors, read it as the counters anyway, and the first caption for it was wrong for many stitches. So the cloth now is what it looks like.
+- **The pink thread joins two dots only once both are close to the ring.** In look A it joined all dots from the start and hid them in the opening picture. Phones have no pink thread, because its short pieces looked like a mistake there.
+
+### D-27 Keys, mouse and touch on the page
+
+- **Keys** work only while the cloth or a button has the focus. Everywhere else, Space and the arrow keys still scroll the page.
+- **Touch:** a finger moves the time after a tap, or once it has gone 8 pixels sideways. Up and down always scrolls the page.
+- **Screen readers** get at most one update per second while the run plays.
+
+### D-28 Where the page's numbers come from
+
+- **Published counts** come from `bench/results.json`, written by `pnpm math:compare` together with the versions of Node and the browsers. A test fails if these are no longer the pinned versions.
+- **The saved hashes** come from the same file that the engine tests use. The page runs the toy, computes its hashes and compares both of them with that file.
+- **Everything else** is computed on the page at that moment. Every position comes from the recording. The place that each dot is heading for comes from the run's result, because the recording does not hold it.
+- **Before the script has started**, or if it cannot start, the page shows no numbers of a run and says why.
 
 ## How unclear parts of the plan are read
 

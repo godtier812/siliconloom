@@ -1,7 +1,7 @@
 import { playwright } from "@vitest/browser-playwright";
 import { configDefaults, defineConfig } from "vitest/config";
 
-const include = ["engine/test/**/*.test.ts"];
+const include = ["engine/test/**/*.test.ts", "web/test/**/*.test.ts"];
 
 // The same tests run in four places. Only the ones that need Node itself stay out of the browsers.
 export default defineConfig({
