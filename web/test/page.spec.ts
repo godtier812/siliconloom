@@ -567,14 +567,17 @@ test.describe("on a phone", () => {
     await finger("pointerup", 195, 20);
   });
 
-  test("a real swipe up on the cloth scrolls the page", async ({ page, browserName }) => {
+  test("a real swipe up on the cloth scrolls the page, and one sideways moves the time", async ({
+    page,
+    browserName,
+  }) => {
     test.skip(browserName !== "chromium", "Playwright can only swipe for real in Chromium");
     await openPaused(page);
     const box = (await timeline(page).boundingBox())!;
     const client = await page.context().newCDPSession(page);
     // One finger: down, 15 small moves, up. Input.synthesizeScrollGesture does this in one command,
     // but with "touch" it scrolled no page at all on Linux, not even an empty one (Chromium 161).
-    const swipe = async (xDistance: number, yDistance: number) => {
+    const drag = async (xDistance: number, yDistance: number) => {
       const touch = (type: "touchStart" | "touchMove", part: number) =>
         client.send("Input.dispatchTouchEvent", {
           type,
@@ -582,20 +585,26 @@ test.describe("on a phone", () => {
         });
       await touch("touchStart", 0);
       for (let i = 1; i <= 15; i++) await touch("touchMove", i / 15);
-      await client.send("Input.dispatchTouchEvent", { type: "touchEnd", touchPoints: [] });
     };
+    const lift = () =>
+      client.send("Input.dispatchTouchEvent", { type: "touchEnd", touchPoints: [] });
     // The page glides on after the swipe. So wait until the scroll has ended, up to 5 seconds.
     const limit = { timeout: 5000 };
     await page.evaluate(() =>
       addEventListener("scrollend", () => (document.body.dataset.scrolled = String(scrollY))),
     );
     const scrolled = async () => Number(await page.locator("body").getAttribute("data-scrolled"));
-    await swipe(0, -150);
+    await drag(0, -150);
+    await lift();
     await expect.poll(scrolled, limit).toBeGreaterThan(80);
     expect(await stepOf(page)).toBe(0);
     await page.evaluate(() => scrollTo(0, 0));
-    await swipe(90, 0);
-    await expect.poll(() => stepOf(page), limit).toBeGreaterThan(2500);
+    // The step must follow the finger, so check it before the finger lifts. Lifting works like a
+    // tap: it goes to that place even if dragging does nothing. 30 pixels on each side are empty.
+    const end = Math.round(((200 + 90 - 30) / (box.width - 60)) * TOY_STEPS);
+    await drag(90, 0);
+    await expect.poll(() => stepOf(page), limit).toBe(end);
+    await lift();
     // Two frames later, so that a scroll that has just begun is seen too
     const position = page.evaluate(
       () =>
@@ -604,6 +613,7 @@ test.describe("on a phone", () => {
         ),
     );
     expect(await position).toBe(0);
+    expect(await stepOf(page)).toBe(end);
   });
 });
 
