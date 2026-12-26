@@ -572,22 +572,38 @@ test.describe("on a phone", () => {
     await openPaused(page);
     const box = (await timeline(page).boundingBox())!;
     const client = await page.context().newCDPSession(page);
-    const swipe = (xDistance: number, yDistance: number) =>
-      client.send("Input.synthesizeScrollGesture", {
-        x: box.x + 200,
-        y: box.y + 30,
-        xDistance,
-        yDistance,
-        gestureSourceType: "touch",
-        speed: 600,
-      });
+    // One finger: down, 15 small moves, up. Input.synthesizeScrollGesture does this in one command,
+    // but with "touch" it scrolled no page at all on Linux, not even an empty one (Chromium 161).
+    const swipe = async (xDistance: number, yDistance: number) => {
+      const touch = (type: "touchStart" | "touchMove", part: number) =>
+        client.send("Input.dispatchTouchEvent", {
+          type,
+          touchPoints: [{ x: box.x + 200 + xDistance * part, y: box.y + 30 + yDistance * part }],
+        });
+      await touch("touchStart", 0);
+      for (let i = 1; i <= 15; i++) await touch("touchMove", i / 15);
+      await client.send("Input.dispatchTouchEvent", { type: "touchEnd", touchPoints: [] });
+    };
+    // The page glides on after the swipe. So wait until the scroll has ended, up to 5 seconds.
+    const limit = { timeout: 5000 };
+    await page.evaluate(() =>
+      addEventListener("scrollend", () => (document.body.dataset.scrolled = String(scrollY))),
+    );
+    const scrolled = async () => Number(await page.locator("body").getAttribute("data-scrolled"));
     await swipe(0, -150);
-    expect(await page.evaluate(() => scrollY)).toBeGreaterThan(80);
+    await expect.poll(scrolled, limit).toBeGreaterThan(80);
     expect(await stepOf(page)).toBe(0);
     await page.evaluate(() => scrollTo(0, 0));
     await swipe(90, 0);
-    expect(await stepOf(page)).toBeGreaterThan(2500);
-    expect(await page.evaluate(() => scrollY)).toBe(0);
+    await expect.poll(() => stepOf(page), limit).toBeGreaterThan(2500);
+    // Two frames later, so that a scroll that has just begun is seen too
+    const position = page.evaluate(
+      () =>
+        new Promise((done) =>
+          requestAnimationFrame(() => requestAnimationFrame(() => done(scrollY))),
+        ),
+    );
+    expect(await position).toBe(0);
   });
 });
 
