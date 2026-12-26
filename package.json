@@ -29,6 +29,7 @@
     "test": "vitest run --project node",
     "test:browsers": "vitest run --project chromium --project firefox --project webkit",
     "math:errors": "node scripts/math-errors.ts",
+    "math:compare": "node scripts/compare-math.ts",
     "toy:show": "node scripts/show-toy.ts",
     "log:measure": "node scripts/measure-eventlog.ts",
     "expected:update": "node scripts/update-expected.ts"

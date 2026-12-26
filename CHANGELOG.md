@@ -12,3 +12,4 @@ What changed in each release. Nothing has been released yet.
 - Add an event log with a snapshot every 1024 events by default. It can jump to any time, and it refuses damaged recordings.
 - Add a toy algorithm, settling dots, that uses all of these together. It is not a chip stage.
 - Run the engine tests in Chromium, Firefox and WebKit too, against the same saved results.
+- Add a command that counts how often the built-in math functions differ between Node and those browsers.

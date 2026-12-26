@@ -13,7 +13,7 @@ Updated December 25, 2026. Current milestone: **M0, skeleton**.
 - Hashing works, in `engine/src/core/hash.ts`. A result has exactly one form in bytes, and its SHA-256 matches the published test values and Node's own version.
 - The event log works, in `engine/src/core/eventlog.ts`. A jump to any time gives the same state as playing from the start, and a damaged or cut-off log is refused. Run `pnpm log:measure` for memory and jump times.
 - A toy algorithm works, in `engine/src/toy/`: settling dots. It is not a chip stage. It uses the random streams, all four math functions, the hash and the event log together. Its hashes are saved too. Run `pnpm toy:show` to see its results.
-- The same engine tests pass in Node, Chromium, Firefox and WebKit, against the same saved results. Only the tests that need Node itself stay out of the browsers. [LIMITS.md](LIMITS.md) says what this does not cover, such as Safari itself.
+- The same engine tests pass in Node, Chromium, Firefox and WebKit, against the same saved results. Only the tests that need Node itself stay out of the browsers. [LIMITS.md](LIMITS.md) says what this does not cover, such as Safari itself. Run `pnpm math:compare` to see how often the built-in math functions, which the engine avoids, differ between the four.
 
 No chip stage exists yet. To check the project, run `pnpm install --frozen-lockfile`, then `pnpm check`, then `pnpm test`. For the browsers, run `pnpm exec playwright install --only-shell chromium firefox webkit` once, then `pnpm test:browsers`.
 

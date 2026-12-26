@@ -56,6 +56,7 @@ For each step: say what and why, write a failing test, build the smallest thing 
 | `pnpm test:browsers` | Runs the same tests in Chromium, Firefox and WebKit |
 | `pnpm format` | Fixes the layout of the code |
 | `pnpm math:errors` | Prints the worst error of each math function |
+| `pnpm math:compare` | Counts how often the built-in math functions differ between Node and the browsers |
 | `pnpm toy:show` | Prints the results of the toy algorithm, settling dots |
 | `pnpm log:measure` | Measures the event log's memory and jump time for several snapshot spacings |
 | `pnpm expected:update --reason "..."` | Saves new expected results. **Owner only** |
