@@ -1,3 +1,3 @@
 # workflows
 
-Planned for M0: instructions that make GitHub run the tests on every push.
+`checks.yml` makes GitHub run every check and test on each push. It has not run yet: the first push is still to come.

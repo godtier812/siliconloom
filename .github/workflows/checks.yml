@@ -1,0 +1,70 @@
+# Runs every check and test on each push. It only reads the repo: it saves nothing and publishes nothing.
+# engine/test/workflow.node.test.ts checks the rules that this file must follow.
+name: Checks
+
+on: push
+
+permissions:
+  contents: read # needed to download a private repo, and nothing more
+
+jobs:
+  checks:
+    name: Lint, types, Node tests and site build
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - name: Download the repo
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Install the exact Node version
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: .github/node-version
+          package-manager-cache: false
+      - name: Install the exact pnpm version
+        run: npm install --global "$(node -p "require('./package.json').packageManager.split('+')[0]")"
+      - name: Install the packages from the lockfile
+        run: pnpm install --frozen-lockfile
+      - name: Lint
+        run: pnpm lint
+      - name: Types
+        run: pnpm types
+      - name: Format
+        run: pnpm format:check
+      - name: Tests in Node
+        run: pnpm test
+      - name: Site build
+        run: pnpm build
+      - name: No file in the repo has changed
+        if: always()
+        run: git add --intent-to-add . && git diff --exit-code
+
+  browsers:
+    name: Tests in Chromium, Firefox and WebKit
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - name: Download the repo
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Install the exact Node version
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: .github/node-version
+          package-manager-cache: false
+      - name: Install the exact pnpm version
+        run: npm install --global "$(node -p "require('./package.json').packageManager.split('+')[0]")"
+      - name: Install the packages from the lockfile
+        run: pnpm install --frozen-lockfile
+      - name: Download the three browsers
+        run: pnpm exec playwright install --with-deps --only-shell chromium firefox webkit
+      - name: The same tests in the three browsers
+        run: pnpm test:browsers
+      - name: Page tests
+        if: success() || failure() # also when a test above has failed
+        run: pnpm test:page
+      - name: No file in the repo has changed
+        if: always()
+        run: git add --intent-to-add . && git diff --exit-code

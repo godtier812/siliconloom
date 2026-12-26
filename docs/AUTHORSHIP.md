@@ -20,7 +20,7 @@ For these files, AI will provide typed stubs, tests and hints. This table will n
 | --- | --- |
 | `LICENSE` | Apache 2.0 text, added by GitHub |
 | Folder plan, working rules and documents | Claude Code (Claude Opus 5.6), following the owner's plan and decisions |
-| Tool settings and the tests for the engine's guards | Claude Code (Claude Opus 5.6) |
+| Tool settings, the GitHub Actions workflow and the tests that guard them and the engine | Claude Code (Claude Opus 5.6) |
 | The page in `web/`, its design and its tests. The owner chose the look from two sketches | Claude Code (Claude Opus 5.6) |
 | `random.ts`, `math.ts`, `hash.ts` and `eventlog.ts` in `engine/src/core`, the toy in `engine/src/toy`, their tests and the scripts | Claude Code (Claude Opus 5.6) |
 

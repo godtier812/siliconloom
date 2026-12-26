@@ -24,7 +24,7 @@ Nothing known.
 
 ## Next step
 
-**M0 step 9:** GitHub Actions, which will run every check and test on each push.
+**M0 step 9:** GitHub Actions. The workflow that will run every check and test on each push is written, in `.github/workflows/checks.yml`. It has not run on GitHub yet.
 
 ## M0 steps
 

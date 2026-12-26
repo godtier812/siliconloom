@@ -57,7 +57,7 @@ One entry per decision: the options, the choice and the reason. "OPEN" numbers r
 - **Options:** exact versions everywhere, or a range for people and exact versions for automation. For Node, 24 or 26.
 - **Choice:**
   - *People who install the project:* any Node 26 from 26.15.1 up. The range is in `package.json`, and an install with any other version is refused.
-  - *GitHub Actions:* exactly the version in `.github/node-version`, now 26.15.1. The workflow is planned for M0 step 9.
+  - *GitHub Actions:* exactly the version in `.github/node-version`, now 26.15.1. The workflow is `.github/workflows/checks.yml`.
   - *Everyone:* an exact pnpm version and a committed lockfile, which automation will never change.
 - **Reason:** an exact Node version for everyone blocks people who installed a security update, which is the wrong thing to punish. Automation still needs one exact version, so that a red test means our code changed and not Node. A range is safe here because the engine avoids the math that may differ between versions, and tests compare its results.
 - **Why 26.15.1:** Node 26 is the current long-term support line, and this was its newest release on December 25, 2026. It includes the security releases that 26.5.0 lacks.
@@ -195,6 +195,17 @@ One entry per decision: the options, the choice and the reason. "OPEN" numbers r
 - **The saved hashes** come from the same file that the engine tests use. The page runs the toy, computes its hashes and compares both of them with that file.
 - **Everything else** is computed on the page at that moment. Every position comes from the recording. The place that each dot is heading for comes from the run's result, because the recording does not hold it.
 - **Before the script has started**, or if it cannot start, the page shows no numbers of a run and says why.
+
+### D-29 How GitHub Actions runs the checks
+
+- **Options for the machine:** Linux, macOS or Windows, on GitHub's computers.
+- **Choice:** Ubuntu 24.04 with an x64 processor. The project is developed on macOS with an ARM processor, so this adds a second system and a second kind of processor. It is also the cheapest choice while the repo is private.
+- **Options for the layout:** one long job, or two jobs side by side.
+- **Choice:** two jobs. One runs the linter, the types, the format check, the Node tests and the site build. The other runs the tests in the three browsers and the page tests. If one fails, the other still reports.
+- **Rights:** the workflow may only read the repo. It has no secrets and a time limit for each job. Only two outside actions are used, both by GitHub, and each is pinned to an exact commit, because a version name can be moved to other code later.
+- **Versions:** Node comes from `.github/node-version`, pnpm from `package.json`, and packages from the lockfile. The Ubuntu image and its system libraries are not pinned. GitHub updates them.
+- **Saved results:** nothing in the workflow writes them. `pnpm expected:update` and `pnpm math:compare` refuse to run in automation, and each job fails if any file in the repo has changed.
+- **If Linux gives a different result:** the engine gets fixed. The saved results do not change to make Linux pass (D-08).
 
 ## How unclear parts of the plan are read
 

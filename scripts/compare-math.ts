@@ -3,11 +3,17 @@
  * over the same inputs as the saved math results. The engine never uses these built-in functions.
  *
  * Writes the counts to bench/results.json, with the versions they belong to. The website reads them.
+ * Only a person may run it, so that published numbers never change by themselves.
  */
 import { existsSync, readFileSync, writeFileSync } from "node:fs";
 import { chromium, firefox, webkit } from "playwright";
 import { type FunctionName, fromBits, names, toBits } from "../engine/test/core/math-errors.ts";
 import { inputs } from "../engine/test/core/math-results.ts";
+
+if (process.env["CI"] || process.env["GITHUB_ACTIONS"]) {
+  console.error("Published numbers change only by hand, never in automation.");
+  process.exit(1);
+}
 
 /** Takes inputs and gives results as raw bits. Playwright sends this into each browser as text. */
 function builtIn({ name, inputBits }: { name: FunctionName; inputBits: string[] }): string[] {

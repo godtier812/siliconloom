@@ -52,6 +52,11 @@ Plain meanings of the terms used in this project.
 | Astro | A tool that turns page files into a finished website |
 | Long-term support (LTS) | A version that keeps getting fixes for years |
 | GitHub Actions | A GitHub service that runs a project's tests on every push |
+| Workflow | A file that tells GitHub Actions what to run, and when |
+| Job | One part of a workflow. Each job gets its own fresh computer |
+| Runner | The computer that carries out a job |
+| Action | A ready-made step that someone published for workflows, such as downloading the repo |
+| Secret (GitHub) | A password or key that GitHub stores for workflows. This project has none |
 
 ## Chips and algorithms
 
