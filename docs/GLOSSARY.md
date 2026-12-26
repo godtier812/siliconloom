@@ -31,6 +31,9 @@ Plain meanings of the terms used in this project.
 | Unit in the last digit (ulp) | The gap between a double and the next one. Errors in math functions are measured in it |
 | Byte order | Which end of a number is stored first. Big-endian means the highest byte comes first |
 | Hash | A short fingerprint of some data. Any change to the data gives a different fingerprint |
+| SHA-256 | A published standard hash. Its result is 256 bits, written as 64 hex digits |
+| Type tag | A small number in front of some data that says what kind of data it is |
+| Format version | A number that says which rules were used to write some data |
 | Keyframe | A full snapshot inside a recording, so a jump does not replay everything |
 | Long-term support (LTS) | A version that keeps getting fixes for years |
 | GitHub Actions | A GitHub service that runs a project's tests on every push |

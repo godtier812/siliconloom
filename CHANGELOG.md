@@ -8,3 +8,4 @@ What changed in each release. Nothing has been released yet.
 - Add pinned tools, strict type checking, and lint rules that keep engine results repeatable.
 - Add seeded random numbers with a separate stream for each stage.
 - Add `exp`, `log`, `sin` and `cos` built from basic arithmetic, a table of correct answers, and saved raw results.
+- Add a hash for results: SHA-256 over one exact form in bytes.

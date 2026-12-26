@@ -43,7 +43,7 @@ One entry per decision: the options, the choice and the reason. "OPEN" numbers r
 ### D-07 Raw math outputs are compared too
 
 - **Options:** compare only the toy's result, or also the math itself.
-- **Choice:** also hash the raw 64-bit outputs of `exp`, `log`, `sin` and `cos` over a large fixed set of inputs, in Node and all three browsers.
+- **Choice:** also compare the raw 64-bit outputs of `exp`, `log`, `sin` and `cos` over a large fixed set of inputs, in Node and all three browsers. The outputs themselves are saved, not only a hash of them, so a failure shows which input differs.
 - **Reason:** dot positions are rounded, and rounding can hide a difference in the last digits.
 
 ### D-08 Saved results change only on purpose
@@ -120,6 +120,16 @@ One entry per decision: the options, the choice and the reason. "OPEN" numbers r
 - **Options:** Node's own Math functions, or a table from high-precision tools.
 - **Choice:** a table of correct answers, saved with the script that makes it. The script works out each answer with two unrelated methods and stops if they disagree. It includes the worst inputs found by a search through eleven million random inputs per function.
 - **Reason:** Node's functions give nearly the same results as fdlibm, including its rounding errors, so they cannot reveal a shared mistake.
+
+### D-19 How a result becomes bytes
+
+- **Options:** hash its JSON text, or define our own form in bytes.
+- **Choice:** our own form, version 1. A format version comes first. Every value starts with a type tag, every list and text starts with its length, record fields are sorted by name, and the highest byte comes first. The top of `engine/src/core/hash.ts` lists every tag.
+- **Reason:** different results must never turn into the same bytes. Without lengths, `["ab", "c"]` and `["a", "bc"]` would. JSON has a similar problem with numbers: it writes -0 as 0, and NaN as null.
+- **-0 and 0 are different.** The promise is "the same down to the last byte", and their bits differ. If one browser gives 0 and another gives -0, they did not do the same calculation, and the hash should show it.
+- **NaN is refused.** It has many bit patterns, and the JavaScript standard lets each browser pick one. In a result it always means an earlier mistake. The error names the place, such as `gates[1].x`.
+- **Also refused:** anything without one clear form, such as missing values, functions, dates and class instances. Infinity is allowed.
+- **Cost:** any change to these rules changes every hash, so it needs a new version number.
 
 ## How unclear parts of the plan are read
 

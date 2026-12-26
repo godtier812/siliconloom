@@ -21,7 +21,7 @@ For these files, AI will provide typed stubs, tests and hints. This table will n
 | `LICENSE` | Apache 2.0 text, added by GitHub |
 | Folder plan, working rules and documents | Claude Code (Claude Opus 5.6), following the owner's plan and decisions |
 | Tool settings and the tests for the engine's guards | Claude Code (Claude Opus 5.6) |
-| `engine/src/core/random.ts`, `engine/src/core/math.ts`, their tests and the scripts | Claude Code (Claude Opus 5.6) |
+| `random.ts`, `math.ts` and `hash.ts` in `engine/src/core`, their tests and the scripts | Claude Code (Claude Opus 5.6) |
 
 Commits made with AI help say so in their last line.
 
@@ -34,4 +34,6 @@ Commits made with AI help say so in their last line.
 | One more Philox reference output | [C++ standard draft](https://github.com/cplusplus/draft), section on predefined random number engines | In the tests |
 | `exp`, `log`, `sin` and `cos` | [fdlibm](https://netlib.org/fdlibm), copyright 1993 and 2004, Sun Microsystems, Inc. Freely usable if its notice is kept | Translated to TypeScript in `math.ts`, which carries both notices |
 | A simpler last step for `cos` | [FreeBSD's copy of fdlibm](https://github.com/freebsd/freebsd-src/blob/main/lib/msun/src/k_cos.c), same Sun notice | In `math.ts` |
+| SHA-256 | [FIPS 180-4](https://csrc.nist.gov/pubs/fips/180-4/upd1/final), Secure Hash Standard, NIST | Our own code for the published method, in `hash.ts` |
+| SHA-256 test values | NIST's [Cryptographic Algorithm Validation Program](https://csrc.nist.gov/projects/cryptographic-algorithm-validation-program/secure-hashing), and the test program in [RFC 6234](https://www.rfc-editor.org/info/rfc6234) | In the tests |
 | Correct answers for the math tests | Made with [mpmath](https://mpmath.org) 1.4.1 and Python's `decimal`. Worst inputs found with MPFR 4.2.2 | Only the numbers they produced |
