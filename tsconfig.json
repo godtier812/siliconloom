@@ -1,6 +1,7 @@
 {
   // Covers the setup files in the project root and the scripts. Each package has its own settings.
+  // "dom" is here because Playwright's types mention page elements. The engine does not get it.
   "extends": "./tsconfig.base.json",
-  "compilerOptions": { "lib": ["es2024"], "types": ["node"] },
+  "compilerOptions": { "lib": ["es2024", "dom"], "types": ["node"] },
   "include": ["*.config.ts", "scripts/**/*.ts"]
 }

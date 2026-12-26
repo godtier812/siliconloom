@@ -10,6 +10,10 @@ test.each(names)("%s gives exactly the saved 64 bits for every input", (name) =>
   expect(actual.length).toBeGreaterThan(10000);
 
   const different = actual.flatMap((bits, i) => (bits === expected[i] ? [] : [i]));
-  const x = inputs(name)[different[0]];
-  expect(different.length, `first at ${name}(${x}), input bits ${toBits(x)}`).toBe(0);
+  const first = different[0];
+  const x = inputs(name)[first];
+  expect(
+    different.length,
+    `first at ${name}(${x}), input bits ${toBits(x)}: saved ${expected[first]}, got ${actual[first]}`,
+  ).toBe(0);
 });

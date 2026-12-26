@@ -22,6 +22,10 @@ Plain meanings of the terms used in this project.
 | Workspace | Several packages that live in one repo and can use each other |
 | Type | A label that says what kind of value something is, so mistakes show up before the code runs |
 | Test runner | A program that runs all the tests and reports which passed |
+| Browser engine | The part of a browser that runs JavaScript and draws pages. Chromium, Firefox and WebKit each have their own |
+| WebKit | The browser engine that Safari is built on |
+| Playwright | A tool that downloads browsers and controls them from code |
+| Headless | Running a browser without showing a window |
 | Formatter | A program that gives all code the same layout |
 | Random number generator | A formula whose outputs look random. The same start always gives the same outputs |
 | Seed | The number that starts a random number generator |

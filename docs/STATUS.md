@@ -8,13 +8,14 @@ Updated December 25, 2026. Current milestone: **M0, skeleton**.
 - The folder plan, working rules and project documents are in place.
 - The tools are installed at exact versions. An install with a Node version outside 26.15.1 to 26.x is refused.
 - The linter refuses random numbers, inexact math and clock reads in `engine/src`. The type checker refuses the page, timers and files there. Tests check each of these guards.
-- Seeded random numbers work, in `engine/src/core/random.ts`. They match the generator's published outputs, each stage can have its own stream, and picks from a range are even. So far this is tested in Node only.
-- `exp`, `log`, `sin` and `cos` work, in `engine/src/core/math.ts`. On every input in a table of correct answers they are off by less than one unit in the last digit. Run `pnpm math:errors` for the worst cases. Raw results are saved for comparing browsers, which is planned for step 7.
+- Seeded random numbers work, in `engine/src/core/random.ts`. They match the generator's published outputs, each stage can have its own stream, and picks from a range are even.
+- `exp`, `log`, `sin` and `cos` work, in `engine/src/core/math.ts`. On every input in a table of correct answers they are off by less than one unit in the last digit. Run `pnpm math:errors` for the worst cases. Their raw results are saved, and every place must match them exactly.
 - Hashing works, in `engine/src/core/hash.ts`. A result has exactly one form in bytes, and its SHA-256 matches the published test values and Node's own version.
 - The event log works, in `engine/src/core/eventlog.ts`. A jump to any time gives the same state as playing from the start, and a damaged or cut-off log is refused. Run `pnpm log:measure` for memory and jump times.
-- A toy algorithm works, in `engine/src/toy/`: settling dots. It is not a chip stage. It uses the random streams, all four math functions, the hash and the event log together. Its hashes are saved for comparing browsers. Run `pnpm toy:show` to see its results.
+- A toy algorithm works, in `engine/src/toy/`: settling dots. It is not a chip stage. It uses the random streams, all four math functions, the hash and the event log together. Its hashes are saved too. Run `pnpm toy:show` to see its results.
+- The same engine tests pass in Node, Chromium, Firefox and WebKit, against the same saved results. Only the tests that need Node itself stay out of the browsers. [LIMITS.md](LIMITS.md) says what this does not cover, such as Safari itself.
 
-No chip stage exists yet. To check the project, run `pnpm install --frozen-lockfile`, then `pnpm check`, then `pnpm test`.
+No chip stage exists yet. To check the project, run `pnpm install --frozen-lockfile`, then `pnpm check`, then `pnpm test`. For the browsers, run `pnpm exec playwright install --only-shell chromium firefox webkit` once, then `pnpm test:browsers`.
 
 ## What is broken
 
@@ -22,7 +23,7 @@ Nothing known.
 
 ## Next step
 
-**M0 step 7:** run the same tests in Chromium, Firefox and WebKit.
+**M0 step 8:** one page with a time scrubber that plays the toy's recording.
 
 ## M0 steps
 
@@ -32,7 +33,7 @@ Nothing known.
 - [x] 4. Repeatable math, with saved raw results
 - [x] 5. Hashing and the event log
 - [x] 6. Toy algorithm: settling dots
-- [ ] 7. The same tests in Chromium, Firefox and WebKit
+- [x] 7. The same tests in Chromium, Firefox and WebKit
 - [ ] 8. One page with a time scrubber
 - [ ] 9. GitHub Actions
 - [ ] 10. Finish line

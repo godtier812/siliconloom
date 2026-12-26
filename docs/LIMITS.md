@@ -18,6 +18,14 @@ Planned simplifications for the first versions:
 
 Already true today: the engine's `sin` and `cos` accept angles from -524288 to 524288 only, and `exp` accepts inputs up to about 709.78. The event log stores 32-bit whole numbers only.
 
+## Where results are tested
+
+The same tests run in Node, Chromium, Firefox and WebKit. That is less than "every browser":
+
+- **Playwright's WebKit is not exactly Safari.** Its makers [build it from the newest WebKit source code](https://playwright.dev/docs/browsers), often before those changes reach Safari, and add their own patches. A pass there makes the same result in Safari likely, but does not show it. Safari itself is not tested yet.
+- Playwright's Firefox is also a patched build. Its Chromium is a small build without a window, not the Chrome that people install.
+- So far, all four run on one kind of computer only: macOS with an ARM processor.
+
 ## Not modeled
 
 Aging, electromigration, package effects, statistical variation and layout-dependent effects. There are no plans to model them.

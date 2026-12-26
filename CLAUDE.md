@@ -51,7 +51,9 @@ For each step: say what and why, write a failing test, build the smallest thing 
 | --- | --- |
 | `pnpm install --frozen-lockfile` | Installs the exact versions in the lockfile |
 | `pnpm check` | Runs the linter, the type checker and the format check |
-| `pnpm test` | Runs all tests |
+| `pnpm test` | Runs all tests in Node |
+| `pnpm exec playwright install --only-shell chromium firefox webkit` | Downloads the three test browsers. Needed once per Playwright version |
+| `pnpm test:browsers` | Runs the same tests in Chromium, Firefox and WebKit |
 | `pnpm format` | Fixes the layout of the code |
 | `pnpm math:errors` | Prints the worst error of each math function |
 | `pnpm toy:show` | Prints the results of the toy algorithm, settling dots |

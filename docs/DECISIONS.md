@@ -155,6 +155,14 @@ One entry per decision: the options, the choice and the reason. "OPEN" numbers r
 - **Reason:** a wrong picture looks as believable as a right one, so damage must never reach the screen.
 - **Cost:** opening a log reads all of it once. A checksum finds accidents, not forgery: someone who edits a log can also compute a new checksum.
 
+### D-23 How the tests run in browsers
+
+- **Options:** a separate browser test that loads the engine and compares hashes, or the same test files in every place.
+- **Choice:** the same test files, through Vitest's browser mode, with Playwright starting Chromium, Firefox and WebKit without a window. `pnpm test` runs all tests in Node. `pnpm test:browsers` runs them in the three browsers, except files named `*.node.test.ts`, which need Node itself.
+- **Reason:** there is only one set of tests and saved results, so the places cannot drift apart. Two commands keep the quick check free of browsers.
+- **Versions:** each Playwright version comes with one fixed version of each browser, so the exact version in `package.json` pins the browsers too.
+- **If one browser differs:** the test names the first input that differs, with the saved and the actual bits. The engine gets fixed. The saved results do not change to make a browser pass (D-08).
+
 ## How unclear parts of the plan are read
 
 - **R-1 M0 finish line.** The plan states it twice. The stricter version counts: the same hash in Node and three browsers, not only the same result twice.
