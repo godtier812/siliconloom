@@ -1,0 +1,37 @@
+{
+  "schema": 1,
+  "builtInMath": {
+    "about": "How many inputs do not give the same result in all of these places, for the built-in Math functions. Written only by pnpm math:compare.",
+    "date": "2026-12-25",
+    "machine": {
+      "os": "darwin",
+      "processor": "arm64"
+    },
+    "versions": {
+      "node": "26.15.1",
+      "chromium": "161.0.8219.4",
+      "firefox": "162.0.1",
+      "webkit": "27.2"
+    },
+    "inputs": 43851,
+    "different": 2226,
+    "functions": {
+      "exp": {
+        "inputs": 10895,
+        "different": 715
+      },
+      "log": {
+        "inputs": 10904,
+        "different": 494
+      },
+      "sin": {
+        "inputs": 11026,
+        "different": 500
+      },
+      "cos": {
+        "inputs": 11026,
+        "different": 517
+      }
+    }
+  }
+}

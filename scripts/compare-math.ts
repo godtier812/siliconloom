@@ -1,7 +1,10 @@
 /**
  * Counts how often the built-in Math functions differ between Node and the three test browsers,
  * over the same inputs as the saved math results. The engine never uses these built-in functions.
+ *
+ * Writes the counts to bench/results.json, with the versions they belong to. The website reads them.
  */
+import { existsSync, readFileSync, writeFileSync } from "node:fs";
 import { chromium, firefox, webkit } from "playwright";
 import { type FunctionName, fromBits, names, toBits } from "../engine/test/core/math-errors.ts";
 import { inputs } from "../engine/test/core/math-results.ts";
@@ -58,6 +61,41 @@ console.table(
     };
   }),
 );
+
+const versions = Object.fromEntries([
+  ["node", process.versions.node],
+  ...browsers.map(([place]) => place.split(" ")),
+]) as Record<string, string>;
+const functions = Object.fromEntries(
+  names.map((name) => {
+    const differs = (bits: string, i: number) =>
+      browsers.some(([, results]) => results[name][i] !== bits);
+    return [name, { inputs: inNode[name].length, different: inNode[name].filter(differs).length }];
+  }),
+);
+const total = (key: "inputs" | "different") =>
+  Object.values(functions).reduce((sum, counts) => sum + counts[key], 0);
+
+const file = new URL("../bench/results.json", import.meta.url);
+const others = existsSync(file)
+  ? (JSON.parse(readFileSync(file, "utf8")) as Record<string, unknown>)
+  : {};
+const today = new Date();
+const date = [today.getFullYear(), today.getMonth() + 1, today.getDate()]
+  .map((part) => String(part).padStart(2, "0"))
+  .join("-");
+const builtInMath = {
+  about:
+    "How many inputs do not give the same result in all of these places, for the built-in Math functions. Written only by pnpm math:compare.",
+  date,
+  machine: { os: process.platform, processor: process.arch },
+  versions,
+  inputs: total("inputs"),
+  different: total("different"),
+  functions,
+};
+writeFileSync(file, `${JSON.stringify({ ...others, schema: 1, builtInMath }, null, 2)}\n`);
+console.log("Saved the counts in bench/results.json.");
 
 for (const name of names) {
   const node = inNode[name];
