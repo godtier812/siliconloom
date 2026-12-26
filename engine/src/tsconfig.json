@@ -1,0 +1,6 @@
+{
+  // The engine knows plain JavaScript only: no page, no clock, no files. Using one is a type error.
+  "extends": "../../tsconfig.base.json",
+  "compilerOptions": { "lib": ["es2024"], "types": [] },
+  "include": ["**/*.ts"]
+}
