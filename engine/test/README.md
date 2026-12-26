@@ -1,3 +1,3 @@
 # engine/test
 
-Automatic tests. Today they check the seeded random numbers and the guards that keep engine code repeatable. The saved hashes that every browser must match are planned for M0.
+Automatic tests. Today they check the seeded random numbers, the math and the guards that keep engine code repeatable. Results that every browser must match are saved in `expected/`. Running the tests in browsers is planned for M0.

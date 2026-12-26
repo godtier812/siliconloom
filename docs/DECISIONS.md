@@ -46,10 +46,10 @@ One entry per decision: the options, the choice and the reason. "OPEN" numbers r
 - **Choice:** also hash the raw 64-bit outputs of `exp`, `log`, `sin` and `cos` over a large fixed set of inputs, in Node and all three browsers.
 - **Reason:** dot positions are rounded, and rounding can hide a difference in the last digits.
 
-### D-08 Expected hashes change only on purpose
+### D-08 Saved results change only on purpose
 
 - **Options:** let the test tool refresh saved values, or use a separate command.
-- **Choice:** a separate command that the owner runs. Tests and GitHub Actions only read the file. Every change gets an entry here with its reason.
+- **Choice:** a separate command that the owner runs, `pnpm expected:update --reason "..."`. Tests and GitHub Actions only read the files. Every change gets a line at the end of this page with its reason.
 - **Reason:** a test that rewrites its own expected answer can never fail.
 
 ### D-09 Pinned tools
@@ -108,6 +108,19 @@ One entry per decision: the options, the choice and the reason. "OPEN" numbers r
 - **Choice:** throw away draws at or above the largest multiple of the range that fits in 2^32, then take the remainder.
 - **Reason:** plain remainders favor small results. The effect is tiny for small ranges, but for a range of 3 x 2^30, half of the results land in the lowest third.
 
+### D-17 Method for exp, log, sin and cos
+
+- **Options:** fdlibm (Sun, 1993), a correctly rounded library such as CORE-MATH, or our own series.
+- **Choice:** fdlibm, translated to TypeScript, with every constant written as exact bits.
+- **Reason:** it is published, documented and widely used. It needs only basic arithmetic and bit operations, and its authors put the error below one unit in the last digit. A correctly rounded library would be more exact but much longer, and the engine needs repeatable results more than perfect ones.
+- **Changes from the original:** sine and cosine accept angles from -524288 to 524288, which avoids a much longer method. Inputs without an ordinary answer throw an error instead of giving NaN or infinity, because in the engine they always mean an earlier mistake. Results of `exp` that are too small for a number are 0.
+
+### D-18 What our math is tested against
+
+- **Options:** Node's own Math functions, or a table from high-precision tools.
+- **Choice:** a table of correct answers, saved with the script that makes it. The script works out each answer with two unrelated methods and stops if they disagree. It includes the worst inputs found by a search through eleven million random inputs per function.
+- **Reason:** Node's functions give nearly the same results as fdlibm, including its rounding errors, so they cannot reveal a shared mistake.
+
 ## How unclear parts of the plan are read
 
 - **R-1 M0 finish line.** The plan states it twice. The stricter version counts: the same hash in Node and three browsers, not only the same result twice.
@@ -116,3 +129,11 @@ One entry per decision: the options, the choice and the reason. "OPEN" numbers r
 - **R-4 Banned math in `engine/`.** The JavaScript standard allows small differences in `Math.exp`, `log`, `sin`, `cos`, `pow`, `hypot` and the `**` operator, so banning only `Math.random` is not enough. The linter allows a short list of exact functions, such as `Math.sqrt` and `Math.floor`, and refuses the rest of `Math`. Clock reads are refused too. No comment can switch these rules off.
 
 Still open: whether logic optimization and gate mapping count as core files everywhere in the plan (settle before M2), and the sign of clock skew in the slack formula (settle in M3).
+
+## Changes to saved results
+
+`pnpm expected:update` adds a line here whenever the files in `engine/test/expected/` change. This section stays last in the file.
+
+| Date | New or changed results | Reason |
+| --- | --- | --- |
+| 2026-12-25 | exp: 10895 of 10895, log: 10904 of 10904, sin: 11026 of 11026, cos: 11026 of 11026 | First version, saved when the four functions were written (M0 step 4) |

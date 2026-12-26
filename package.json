@@ -24,6 +24,8 @@
     "types": "tsc -p . && tsc -p engine/src && tsc -p engine/test",
     "format": "prettier --write .",
     "format:check": "prettier --check .",
-    "test": "vitest run"
+    "test": "vitest run",
+    "math:errors": "node scripts/math-errors.ts",
+    "expected:update": "node scripts/update-expected.ts"
   }
 }

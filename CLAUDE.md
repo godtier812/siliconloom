@@ -30,7 +30,7 @@ The full instructions are in `private/MASTER_PROMPT.md`, with background facts i
 
 Three more, set by the owner:
 
-14. **Saved hashes change only on purpose.** Only the owner runs the command that updates expected hashes. Tests and GitHub Actions never rewrite them. Every change gets a reason in `docs/DECISIONS.md`.
+14. **Saved results change only on purpose.** Only the owner runs `pnpm expected:update --reason "..."`, the one command that writes `engine/test/expected/`. Tests, formatters and GitHub Actions never rewrite those files. Every change gets a reason in `docs/DECISIONS.md`.
 15. **Tools are pinned.** Exact package versions, a committed lockfile, and automation that installs from it without changing it. Node is a range for people (`package.json`) and exact for GitHub Actions (`.github/node-version`).
 16. **`private/` stays private.** Never commit it. Public files and commit messages never repeat anything personal from it. Search for that before every commit.
 
@@ -53,5 +53,7 @@ For each step: say what and why, write a failing test, build the smallest thing 
 | `pnpm check` | Runs the linter, the type checker and the format check |
 | `pnpm test` | Runs all tests |
 | `pnpm format` | Fixes the layout of the code |
+| `pnpm math:errors` | Prints the worst error of each math function |
+| `pnpm expected:update --reason "..."` | Saves new expected results. **Owner only** |
 
 Import local TypeScript files with their `.ts` ending. Tests named `*.node.test.ts` need Node and will not run in browsers.
