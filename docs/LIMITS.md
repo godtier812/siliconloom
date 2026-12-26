@@ -30,7 +30,8 @@ The same tests run in Node, Chromium, Firefox and WebKit. That is less than "eve
 
 The page has its own limits:
 
-- Nobody has tested it on a real phone. In Safari itself, only the check above was made. The tests use screens of phone size in the three test browsers. A real swipe runs in Chromium only, because Playwright cannot swipe in the other two.
+- On a real phone, only one thing was tried. On December 25, 2026, the owner swiped up on the cloth with a finger: the page scrolled, and the step stayed the same. The phone, its system and its browser were not noted.
+- In Safari on a computer, only the check above was made. The tests use screens of phone size in the three test browsers. A real swipe runs in Chromium only, because Playwright cannot swipe in the other two.
 - Nobody has tried it with a screen reader. The tests only check the names and values that a screen reader would read.
 - The commands have run on macOS only. On Windows, `pnpm build`, `pnpm preview`, `pnpm dev` and `pnpm check` probably fail, because they set a variable in a way that its usual command line does not understand.
 
