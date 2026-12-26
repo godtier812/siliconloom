@@ -6,5 +6,5 @@ packages:
 # Save exact versions, never ranges.
 savePrefix: ""
 
-# Refuse to install with a Node version other than the one in package.json.
+# Refuse to install with a Node version outside the range in package.json.
 engineStrict: true

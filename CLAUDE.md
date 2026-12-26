@@ -31,7 +31,7 @@ The full instructions are in `private/MASTER_PROMPT.md`, with background facts i
 Three more, set by the owner:
 
 14. **Saved hashes change only on purpose.** Only the owner runs the command that updates expected hashes. Tests and GitHub Actions never rewrite them. Every change gets a reason in `docs/DECISIONS.md`.
-15. **Tools are pinned.** Exact versions, a committed lockfile, and automation that installs from it without changing it.
+15. **Tools are pinned.** Exact package versions, a committed lockfile, and automation that installs from it without changing it. Node is a range for people (`package.json`) and exact for GitHub Actions (`.github/node-version`).
 16. **`private/` stays private.** Never commit it. Public files and commit messages never repeat anything personal from it. Search for that before every commit.
 
 ## How to work

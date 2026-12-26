@@ -54,11 +54,14 @@ One entry per decision: the options, the choice and the reason. "OPEN" numbers r
 
 ### D-09 Pinned tools
 
-- **Options:** version ranges, or exact versions. For Node, 24 or 26.
-- **Choice:** Node 26, an exact pnpm version and a committed lockfile. The exact numbers are in `package.json`, and GitHub Actions will read them from there and install from the lockfile without changing it.
-- **Reason:** every machine should run the same tools. Node 26 is the current long-term support version and is already installed on the development machine.
-- **Changed on December 25, 2026:** this entry first said Node 24.
-- **Still open:** the pin is 26.5.0, the installed version, from July 8, 2026. Long-term support started later, with 26.13.0 on October 28, and four releases since 26.5.0 are marked as security releases. Moving to 26.15.1 means updating Node on the development machine, so the owner decides.
+- **Options:** exact versions everywhere, or a range for people and exact versions for automation. For Node, 24 or 26.
+- **Choice:**
+  - *People who install the project:* any Node 26 from 26.15.1 up. The range is in `package.json`, and an install with any other version is refused.
+  - *GitHub Actions:* exactly the version in `.github/node-version`, now 26.15.1. The workflow is planned for M0 step 9.
+  - *Everyone:* an exact pnpm version and a committed lockfile, which automation will never change.
+- **Reason:** an exact Node version for everyone blocks people who installed a security update, which is the wrong thing to punish. Automation still needs one exact version, so that a red test means our code changed and not Node. A range is safe here because the engine avoids the math that may differ between versions, and tests compare its results.
+- **Why 26.15.1:** Node 26 is the current long-term support line, and this was its newest release on December 25, 2026. It includes the security releases that 26.5.0 lacks.
+- **History:** on December 25, 2026, this entry went from Node 24, to exactly 26.5.0, to the rule above.
 
 ## Decided by the builder
 

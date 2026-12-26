@@ -6,14 +6,14 @@ Updated December 25, 2026. Current milestone: **M0, skeleton**.
 
 - Git ignores the local notes in `private/`.
 - The folder plan, working rules and project documents are in place.
-- The tools are installed at exact versions. An install with a different Node version is refused.
+- The tools are installed at exact versions. An install with a Node version outside 26.15.1 to 26.x is refused.
 - The linter refuses random numbers, inexact math and clock reads in `engine/src`. The type checker refuses the page, timers and files there. Tests check each of these guards.
 
 The engine itself is still empty. To check the project, run `pnpm install --frozen-lockfile`, then `pnpm check`, then `pnpm test`.
 
 ## What is broken
 
-Nothing known. The pinned Node version, 26.5.0, is behind the newest 26 release. See D-09 in `DECISIONS.md`.
+Nothing known.
 
 ## Next step
 
