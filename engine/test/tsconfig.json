@@ -1,0 +1,6 @@
+{
+  // Tests may use Node. The engine itself may not.
+  "extends": "../../tsconfig.base.json",
+  "compilerOptions": { "lib": ["es2024"], "types": ["node"] },
+  "include": ["**/*.ts"]
+}

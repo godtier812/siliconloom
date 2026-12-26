@@ -1,0 +1,4 @@
+# Local notes, generated files, and documents whose tables are laid out by hand
+private/
+pnpm-lock.yaml
+*.md

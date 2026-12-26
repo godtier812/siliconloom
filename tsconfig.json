@@ -1,0 +1,6 @@
+{
+  // Covers the setup files in the project root. Each package has its own settings.
+  "extends": "./tsconfig.base.json",
+  "compilerOptions": { "lib": ["es2024"], "types": ["node"] },
+  "include": ["*.config.ts"]
+}
