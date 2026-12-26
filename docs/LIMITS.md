@@ -22,13 +22,15 @@ Already true today: the engine's `sin` and `cos` accept angles from -524288 to 5
 
 The same tests run in Node, Chromium, Firefox and WebKit. That is less than "every browser":
 
-- **Playwright's WebKit is not exactly Safari.** Its makers [build it from the newest WebKit source code](https://playwright.dev/docs/browsers), often before those changes reach Safari, and add their own patches. A pass there makes the same result in Safari likely, but does not show it. Safari itself is not tested yet.
+- **Playwright's WebKit is not exactly Safari.** Its makers [build it from the newest WebKit source code](https://playwright.dev/docs/browsers), often before those changes reach Safari, and add their own patches. A pass there makes the same result in Safari likely, but does not show it.
 - Playwright's Firefox is also a patched build. Its Chromium is a small build without a window, not the Chrome that people install.
 - So far, all four run on one kind of computer only: macOS with an ARM processor.
 
+**Checked by hand in Safari and Chrome.** On December 25, 2026, the owner opened the toy page in Safari 26.5 and Chrome 159.0.8154.112, on macOS 26.5.1 with an ARM processor. Both said that seed 1 matches the saved result, which covers the final positions and the exact values before rounding. This was one seed in one version of each browser. The full tests have not run in either.
+
 The page has its own limits:
 
-- Nobody has tested it on a real phone or in Safari itself. The tests use screens of phone size in the three test browsers. A real swipe runs in Chromium only, because Playwright cannot swipe in the other two.
+- Nobody has tested it on a real phone. In Safari itself, only the check above was made. The tests use screens of phone size in the three test browsers. A real swipe runs in Chromium only, because Playwright cannot swipe in the other two.
 - Nobody has tried it with a screen reader. The tests only check the names and values that a screen reader would read.
 - The commands have run on macOS only. On Windows, `pnpm build`, `pnpm preview`, `pnpm dev` and `pnpm check` probably fail, because they set a variable in a way that its usual command line does not understand.
 
