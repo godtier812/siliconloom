@@ -131,6 +131,18 @@ One entry per decision: the options, the choice and the reason. "OPEN" numbers r
 - **Also refused:** anything without one clear form, such as missing values, functions, dates and class instances. Infinity is allowed.
 - **Cost:** any change to these rules changes every hash, so it needs a new version number.
 
+### D-20 What the event log stores, and how damage is noticed
+
+- **Options:** trust every log, check only its lengths, or check its lengths and a checksum.
+- **Choice:** the state is a fixed number of 32-bit whole numbers. The log holds the events, a real copy of the state at regular intervals, and a hash of all of that as its checksum. The player checks the format, the lengths and the checksum once, when it opens the log. If anything is wrong, it throws an error and shows nothing.
+- **Reason:** a wrong picture looks as believable as a right one, so damage must never reach the screen.
+- **Cost:** opening a log reads all of it once. A checksum finds accidents, not forgery: someone who edits a log can also compute a new checksum.
+
+### D-21 Snapshot spacing (open, the owner decides)
+
+- **Options:** a snapshot every 16, 64, 256, 1024 or 4096 events. Close snapshots take more memory, and distant ones make jumps longer. `pnpm log:measure` prints both.
+- **Until then:** the spacing is a required setting without a default. Every log stores its own, so a later change does not break older logs.
+
 ## How unclear parts of the plan are read
 
 - **R-1 M0 finish line.** The plan states it twice. The stricter version counts: the same hash in Node and three browsers, not only the same result twice.

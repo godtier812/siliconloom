@@ -26,6 +26,7 @@
     "format:check": "prettier --check .",
     "test": "vitest run",
     "math:errors": "node scripts/math-errors.ts",
+    "log:measure": "node scripts/measure-eventlog.ts",
     "expected:update": "node scripts/update-expected.ts"
   }
 }

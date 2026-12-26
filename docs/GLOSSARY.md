@@ -34,7 +34,10 @@ Plain meanings of the terms used in this project.
 | SHA-256 | A published standard hash. Its result is 256 bits, written as 64 hex digits |
 | Type tag | A small number in front of some data that says what kind of data it is |
 | Format version | A number that says which rules were used to write some data |
-| Keyframe | A full snapshot inside a recording, so a jump does not replay everything |
+| Event log | A recording of every change an algorithm made, in order |
+| Replay | Carrying out recorded events again to rebuild what happened |
+| Snapshot (keyframe) | A full copy of the state inside a recording, so a jump does not replay everything |
+| Checksum | A hash stored next to some data, so damage can be noticed later |
 | Long-term support (LTS) | A version that keeps getting fixes for years |
 | GitHub Actions | A GitHub service that runs a project's tests on every push |
 

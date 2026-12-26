@@ -16,7 +16,7 @@ Planned simplifications for the first versions:
 - No crosstalk between wires, and no antenna check.
 - Small designs only.
 
-Already true today: the engine's `sin` and `cos` accept angles from -524288 to 524288 only, and `exp` accepts inputs up to about 709.78.
+Already true today: the engine's `sin` and `cos` accept angles from -524288 to 524288 only, and `exp` accepts inputs up to about 709.78. The event log stores 32-bit whole numbers only.
 
 ## Not modeled
 

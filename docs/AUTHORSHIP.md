@@ -21,7 +21,7 @@ For these files, AI will provide typed stubs, tests and hints. This table will n
 | `LICENSE` | Apache 2.0 text, added by GitHub |
 | Folder plan, working rules and documents | Claude Code (Claude Opus 5.6), following the owner's plan and decisions |
 | Tool settings and the tests for the engine's guards | Claude Code (Claude Opus 5.6) |
-| `random.ts`, `math.ts` and `hash.ts` in `engine/src/core`, their tests and the scripts | Claude Code (Claude Opus 5.6) |
+| `random.ts`, `math.ts`, `hash.ts` and `eventlog.ts` in `engine/src/core`, their tests and the scripts | Claude Code (Claude Opus 5.6) |
 
 Commits made with AI help say so in their last line.
 
