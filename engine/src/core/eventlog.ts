@@ -12,6 +12,9 @@ import { hashOf } from "./hash.ts";
 
 const FORMAT = 1;
 
+/** Only for new recordings. The player always uses the spacing stored in the log. */
+const DEFAULT_SPACING = 1024;
+
 /** The finished recording. Plain arrays of numbers, so a worker can hand it over without copying. */
 export interface EventLog {
   readonly format: number;
@@ -40,8 +43,8 @@ export interface LogEvent {
 }
 
 export interface RecorderOptions {
-  /** Events between two snapshots. */
-  spacing: number;
+  /** Events between two snapshots. The default is 1024. */
+  spacing?: number;
   /** Returns the algorithm's current state. The recorder copies what it needs. */
   state: () => Int32Array;
   sampled?: boolean;
@@ -49,6 +52,7 @@ export interface RecorderOptions {
 
 export class Recorder {
   readonly #options: RecorderOptions;
+  readonly #spacing: number;
   readonly #stateSize: number;
   readonly #kinds: number[] = [];
   readonly #starts: number[] = [0];
@@ -57,12 +61,14 @@ export class Recorder {
   #finished = false;
 
   constructor(options: RecorderOptions) {
-    if (!Number.isSafeInteger(options.spacing) || options.spacing < 1) {
+    const spacing = options.spacing ?? DEFAULT_SPACING;
+    if (!Number.isSafeInteger(spacing) || spacing < 1) {
       throw new RangeError(
-        `The snapshot spacing must be a whole number above 0, but it is ${options.spacing}.`,
+        `The snapshot spacing must be a whole number above 0, but it is ${spacing}.`,
       );
     }
     this.#options = options;
+    this.#spacing = spacing;
     this.#stateSize = options.state().length;
     this.#takeSnapshot();
   }
@@ -83,7 +89,7 @@ export class Recorder {
     this.#kinds.push(kind);
     this.#values.push(...values);
     this.#starts.push(this.#values.length);
-    if (this.#kinds.length % this.#options.spacing === 0) this.#takeSnapshot();
+    if (this.#kinds.length % this.#spacing === 0) this.#takeSnapshot();
   }
 
   finish(): EventLog {
@@ -95,7 +101,7 @@ export class Recorder {
     const contents = {
       format: FORMAT,
       sampled: this.#options.sampled ?? false,
-      spacing: this.#options.spacing,
+      spacing: this.#spacing,
       eventCount: this.#kinds.length,
       stateSize: this.#stateSize,
       kinds: Uint8Array.from(this.#kinds),

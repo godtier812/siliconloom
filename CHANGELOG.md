@@ -9,4 +9,4 @@ What changed in each release. Nothing has been released yet.
 - Add seeded random numbers with a separate stream for each stage.
 - Add `exp`, `log`, `sin` and `cos` built from basic arithmetic, a table of correct answers, and saved raw results.
 - Add a hash for results: SHA-256 over one exact form in bytes.
-- Add an event log with snapshots. It can jump to any time, and it refuses damaged recordings.
+- Add an event log with a snapshot every 1024 events by default. It can jump to any time, and it refuses damaged recordings.

@@ -21,7 +21,7 @@ Nothing known.
 
 ## Next step
 
-The owner chooses the snapshot spacing (D-21 in `DECISIONS.md`). Then **M0 step 6, the toy algorithm:** settling dots, in `engine/src/toy/`.
+**M0 step 6, the toy algorithm:** settling dots, in `engine/src/toy/`.
 
 ## M0 steps
 

@@ -63,6 +63,12 @@ One entry per decision: the options, the choice and the reason. "OPEN" numbers r
 - **Why 26.15.1:** Node 26 is the current long-term support line, and this was its newest release on December 25, 2026. It includes the security releases that 26.5.0 lacks.
 - **History:** on December 25, 2026, this entry went from Node 24, to exactly 26.5.0, to the rule above.
 
+### D-21 Snapshot spacing
+
+- **Options:** a snapshot every 16, 64, 256, 1024 or 4096 events. Close snapshots take more memory, and distant ones make jumps longer. `pnpm log:measure` prints both.
+- **Choice:** 1024 by default. Every log stores its own spacing, and the player only uses that one, so older logs still open if the default changes.
+- **Reason:** with 1024, the snapshots are a small part of the log, and even the longest jump is far shorter than one screen frame.
+
 ## Decided by the builder
 
 ### D-10 Package manager (OPEN-09, decided)
@@ -137,11 +143,6 @@ One entry per decision: the options, the choice and the reason. "OPEN" numbers r
 - **Choice:** the state is a fixed number of 32-bit whole numbers. The log holds the events, a real copy of the state at regular intervals, and a hash of all of that as its checksum. The player checks the format, the lengths and the checksum once, when it opens the log. If anything is wrong, it throws an error and shows nothing.
 - **Reason:** a wrong picture looks as believable as a right one, so damage must never reach the screen.
 - **Cost:** opening a log reads all of it once. A checksum finds accidents, not forgery: someone who edits a log can also compute a new checksum.
-
-### D-21 Snapshot spacing (open, the owner decides)
-
-- **Options:** a snapshot every 16, 64, 256, 1024 or 4096 events. Close snapshots take more memory, and distant ones make jumps longer. `pnpm log:measure` prints both.
-- **Until then:** the spacing is a required setting without a default. Every log stores its own, so a later change does not break older logs.
 
 ## How unclear parts of the plan are read
 

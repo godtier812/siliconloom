@@ -93,6 +93,23 @@ describe("jumping to any time gives the same state as playing to it", () => {
   });
 });
 
+describe("the spacing is stored in every log", () => {
+  test("it is 1024 unless the recorder is told otherwise", () => {
+    const state = () => new Int32Array(1);
+    expect(new Recorder({ state }).finish().spacing).toBe(1024);
+    expect(new Recorder({ state, spacing: 50 }).finish().spacing).toBe(50);
+  });
+
+  // If the default ever changes, these stand for the old recordings.
+  test.each([1000, 1024, 2048])("a log made with spacing %i opens and plays", (spacing) => {
+    const { player, log, history } = recorded({ seed: 6, events: 2500, spacing });
+    expect(log.spacing).toBe(spacing);
+    for (const time of [0, 999, 1000, 1023, 1024, 1025, 2047, 2048, 2500]) {
+      expect(player.stateAt(time), `time ${time}`).toEqual(history[time]);
+    }
+  });
+});
+
 describe("the recording tells the truth and never interferes", () => {
   test.each([1, 2, 3, 4, 5])("seed %i: the last replayed state is the final result", (seed) => {
     const { player, log, result } = recorded({ seed, events: 1000, spacing: 64 });
