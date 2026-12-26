@@ -1,6 +1,6 @@
 # Status
 
-Updated December 25, 2026. Current milestone: **M0, skeleton**.
+Updated December 26, 2026. Current milestone: **M0, skeleton**.
 
 ## What works
 
@@ -15,6 +15,7 @@ Updated December 25, 2026. Current milestone: **M0, skeleton**.
 - A toy algorithm works, in `engine/src/toy/`: settling dots. It is not a chip stage. It uses the random streams, all four math functions, the hash and the event log together. Its hashes are saved too. Run `pnpm toy:show` to see its results.
 - A page shows the toy, in `web/`: play, pause, step, drag to any step, change the speed and the seed, all with the keyboard too. It shows the run's hash and says whether it matches the saved one. Tests drive the built page in Chromium, Firefox and WebKit, and compare playing to a random step with jumping there, pixel by pixel. To open it, run `pnpm build`, then `pnpm preview`.
 - The same engine tests pass in Node, Chromium, Firefox and WebKit, against the same saved results. Only the tests that need Node itself stay out of the browsers. [LIMITS.md](LIMITS.md) says what this does not cover, such as Safari itself. `pnpm math:compare` counts how often the built-in math functions, which the engine avoids, differ between the four. It saves the counts in `bench/results.json`, and the page reads them from there.
+- GitHub Actions runs every check and test on each push, on Ubuntu 24.04 with an x64 processor. The same saved results match there. On a temporary branch, one test was broken on purpose, and GitHub reported the failure.
 
 No chip stage exists yet. To check the project, run `pnpm install --frozen-lockfile`, then `pnpm check`, then `pnpm test`. For the browsers, run `pnpm exec playwright install --only-shell chromium firefox webkit` once, then `pnpm test:browsers` and `pnpm test:page`.
 
@@ -24,7 +25,7 @@ Nothing known.
 
 ## Next step
 
-**M0 step 9:** GitHub Actions. The workflow that will run every check and test on each push is written, in `.github/workflows/checks.yml`. It has not run on GitHub yet.
+**M0 step 10:** the finish line, described below. It has not started.
 
 ## M0 steps
 
@@ -36,7 +37,7 @@ Nothing known.
 - [x] 6. Toy algorithm: settling dots
 - [x] 7. The same tests in Chromium, Firefox and WebKit
 - [x] 8. One page with a time scrubber
-- [ ] 9. GitHub Actions
+- [x] 9. GitHub Actions
 - [ ] 10. Finish line
 
 **M0 is finished when** the toy algorithm gives the same hash in Node and three browsers, and the owner can explain what each folder is for.
