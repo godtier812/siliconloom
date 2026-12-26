@@ -1,0 +1,53 @@
+# Glossary
+
+Plain meanings of the terms used in this project.
+
+## Software tools
+
+| Term | Plain meaning |
+| --- | --- |
+| Git | A program that records every version of a project |
+| Repository (repo) | A project folder whose history Git records |
+| Commit | One saved snapshot of the project, with a message that says what changed |
+| Branch | A separate line of commits, so unfinished work stays apart |
+| Remote | A copy of the repo on another computer, such as GitHub |
+| Push | Sending your commits to the remote |
+| .gitignore | A list of files that Git must pretend not to see |
+| README | The first page people read about a project or folder |
+| Node | A program that runs JavaScript outside a browser |
+| Package | Code that someone published for others to install |
+| Package manager | A program that installs packages and keeps track of their versions |
+| Lockfile | A list of the exact version of every installed package |
+| Linter | A program that reads code and flags banned or risky patterns |
+| Formatter | A program that gives all code the same layout |
+| Hash | A short fingerprint of some data. Any change to the data gives a different fingerprint |
+| Keyframe | A full snapshot inside a recording, so a jump does not replay everything |
+| GitHub Actions | A GitHub service that runs a project's tests on every push |
+
+## Chips and algorithms
+
+| Term | Plain meaning |
+| --- | --- |
+| Verilog | A language that describes hardware instead of a list of steps |
+| Netlist | A graph: logic gates are nodes and wires are edges |
+| Net | One electrical connection that joins two or more pins |
+| Standard cell | A pre-drawn gate, like a stamp you place on the chip |
+| PDK | A factory's rulebook and cell library. SKY130 is a free one |
+| Synthesis | Turning code into gates |
+| Placement | Choosing where every gate sits |
+| Routing | Drawing the metal wires between gates without shorts |
+| Via | A vertical connection between two metal layers |
+| Timing analysis | Finding the slowest path, which limits clock speed |
+| Slack | Spare time before the clock ticks. Negative slack means too slow |
+| Skew | The difference in clock arrival between two places |
+| Flip-flop | A one-bit memory that updates when the clock ticks |
+| DRC | Design rule check: can the factory make this? |
+| LVS | Layout versus schematic: does the drawing match the design? |
+| SAT solver | A program that decides whether a logic formula can ever be true |
+| GDSII | The file format that chip factories accept |
+| HPWL | A quick estimate of wire length from a net's bounding box |
+| Congestion | Too many wires wanting the same space |
+| Tapeout | Sending the final file to the factory |
+| WebAssembly | A way to run fast compiled code in a browser |
+| Web Worker | A separate thread in the browser, so heavy work does not freeze the page |
+| Instancing | Drawing many copies of one shape in a single command |
