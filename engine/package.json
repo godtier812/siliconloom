@@ -1,0 +1,9 @@
+{
+  "name": "@siliconloom/engine",
+  "version": "0.0.0",
+  "private": true,
+  "description": "The chip compiler. No code yet.",
+  "license": "Apache-2.0",
+  "type": "module",
+  "exports": "./src/index.ts"
+}

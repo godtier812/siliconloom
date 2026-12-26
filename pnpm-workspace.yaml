@@ -1,0 +1,10 @@
+# The folders that are separate packages inside this one repo.
+packages:
+  - engine
+  - web
+
+# Save exact versions, never ranges.
+savePrefix: ""
+
+# Refuse to install with a Node version other than the one in package.json.
+engineStrict: true
