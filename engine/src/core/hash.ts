@@ -71,6 +71,16 @@ function addBlock(state: Int32Array, view: DataView, at: number): void {
   state[7] += h;
 }
 
+/** A length given in bytes, written in bits as 8 bytes. SHA-256 ends with this. */
+export function lengthInBits(byteCount: number): Uint8Array {
+  const out = new Uint8Array(8);
+  const view = new DataView(out.buffer);
+  // The length in bits can need more than 32 bits, so it is written in two halves.
+  view.setUint32(0, Math.floor(byteCount / 536870912), BIG_ENDIAN); // 2^29 bytes are 2^32 bits
+  view.setUint32(4, byteCount * 8, BIG_ENDIAN); // keeps the lower 32 bits
+  return out;
+}
+
 /** The SHA-256 hash of some bytes, as 64 hex digits. */
 export function sha256(bytes: Uint8Array): string {
   const state = START.slice();
@@ -83,9 +93,8 @@ export function sha256(bytes: Uint8Array): string {
   const end = new Uint8Array(left < BLOCK - 8 ? BLOCK : 2 * BLOCK);
   end.set(bytes.subarray(whole));
   end[left] = 0x80;
+  end.set(lengthInBits(bytes.length), end.length - 8);
   const endView = new DataView(end.buffer);
-  endView.setUint32(end.length - 8, Math.floor(bytes.length / 536870912), BIG_ENDIAN); // 2^29
-  endView.setUint32(end.length - 4, bytes.length * 8, BIG_ENDIAN);
   for (let at = 0; at < end.length; at += BLOCK) addBlock(state, endView, at);
 
   return Array.from(state, (word) => (word >>> 0).toString(16).padStart(8, "0")).join("");

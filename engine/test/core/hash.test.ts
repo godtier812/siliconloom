@@ -1,5 +1,6 @@
 import { describe, expect, test } from "vitest";
-import { hashOf, sha256, toBytes } from "../../src/core/hash.ts";
+import { hashOf, lengthInBits, sha256, toBytes } from "../../src/core/hash.ts";
+import { RandomStream } from "../../src/core/random.ts";
 
 function fromHex(hex: string): Uint8Array {
   return Uint8Array.from(hex.match(/../g) ?? [], (pair) => parseInt(pair, 16));
@@ -44,6 +45,32 @@ describe("SHA-256 matches its published test values", () => {
     expect(sha256(new Uint8Array(1_000_000).fill(97))).toBe(
       "cdc76e5c9914fb9281a1c7e284d73e67f1809a48a497200e046d39ccc7112cd0",
     );
+  });
+});
+
+describe("SHA-256 ends with the length in bits, as 8 bytes", () => {
+  // 512 MB is 2^29 bytes, or 2^32 bits: the first size that needs more than the last 4 bytes.
+  test.each([
+    [0, "0000000000000000"],
+    [1, "0000000000000008"],
+    [2 ** 29 - 1, "00000000fffffff8"],
+    [2 ** 29, "0000000100000000"],
+    [2 ** 29 + 1, "0000000100000008"],
+    [5 * 2 ** 29 + 3, "0000000500000018"],
+  ])("%i bytes", (byteCount, expected) => {
+    expect(toHex(lengthInBits(byteCount))).toBe(expected);
+  });
+
+  test("random sizes up to 2^53 - 1 bytes agree with JavaScript's exact big integers", () => {
+    const random = new RandomStream(1, "test.length");
+    const sizes = Array.from({ length: 1000 }, () => {
+      const size = random.below(2 ** 21) * 2 ** 32 + random.next();
+      return Math.floor(size / 2 ** random.below(53)); // small, medium and huge sizes
+    });
+    for (const size of [...sizes, Number.MAX_SAFE_INTEGER]) {
+      const expected = (BigInt(size) * 8n).toString(16).padStart(16, "0");
+      expect(toHex(lengthInBits(size)), `${size} bytes`).toBe(expected);
+    }
   });
 });
 
