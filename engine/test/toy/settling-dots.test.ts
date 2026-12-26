@@ -226,6 +226,19 @@ describe("toy: whole positions and exact values", () => {
     }
   });
 
+  test("the places are the points of the ring that the dots are heading for", () => {
+    for (const seed of SEEDS) {
+      const { places, exact, positions } = runToy({ seed, record: false });
+      expect(places.length).toBe(positions.length);
+      for (let dot = 0; dot < TOY_DOTS; dot++) {
+        const [x, y] = places.subarray(2 * dot, 2 * dot + 2);
+        // Rounding moves a point by less than one unit, so it stays that close to the ring.
+        expect(Math.abs(Math.hypot(x, y) - TOY_RADIUS)).toBeLessThan(1);
+        expect([x, y]).toEqual([exact[4 * dot + 2], exact[4 * dot + 3]].map(Math.round));
+      }
+    }
+  });
+
   test("the exact values keep all their digits", () => {
     const { exact } = runToy({ seed: 1, record: false });
     // A number has about 16 digits. If 14 were enough for these, their last digits were lost.

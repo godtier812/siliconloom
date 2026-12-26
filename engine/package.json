@@ -2,7 +2,7 @@
   "name": "@siliconloom/engine",
   "version": "0.0.0",
   "private": true,
-  "description": "The chip compiler. No code yet.",
+  "description": "The chip compiler. So far only shared basics and a toy, no chip stage.",
   "license": "Apache-2.0",
   "type": "module",
   "exports": "./src/index.ts"

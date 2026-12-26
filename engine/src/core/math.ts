@@ -9,6 +9,7 @@
  * line of `cosNearZero` follows FreeBSD's simpler version of k_cos.c. Translated to TypeScript, with
  * some speed shortcuts removed, a smaller range for angles, and errors instead of NaN and infinity.
  *
+ * @license
  * ====================================================
  * Copyright (C) 1993 by Sun Microsystems, Inc. All rights reserved.
  *

@@ -40,6 +40,8 @@ export interface ToyResult {
   /** Where the dots end, in whole units: x and y of dot 0, x and y of dot 1, and so on. */
   readonly positions: Int32Array;
   readonly positionsHash: string;
+  /** Where each dot is heading: its nearest point on the ring, in the same order as `positions`. */
+  readonly places: Int32Array;
   /**
    * Every value from just before it was rounded: for each dot its start and its place on the ring,
    * then for each step the move. Rounding hides a difference in the last digits. These show it,
@@ -94,6 +96,7 @@ export function runToy({ seed, record }: { seed: number; record: boolean }): Toy
     name: TOY_NAME,
     positions,
     positionsHash: hashOf(positions),
+    places,
     exact,
     exactHash: hashOf(exact),
     log: recorder?.finish(),
