@@ -190,6 +190,19 @@ def angle_inputs(rng: random.Random) -> list[float]:
     return xs
 
 
+def angles_near_quarter_turns(rng: random.Random) -> list[float]:
+    """Angles close to a multiple of pi/2. Taking out the multiple cancels about `lost` binary digits,
+    from a few up to nearly all of them. Sine and cosine switch to more digits of pi on the way."""
+    quarter = mpmath.pi / 2
+    xs = []
+    for lost in range(8, 53):
+        for _ in range(6):
+            multiple = rng.randrange(1, int(MAX_ANGLE / quarter)) * quarter
+            distance = multiple * mpf(2) ** -lost * mpf(rng.uniform(0.5, 1))
+            xs.append(rng.choice([1, -1]) * float(multiple + rng.choice([1, -1]) * distance))
+    return xs
+
+
 INPUTS = {"exp": exp_inputs, "log": log_inputs, "sin": angle_inputs, "cos": angle_inputs}
 
 
@@ -229,4 +242,5 @@ save(
     },
 )
 # A table of its own, because the results in engine/test/expected/ belong to the inputs of the first.
-save("math-switches.json", {"log": [from_bits(text) for text in LOG_ENDS]})
+near = angles_near_quarter_turns(random.Random("siliconloom near"))
+save("math-switches.json", {"log": [from_bits(text) for text in LOG_ENDS], "sin": near, "cos": near})

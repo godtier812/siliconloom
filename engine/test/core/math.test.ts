@@ -29,6 +29,15 @@ describe("log at both ends of the range close to the square root of 2", () => {
   });
 });
 
+describe("angles close to a multiple of pi/2, where most digits cancel", () => {
+  test.each(["sin", "cos"] as const)("%s is off by less than one unit", (name) => {
+    const rows = measure(name, switches[name]);
+    expect(rows).toHaveLength(270);
+    const { input, error } = worst(rows);
+    expect(error, `worst at ${name}(${input}), bits ${toBits(input)}`).toBeLessThan(1);
+  });
+});
+
 describe("zero, negative zero and exact answers", () => {
   // toBe tells 0 and -0 apart.
   test("exp(0) and exp(-0) are 1", () => {

@@ -34,9 +34,9 @@ export interface Measured {
   error: number;
 }
 
-/** Every row of the table with our error on it. */
-export function measure(name: FunctionName): Measured[] {
-  return reference[name].map((row) => {
+/** Every row of a table with our error on it. Without `rows`, it uses the main table. */
+export function measure(name: FunctionName, rows: string[] = reference[name]): Measured[] {
+  return rows.map((row) => {
     const [inputBits, nearestBits, offset] = row.split(" ");
     const input = fromBits(inputBits);
     const nearest = fromBits(nearestBits);
