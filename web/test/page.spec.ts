@@ -138,10 +138,24 @@ test("jumping to a random time shows exactly the same as playing to that time", 
   test.slow();
   await open(page);
   const target = 300 + Math.floor(Math.random() * 3700);
-  await expect
-    .poll(() => stepOf(page), { timeout: 30_000, intervals: [20] })
-    .toBeGreaterThan(target);
-  await play(page).click();
+  // The page clicks its own button in the frame that passes the target. On a busy computer, a click from
+  // outside can arrive after the run is over, and would then start it again.
+  await page.evaluate(
+    (step) =>
+      new Promise<void>((resolve) => {
+        const look = () => {
+          const [now] = document.querySelector("#step")!.textContent.split(" of ");
+          if (Number(now.replace(/\D/g, "")) <= step) {
+            requestAnimationFrame(look);
+            return;
+          }
+          document.querySelector<HTMLButtonElement>("#play")!.click();
+          resolve();
+        };
+        look();
+      }),
+    target,
+  );
   await expect(play(page)).toHaveText("Play");
   const time = await stepOf(page);
   info.annotations.push({ type: "random time", description: String(time) });
