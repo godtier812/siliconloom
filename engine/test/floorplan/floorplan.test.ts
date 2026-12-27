@@ -1,8 +1,7 @@
 import { describe, expect, test } from "vitest";
-import { readDesign } from "../../src/core/design.ts";
 import type { Design, Floorplan } from "../../src/core/types.ts";
 import { makeFloorplan } from "../../src/floorplan/floorplan.ts";
-import { adder, factory, multiplier } from "../samples.ts";
+import { adder, chain, factory, multiplier } from "../samples.ts";
 
 /** The grid lines of the ports, by name: i counts from the left, j from the bottom. */
 const gridLines = ({ ports }: Floorplan) =>
@@ -29,26 +28,6 @@ test("the multiplier: 24 rows of 137 sites", () => {
   expect(floorplan.sitesPerRow).toBe(137);
   expect(floorplan.rows).toHaveLength(24);
 });
-
-/** `count` input ports, joined by a chain of OR gates into one output. */
-function chain(count: number): Design {
-  const inputs = Array.from({ length: count }, (_, i) => `in${i}`);
-  return readDesign(
-    {
-      name: "chain",
-      ports: [
-        ...inputs.map((name) => ({ name, direction: "in", net: name })),
-        { name: "out", direction: "out", net: `or${count - 2}` },
-      ],
-      gates: Array.from({ length: count - 1 }, (_, i) => ({
-        name: `or${i}`,
-        cell: "or2_1",
-        pins: { A: i === 0 ? "in0" : `or${i - 1}`, B: `in${i + 1}`, X: `or${i}` },
-      })),
-    },
-    factory,
-  );
-}
 
 describe.each<[string, Design]>([
   ["the adder", adder],

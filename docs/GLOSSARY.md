@@ -100,9 +100,11 @@ Plain meanings of the terms used in this project.
 | LVS | Layout versus schematic: does the drawing match the design? |
 | SAT solver | A program that decides whether a logic formula can ever be true |
 | GDSII | The file format that chip factories accept |
-| HPWL | A quick estimate of wire length from a net's bounding box |
+| HPWL | Half-perimeter wire length, a quick estimate: for each net, half the way around the box that holds its pins. This project also calls it the wire estimate |
+| Simulated annealing | A search that also accepts some bad steps, many at first and fewer later, so it does not get stuck early. Named after slowly cooling metal |
+| Temperature (in annealing) | The number that sets how bad a step may be and still be accepted. It falls over time |
 | Congestion | Too many wires wanting the same space |
-| Short | Two nets that touch. On a real chip, both would then carry the same wrong value |
+| Short | Two nets that touch although they should not, so their signals mix |
 | Open | A net that does not reach all of its pins |
 | Checker | The part of the engine that judges a finished chip without trusting the stages that made it |
 | Planted fault | A mistake put in on purpose, to see whether the checks notice it |

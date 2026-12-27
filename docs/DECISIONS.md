@@ -259,6 +259,15 @@ One entry per decision: the options, the choice and the reason. "OPEN" numbers r
 - **Order of work:** the checker was written before the stages that it judges, and tested on a small chip that was placed and wired by hand.
 - **Not checked yet:** spacing between metal, and everything that needs an outside tool. The results list these as "not run".
 
+### D-38 How gates are placed
+
+- **Options:** simulated annealing, or treating gates as electric charges that push each other apart.
+- **Choice:** annealing for M1. The charges are planned for M3.
+- **What it makes small:** the wire estimate. For each net, this is half the way around the box that holds its pins and ports. A pin counts with the middle of the box around its landing points. Counting from the middle of the gate would be simpler, but it cannot tell a flipped gate from an upright one.
+- **Moves:** a gate goes into free space, or two gates of the same width swap places. Only the nets of these gates are counted again. All lengths are whole nanometers, so the running total never drifts away from the true one, and a test recounts it after every kept move.
+- **Settings:** 4,000 tried moves per gate in 200 steps. The temperature falls from 20 µm to 40 nm, and the reach of a move shrinks along with it. The number of moves is fixed, so the time that a computer needs never changes the result.
+- **Limits set before the work began,** for the adder with seeds 1 to 100: a median of at most 215 µm, and no seed above 245 µm. A test enforces them.
+
 ## How unclear parts of the plan are read
 
 - **R-1 M0 finish line.** The plan states it twice. The stricter version counts: the same hash in Node and three browsers, not only the same result twice.

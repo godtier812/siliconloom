@@ -10,6 +10,7 @@ export type ErrorCode =
   | "no-driver"
   | "no-gates"
   | "no-reader"
+  | "no-room"
   | "same-name"
   | "two-drivers"
   | "unconnected-pin"
