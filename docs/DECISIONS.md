@@ -2,7 +2,7 @@
 
 One entry per decision: the options, the choice and the reason. "OPEN" numbers refer to the project plan's list of open questions. Entries describe the choice. `STATUS.md` says what is built. D-26 to D-28 describe how the page behaves and list no options, because none were written down when they were settled.
 
-## Decided by the owner
+## Decisions
 
 ### D-01 Name (OPEN-01, decided)
 
@@ -21,12 +21,6 @@ One entry per decision: the options, the choice and the reason. "OPEN" numbers r
 - **Options:** SKY130 only, or several processes from the start.
 - **Choice:** SKY130 only until version 1.0.
 - **Reason:** one process keeps the first version finishable.
-
-### D-04 Who writes the core algorithms
-
-- **Options:** the owner writes them with hints, both write them together, or AI writes them.
-- **Choice:** the owner writes them. AI provides stubs, tests and hints. `AUTHORSHIP.md` keeps the record.
-- **Reason:** the owner should understand every core algorithm in depth.
 
 ### D-05 Where the code lives
 
@@ -62,32 +56,6 @@ One entry per decision: the options, the choice and the reason. "OPEN" numbers r
 - **Reason:** an exact Node version for everyone blocks people who installed a security update, which is the wrong thing to punish. Automation still needs one exact version, so that a red test means our code changed and not Node. A range is safe here because the engine avoids the math that may differ between versions, and tests compare its results.
 - **Why 26.15.1:** Node 26 is the current long-term support line, and this was its newest release on December 25, 2026. It includes the security releases that 26.5.0 lacks.
 - **History:** on December 25, 2026, this entry went from Node 24, to exactly 26.5.0, to the rule above.
-
-### D-21 Snapshot spacing
-
-- **Options:** a snapshot every 16, 64, 256, 1024 or 4096 events. Close snapshots take more memory, and distant ones make jumps longer. `pnpm log:measure` prints both.
-- **Choice:** 1024 by default. Every log stores its own spacing, and the player only uses that one, so older logs still open if the default changes.
-- **Reason:** with 1024, the snapshots are a small part of the log, and even the longest jump is far shorter than one screen frame.
-
-### D-22 How the toy works
-
-- **Options for moving:** always drift toward the ring, or try random moves and keep some of them by chance.
-- **Choice:** dots only drift. Chance decides where they start and whose turn it is, never whether a move is kept. The toy stops after a fixed number of steps and never looks at a clock.
-- **Reason:** keeping moves by chance is the heart of placement, which the owner writes in M1. The toy should not give that away.
-- **Options for the hash:** only the final whole-number positions, or also the exact values from before rounding.
-- **Choice:** both, as two hashes. The exact values are the start and the ring place of every dot, and every move before it is rounded.
-- **Reason:** in a trial with one math function off by one unit in the last digit on every call, the final positions never changed, but the exact values did.
-- **Limit:** if a single `log` result is off by that much, the square root after it hides the difference about half the time. The saved math results compare `log` directly (D-07).
-- **Details chosen by the builder:** the moves are hashed before they are added to a position, because adding a small number to a large one drops its last digits. The seed is not part of the hash. Otherwise two seeds would always give two hashes, even if the seed had no effect.
-
-### D-24 Look of the toy page (OPEN-17, first part decided)
-
-- **Options:** look A, "Thread", where the timeline is a cloth that gets woven as time passes, or look B, "Layers", where four counters show how far the dots still have to go.
-- **Choice:** look A with B's four counters. Short captions explain the cloth, the woven hash and the pink thread. Phones get thinner threads and large buttons.
-- **Reason:** the cloth fits the name, and the counters say in plain numbers what is happening. Someone new should understand the page within 10 seconds.
-- **Still open:** the colors of chip layers, which first matter in M1.
-
-## Decided by the builder
 
 ### D-10 Package manager (OPEN-09, decided)
 
@@ -163,6 +131,23 @@ One entry per decision: the options, the choice and the reason. "OPEN" numbers r
 - **Reason:** a wrong picture looks as believable as a right one, so damage must never reach the screen.
 - **Cost:** opening a log reads all of it once. A checksum finds accidents, not forgery: someone who edits a log can also compute a new checksum.
 
+### D-21 Snapshot spacing
+
+- **Options:** a snapshot every 16, 64, 256, 1024 or 4096 events. Close snapshots take more memory, and distant ones make jumps longer. `pnpm log:measure` prints both.
+- **Choice:** 1024 by default. Every log stores its own spacing, and the player only uses that one, so older logs still open if the default changes.
+- **Reason:** with 1024, the snapshots are a small part of the log, and even the longest jump is far shorter than one screen frame.
+
+### D-22 How the toy works
+
+- **Options for moving:** always drift toward the ring, or try random moves and keep some of them by chance.
+- **Choice:** dots only drift. Chance decides where they start and whose turn it is, never whether a move is kept. The toy stops after a fixed number of steps and never looks at a clock.
+- **Reason:** keeping moves by chance is the heart of placement, which comes in M1. The toy leaves that to it.
+- **Options for the hash:** only the final whole-number positions, or also the exact values from before rounding.
+- **Choice:** both, as two hashes. The exact values are the start and the ring place of every dot, and every move before it is rounded.
+- **Reason:** in a trial with one math function off by one unit in the last digit on every call, the final positions never changed, but the exact values did.
+- **Limit:** if a single `log` result is off by that much, the square root after it hides the difference about half the time. The saved math results compare `log` directly (D-07).
+- **Details:** the moves are hashed before they are added to a position, because adding a small number to a large one drops its last digits. The seed is not part of the hash. Otherwise two seeds would always give two hashes, even if the seed had no effect.
+
 ### D-23 How the tests run in browsers
 
 - **Options:** a separate browser test that loads the engine and compares hashes, or the same test files in every place.
@@ -170,6 +155,13 @@ One entry per decision: the options, the choice and the reason. "OPEN" numbers r
 - **Reason:** there is only one set of tests and saved results, so the places cannot drift apart. Two commands keep the quick check free of browsers.
 - **Versions:** each Playwright version comes with one fixed version of each browser, so the exact version in `package.json` pins the browsers too.
 - **If one browser differs:** the test names the first input that differs, with the saved and the actual bits. The engine gets fixed. The saved results do not change to make a browser pass (D-08).
+
+### D-24 Look of the toy page (OPEN-17, first part decided)
+
+- **Options:** look A, "Thread", where the timeline is a cloth that gets woven as time passes, or look B, "Layers", where four counters show how far the dots still have to go.
+- **Choice:** look A with B's four counters. Short captions explain the cloth, the woven hash and the pink thread. Phones get thinner threads and large buttons.
+- **Reason:** the cloth fits the name, and the counters say in plain numbers what is happening. Someone new should understand the page within 10 seconds.
+- **Still open:** the colors of chip layers, which first matter in M1.
 
 ### D-25 How the page is built (OPEN-07, for the toy page only)
 
@@ -183,7 +175,7 @@ One entry per decision: the options, the choice and the reason. "OPEN" numbers r
 - **One meaning per color.** Blue, teal, green and gold always mean how far a dot still has to go: in the dots, their trails, the counters and the cloth. Look A first used two colors for dots that start inside and outside the ring, which would have clashed with the counters.
 - **Limits of the four groups:** 25%, 10% and 2% of the ring's radius. With these, dots change groups all through the run.
 - **The first run starts by itself** after a short wait and takes 8 seconds, so the page explains itself. Whoever asked their system for reduced motion sees the finished run instead, and Play then shows two still pictures per second.
-- **The cloth shows the four counters over time**, and only for the past. In look A, a stitch had the color of the last dot that had a turn there. Two AI models that saw only screenshots, as stand-ins for new visitors, read it as the counters anyway, and the first caption for it was wrong for many stitches. So the cloth now is what it looks like.
+- **The cloth shows the four counters over time**, and only for the past. In look A, a stitch had the color of the last dot that had a turn there. That looked like the counters but was something else, and the first caption for it was wrong for many stitches. So the cloth now is what it looks like.
 - **The pink thread joins two dots only once both are close to the ring.** In look A it joined all dots from the start and hid them in the opening picture. Phones have no pink thread, because its short pieces looked like a mistake there.
 
 ### D-27 Keys, mouse and touch on the page
@@ -229,7 +221,7 @@ One entry per decision: the options, the choice and the reason. "OPEN" numbers r
 - **R-3 What the result hash covers.** Everything except measured times. Run times differ between identical runs, so including them would break the comparison.
 - **R-4 Banned math and other bans in `engine/`.** The JavaScript standard allows small differences in `Math.exp`, `log`, `sin`, `cos`, `pow`, `hypot` and the `**` operator, so banning only `Math.random` is not enough. The built-in `exp`, `log`, `sin` and `cos` do differ in the places we test: `pnpm math:compare` counts how often. The linter allows a short list of exact functions, such as `Math.sqrt` and `Math.floor`, and refuses the rest of `Math`. Clock reads are refused too, and so are functions that depend on the language of the computer, such as `localeCompare`, and `eval`, which could hide any of these. The engine may import only its own files, because the rules cover nothing else. No comment can switch these rules off.
 
-Still open: whether logic optimization and gate mapping count as core files everywhere in the plan (settle before M2), and the sign of clock skew in the slack formula (settle in M3).
+Still open: the sign of clock skew in the slack formula (settle in M3).
 
 ## Changes to saved results
 
