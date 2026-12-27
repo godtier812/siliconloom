@@ -249,6 +249,16 @@ One entry per decision: the options, the choice and the reason. "OPEN" numbers r
 - **Ports:** inputs along the top edge and outputs along the bottom, in the order of the design, spread evenly on met2. They do not move. Improving their order is left for later.
 - **A chip with few gates and many ports** gets wider, so that every port has its own grid line.
 
+### D-37 How the checker judges a chip
+
+- **Options:** follow the routing step by step, or look only at the finished metal.
+- **Choice:** only the finished metal. The checker gets the design, the floorplan, the places of the gates, the wires and the factory data. It draws every wire, pad, contact, pin and power rail as a rectangle with its own code, and then looks which of them touch. It never sees how a stage worked, and it does not read the recording.
+- **Strict in both directions:** two nets that touch even at a corner are a short. Pieces of one net count as connected only if they share an area or an edge. A contact counts only if its whole square lies on the pin.
+- **Power rails** count along whole rows, also where no gate stands, because those gaps get filled later.
+- **Independence:** a test reads the imports of the checker's files. It allows only their own folder and the file with the plain data types.
+- **Order of work:** the checker was written before the stages that it judges, and tested on a small chip that was placed and wired by hand.
+- **Not checked yet:** spacing between metal, and everything that needs an outside tool. The results list these as "not run".
+
 ## How unclear parts of the plan are read
 
 - **R-1 M0 finish line.** The plan states it twice. The stricter version counts: the same hash in Node and three browsers, not only the same result twice.

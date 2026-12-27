@@ -102,6 +102,10 @@ Plain meanings of the terms used in this project.
 | GDSII | The file format that chip factories accept |
 | HPWL | A quick estimate of wire length from a net's bounding box |
 | Congestion | Too many wires wanting the same space |
+| Short | Two nets that touch. On a real chip, both would then carry the same wrong value |
+| Open | A net that does not reach all of its pins |
+| Checker | The part of the engine that judges a finished chip without trusting the stages that made it |
+| Planted fault | A mistake put in on purpose, to see whether the checks notice it |
 | Tapeout | Sending the final file to the factory |
 | WebAssembly | A way to run fast compiled code in a browser |
 | Web Worker | A separate thread in the browser, so heavy work does not freeze the page |

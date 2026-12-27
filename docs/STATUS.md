@@ -16,6 +16,7 @@ Updated December 27, 2026. Current milestone: **M1, first chip**.
 - The factory data is in `pdk/sky130/`: sizes, pins and functions of three gates, and the rules for four metal layers and their vias. `pnpm pdk:make` makes it from the official SKY130 files.
 - Two designs exist as lists of gates, in `designs/`: a 4-bit adder with 20 gates and an 8 x 8 multiplier with 320. The engine works out what a design computes, in `engine/src/simulate/`. Tests try all 512 sums and all 65,536 products. A design that cannot be built is refused, with the name of the gate, pin or net.
 - The floorplan stage works, in `engine/src/floorplan/`: it chooses the size of the chip, its rows, and where its ports sit.
+- The independent checker works, in `engine/src/verify/`. It looks only at the metal of a finished chip and reports missing, misplaced and overlapping gates, illegal wires, shorts and opens. So far it has judged only a small chip that was wired by hand, and many copies of it with a planted fault.
 - A toy algorithm works, in `engine/src/toy/`: settling dots. It is not a chip stage. It uses the random streams, all four math functions, the hash and the event log together. Its hashes are saved too. Run `pnpm toy:show` to see its results.
 - A page shows the toy, in `web/`: play, pause, step, drag to any step, change the speed and the seed, all with the keyboard too. It shows the run's hash and says whether it matches the saved one. Tests drive the built page in Chromium, Firefox and WebKit, and compare playing to a random step with jumping there, pixel by pixel. They also check at several steps that the picture shows what the recording says and nothing else. To open it, run `pnpm build`, then `pnpm preview`.
 - The same engine tests pass in Node, Chromium, Firefox and WebKit, against the same saved results. Only the tests that need Node itself stay out of the browsers. [LIMITS.md](LIMITS.md) says what this does not cover, such as Safari itself. `pnpm math:compare` counts how often the built-in math functions, which the engine avoids, differ between the four. It saves the counts in `bench/results.json`, and the page reads them from there.
@@ -29,7 +30,7 @@ Nothing known.
 
 ## Next step
 
-**M1 task 6:** the independent checker.
+**M1 task 7:** the placer.
 
 ## M1 tasks
 
@@ -38,7 +39,7 @@ Nothing known.
 - [x] 3. Factory data
 - [x] 4. Designs and logic simulation
 - [x] 5. Floorplan
-- [ ] 6. The independent checker, before the placer and the router
+- [x] 6. The independent checker, before the placer and the router
 - [ ] 7. Placer (simulated annealing)
 - [ ] 8. Router (A* with negotiated conflicts)
 - [ ] 9. The whole build: recorded, repeatable, measured

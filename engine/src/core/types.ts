@@ -210,3 +210,33 @@ export interface NetRoute {
   readonly wires: readonly Wire[];
   readonly vias: readonly Via[];
 }
+
+/** A finished chip as pure geometry: what to build, and where everything went. */
+export interface Layout {
+  readonly design: Design;
+  readonly floorplan: Floorplan;
+  readonly gates: readonly PlacedGate[];
+  readonly routes: readonly NetRoute[];
+}
+
+// --- what the checker found -----------------------------------------------------------------------
+
+export interface Fault {
+  readonly message: string;
+  /** Where on the chip it is. */
+  readonly at?: Rect;
+  readonly gates?: readonly GateId[];
+  readonly nets?: readonly NetId[];
+  /** Pins and ports that their net no longer reaches. */
+  readonly cutOff?: readonly (PinRef | PortRef)[];
+}
+
+export interface CheckResult {
+  /** A short name for programs, such as "short". */
+  readonly id: string;
+  /** A name for people. */
+  readonly name: string;
+  readonly status: "passed" | "failed" | "not run";
+  readonly summary: string;
+  readonly faults: readonly Fault[];
+}
