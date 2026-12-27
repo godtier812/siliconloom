@@ -208,6 +208,12 @@ One entry per decision: the options, the choice and the reason. "OPEN" numbers r
 - **Saved results:** nothing in the workflow writes them. `pnpm expected:update` and `pnpm math:compare` refuse to run in automation, and each job fails if any file in the repo has changed.
 - **If Linux gives a different result:** the engine gets fixed. The saved results do not change to make Linux pass (D-08).
 
+### D-30 IDs, units and errors come in M1
+
+- **Options:** write them in M0 before anything uses them, or in M1 together with the first chip data.
+- **Choice:** M1. The plan puts these three parts into `engine/src/core` and does not say when.
+- **Reason:** no code in M0 needs them, so nothing would show whether they are right.
+
 ## How unclear parts of the plan are read
 
 - **R-1 M0 finish line.** The plan states it twice. The stricter version counts: the same hash in Node and three browsers, not only the same result twice.
