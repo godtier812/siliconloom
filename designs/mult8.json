@@ -1,0 +1,908 @@
+{
+  "about": "Multiplies a and b, 8 bits each. Written only by pnpm designs:make.",
+  "name": "mult8",
+  "ports": [
+    { "name": "a0", "direction": "in", "net": "a0" },
+    { "name": "a1", "direction": "in", "net": "a1" },
+    { "name": "a2", "direction": "in", "net": "a2" },
+    { "name": "a3", "direction": "in", "net": "a3" },
+    { "name": "a4", "direction": "in", "net": "a4" },
+    { "name": "a5", "direction": "in", "net": "a5" },
+    { "name": "a6", "direction": "in", "net": "a6" },
+    { "name": "a7", "direction": "in", "net": "a7" },
+    { "name": "b0", "direction": "in", "net": "b0" },
+    { "name": "b1", "direction": "in", "net": "b1" },
+    { "name": "b2", "direction": "in", "net": "b2" },
+    { "name": "b3", "direction": "in", "net": "b3" },
+    { "name": "b4", "direction": "in", "net": "b4" },
+    { "name": "b5", "direction": "in", "net": "b5" },
+    { "name": "b6", "direction": "in", "net": "b6" },
+    { "name": "b7", "direction": "in", "net": "b7" },
+    { "name": "p0", "direction": "out", "net": "a0b0" },
+    { "name": "p1", "direction": "out", "net": "sr1c0" },
+    { "name": "p2", "direction": "out", "net": "sr2c0" },
+    { "name": "p3", "direction": "out", "net": "sr3c0" },
+    { "name": "p4", "direction": "out", "net": "sr4c0" },
+    { "name": "p5", "direction": "out", "net": "sr5c0" },
+    { "name": "p6", "direction": "out", "net": "sr6c0" },
+    { "name": "p7", "direction": "out", "net": "sr7c0" },
+    { "name": "p8", "direction": "out", "net": "sr7c1" },
+    { "name": "p9", "direction": "out", "net": "sr7c2" },
+    { "name": "p10", "direction": "out", "net": "sr7c3" },
+    { "name": "p11", "direction": "out", "net": "sr7c4" },
+    { "name": "p12", "direction": "out", "net": "sr7c5" },
+    { "name": "p13", "direction": "out", "net": "sr7c6" },
+    { "name": "p14", "direction": "out", "net": "sr7c7" },
+    { "name": "p15", "direction": "out", "net": "kr7c7" }
+  ],
+  "gates": [
+    { "name": "a0b0", "cell": "and2_1", "pins": { "A": "a0", "B": "b0", "X": "a0b0" } },
+    { "name": "a0b1", "cell": "and2_1", "pins": { "A": "a0", "B": "b1", "X": "a0b1" } },
+    { "name": "a0b2", "cell": "and2_1", "pins": { "A": "a0", "B": "b2", "X": "a0b2" } },
+    { "name": "a0b3", "cell": "and2_1", "pins": { "A": "a0", "B": "b3", "X": "a0b3" } },
+    { "name": "a0b4", "cell": "and2_1", "pins": { "A": "a0", "B": "b4", "X": "a0b4" } },
+    { "name": "a0b5", "cell": "and2_1", "pins": { "A": "a0", "B": "b5", "X": "a0b5" } },
+    { "name": "a0b6", "cell": "and2_1", "pins": { "A": "a0", "B": "b6", "X": "a0b6" } },
+    { "name": "a0b7", "cell": "and2_1", "pins": { "A": "a0", "B": "b7", "X": "a0b7" } },
+    { "name": "a1b0", "cell": "and2_1", "pins": { "A": "a1", "B": "b0", "X": "a1b0" } },
+    { "name": "a1b1", "cell": "and2_1", "pins": { "A": "a1", "B": "b1", "X": "a1b1" } },
+    { "name": "a1b2", "cell": "and2_1", "pins": { "A": "a1", "B": "b2", "X": "a1b2" } },
+    { "name": "a1b3", "cell": "and2_1", "pins": { "A": "a1", "B": "b3", "X": "a1b3" } },
+    { "name": "a1b4", "cell": "and2_1", "pins": { "A": "a1", "B": "b4", "X": "a1b4" } },
+    { "name": "a1b5", "cell": "and2_1", "pins": { "A": "a1", "B": "b5", "X": "a1b5" } },
+    { "name": "a1b6", "cell": "and2_1", "pins": { "A": "a1", "B": "b6", "X": "a1b6" } },
+    { "name": "a1b7", "cell": "and2_1", "pins": { "A": "a1", "B": "b7", "X": "a1b7" } },
+    { "name": "sr1c0", "cell": "xor2_1", "pins": { "A": "a1b0", "B": "a0b1", "X": "sr1c0" } },
+    { "name": "kr1c0", "cell": "and2_1", "pins": { "A": "a1b0", "B": "a0b1", "X": "kr1c0" } },
+    { "name": "oner1c1", "cell": "xor2_1", "pins": { "A": "a1b1", "B": "a0b2", "X": "oner1c1" } },
+    { "name": "sr1c1", "cell": "xor2_1", "pins": { "A": "oner1c1", "B": "kr1c0", "X": "sr1c1" } },
+    { "name": "bothr1c1", "cell": "and2_1", "pins": { "A": "a1b1", "B": "a0b2", "X": "bothr1c1" } },
+    {
+      "name": "passr1c1",
+      "cell": "and2_1",
+      "pins": { "A": "oner1c1", "B": "kr1c0", "X": "passr1c1" }
+    },
+    {
+      "name": "kr1c1",
+      "cell": "or2_1",
+      "pins": { "A": "bothr1c1", "B": "passr1c1", "X": "kr1c1" }
+    },
+    { "name": "oner1c2", "cell": "xor2_1", "pins": { "A": "a1b2", "B": "a0b3", "X": "oner1c2" } },
+    { "name": "sr1c2", "cell": "xor2_1", "pins": { "A": "oner1c2", "B": "kr1c1", "X": "sr1c2" } },
+    { "name": "bothr1c2", "cell": "and2_1", "pins": { "A": "a1b2", "B": "a0b3", "X": "bothr1c2" } },
+    {
+      "name": "passr1c2",
+      "cell": "and2_1",
+      "pins": { "A": "oner1c2", "B": "kr1c1", "X": "passr1c2" }
+    },
+    {
+      "name": "kr1c2",
+      "cell": "or2_1",
+      "pins": { "A": "bothr1c2", "B": "passr1c2", "X": "kr1c2" }
+    },
+    { "name": "oner1c3", "cell": "xor2_1", "pins": { "A": "a1b3", "B": "a0b4", "X": "oner1c3" } },
+    { "name": "sr1c3", "cell": "xor2_1", "pins": { "A": "oner1c3", "B": "kr1c2", "X": "sr1c3" } },
+    { "name": "bothr1c3", "cell": "and2_1", "pins": { "A": "a1b3", "B": "a0b4", "X": "bothr1c3" } },
+    {
+      "name": "passr1c3",
+      "cell": "and2_1",
+      "pins": { "A": "oner1c3", "B": "kr1c2", "X": "passr1c3" }
+    },
+    {
+      "name": "kr1c3",
+      "cell": "or2_1",
+      "pins": { "A": "bothr1c3", "B": "passr1c3", "X": "kr1c3" }
+    },
+    { "name": "oner1c4", "cell": "xor2_1", "pins": { "A": "a1b4", "B": "a0b5", "X": "oner1c4" } },
+    { "name": "sr1c4", "cell": "xor2_1", "pins": { "A": "oner1c4", "B": "kr1c3", "X": "sr1c4" } },
+    { "name": "bothr1c4", "cell": "and2_1", "pins": { "A": "a1b4", "B": "a0b5", "X": "bothr1c4" } },
+    {
+      "name": "passr1c4",
+      "cell": "and2_1",
+      "pins": { "A": "oner1c4", "B": "kr1c3", "X": "passr1c4" }
+    },
+    {
+      "name": "kr1c4",
+      "cell": "or2_1",
+      "pins": { "A": "bothr1c4", "B": "passr1c4", "X": "kr1c4" }
+    },
+    { "name": "oner1c5", "cell": "xor2_1", "pins": { "A": "a1b5", "B": "a0b6", "X": "oner1c5" } },
+    { "name": "sr1c5", "cell": "xor2_1", "pins": { "A": "oner1c5", "B": "kr1c4", "X": "sr1c5" } },
+    { "name": "bothr1c5", "cell": "and2_1", "pins": { "A": "a1b5", "B": "a0b6", "X": "bothr1c5" } },
+    {
+      "name": "passr1c5",
+      "cell": "and2_1",
+      "pins": { "A": "oner1c5", "B": "kr1c4", "X": "passr1c5" }
+    },
+    {
+      "name": "kr1c5",
+      "cell": "or2_1",
+      "pins": { "A": "bothr1c5", "B": "passr1c5", "X": "kr1c5" }
+    },
+    { "name": "oner1c6", "cell": "xor2_1", "pins": { "A": "a1b6", "B": "a0b7", "X": "oner1c6" } },
+    { "name": "sr1c6", "cell": "xor2_1", "pins": { "A": "oner1c6", "B": "kr1c5", "X": "sr1c6" } },
+    { "name": "bothr1c6", "cell": "and2_1", "pins": { "A": "a1b6", "B": "a0b7", "X": "bothr1c6" } },
+    {
+      "name": "passr1c6",
+      "cell": "and2_1",
+      "pins": { "A": "oner1c6", "B": "kr1c5", "X": "passr1c6" }
+    },
+    {
+      "name": "kr1c6",
+      "cell": "or2_1",
+      "pins": { "A": "bothr1c6", "B": "passr1c6", "X": "kr1c6" }
+    },
+    { "name": "sr1c7", "cell": "xor2_1", "pins": { "A": "a1b7", "B": "kr1c6", "X": "sr1c7" } },
+    { "name": "kr1c7", "cell": "and2_1", "pins": { "A": "a1b7", "B": "kr1c6", "X": "kr1c7" } },
+    { "name": "a2b0", "cell": "and2_1", "pins": { "A": "a2", "B": "b0", "X": "a2b0" } },
+    { "name": "a2b1", "cell": "and2_1", "pins": { "A": "a2", "B": "b1", "X": "a2b1" } },
+    { "name": "a2b2", "cell": "and2_1", "pins": { "A": "a2", "B": "b2", "X": "a2b2" } },
+    { "name": "a2b3", "cell": "and2_1", "pins": { "A": "a2", "B": "b3", "X": "a2b3" } },
+    { "name": "a2b4", "cell": "and2_1", "pins": { "A": "a2", "B": "b4", "X": "a2b4" } },
+    { "name": "a2b5", "cell": "and2_1", "pins": { "A": "a2", "B": "b5", "X": "a2b5" } },
+    { "name": "a2b6", "cell": "and2_1", "pins": { "A": "a2", "B": "b6", "X": "a2b6" } },
+    { "name": "a2b7", "cell": "and2_1", "pins": { "A": "a2", "B": "b7", "X": "a2b7" } },
+    { "name": "sr2c0", "cell": "xor2_1", "pins": { "A": "a2b0", "B": "sr1c1", "X": "sr2c0" } },
+    { "name": "kr2c0", "cell": "and2_1", "pins": { "A": "a2b0", "B": "sr1c1", "X": "kr2c0" } },
+    { "name": "oner2c1", "cell": "xor2_1", "pins": { "A": "a2b1", "B": "sr1c2", "X": "oner2c1" } },
+    { "name": "sr2c1", "cell": "xor2_1", "pins": { "A": "oner2c1", "B": "kr2c0", "X": "sr2c1" } },
+    {
+      "name": "bothr2c1",
+      "cell": "and2_1",
+      "pins": { "A": "a2b1", "B": "sr1c2", "X": "bothr2c1" }
+    },
+    {
+      "name": "passr2c1",
+      "cell": "and2_1",
+      "pins": { "A": "oner2c1", "B": "kr2c0", "X": "passr2c1" }
+    },
+    {
+      "name": "kr2c1",
+      "cell": "or2_1",
+      "pins": { "A": "bothr2c1", "B": "passr2c1", "X": "kr2c1" }
+    },
+    { "name": "oner2c2", "cell": "xor2_1", "pins": { "A": "a2b2", "B": "sr1c3", "X": "oner2c2" } },
+    { "name": "sr2c2", "cell": "xor2_1", "pins": { "A": "oner2c2", "B": "kr2c1", "X": "sr2c2" } },
+    {
+      "name": "bothr2c2",
+      "cell": "and2_1",
+      "pins": { "A": "a2b2", "B": "sr1c3", "X": "bothr2c2" }
+    },
+    {
+      "name": "passr2c2",
+      "cell": "and2_1",
+      "pins": { "A": "oner2c2", "B": "kr2c1", "X": "passr2c2" }
+    },
+    {
+      "name": "kr2c2",
+      "cell": "or2_1",
+      "pins": { "A": "bothr2c2", "B": "passr2c2", "X": "kr2c2" }
+    },
+    { "name": "oner2c3", "cell": "xor2_1", "pins": { "A": "a2b3", "B": "sr1c4", "X": "oner2c3" } },
+    { "name": "sr2c3", "cell": "xor2_1", "pins": { "A": "oner2c3", "B": "kr2c2", "X": "sr2c3" } },
+    {
+      "name": "bothr2c3",
+      "cell": "and2_1",
+      "pins": { "A": "a2b3", "B": "sr1c4", "X": "bothr2c3" }
+    },
+    {
+      "name": "passr2c3",
+      "cell": "and2_1",
+      "pins": { "A": "oner2c3", "B": "kr2c2", "X": "passr2c3" }
+    },
+    {
+      "name": "kr2c3",
+      "cell": "or2_1",
+      "pins": { "A": "bothr2c3", "B": "passr2c3", "X": "kr2c3" }
+    },
+    { "name": "oner2c4", "cell": "xor2_1", "pins": { "A": "a2b4", "B": "sr1c5", "X": "oner2c4" } },
+    { "name": "sr2c4", "cell": "xor2_1", "pins": { "A": "oner2c4", "B": "kr2c3", "X": "sr2c4" } },
+    {
+      "name": "bothr2c4",
+      "cell": "and2_1",
+      "pins": { "A": "a2b4", "B": "sr1c5", "X": "bothr2c4" }
+    },
+    {
+      "name": "passr2c4",
+      "cell": "and2_1",
+      "pins": { "A": "oner2c4", "B": "kr2c3", "X": "passr2c4" }
+    },
+    {
+      "name": "kr2c4",
+      "cell": "or2_1",
+      "pins": { "A": "bothr2c4", "B": "passr2c4", "X": "kr2c4" }
+    },
+    { "name": "oner2c5", "cell": "xor2_1", "pins": { "A": "a2b5", "B": "sr1c6", "X": "oner2c5" } },
+    { "name": "sr2c5", "cell": "xor2_1", "pins": { "A": "oner2c5", "B": "kr2c4", "X": "sr2c5" } },
+    {
+      "name": "bothr2c5",
+      "cell": "and2_1",
+      "pins": { "A": "a2b5", "B": "sr1c6", "X": "bothr2c5" }
+    },
+    {
+      "name": "passr2c5",
+      "cell": "and2_1",
+      "pins": { "A": "oner2c5", "B": "kr2c4", "X": "passr2c5" }
+    },
+    {
+      "name": "kr2c5",
+      "cell": "or2_1",
+      "pins": { "A": "bothr2c5", "B": "passr2c5", "X": "kr2c5" }
+    },
+    { "name": "oner2c6", "cell": "xor2_1", "pins": { "A": "a2b6", "B": "sr1c7", "X": "oner2c6" } },
+    { "name": "sr2c6", "cell": "xor2_1", "pins": { "A": "oner2c6", "B": "kr2c5", "X": "sr2c6" } },
+    {
+      "name": "bothr2c6",
+      "cell": "and2_1",
+      "pins": { "A": "a2b6", "B": "sr1c7", "X": "bothr2c6" }
+    },
+    {
+      "name": "passr2c6",
+      "cell": "and2_1",
+      "pins": { "A": "oner2c6", "B": "kr2c5", "X": "passr2c6" }
+    },
+    {
+      "name": "kr2c6",
+      "cell": "or2_1",
+      "pins": { "A": "bothr2c6", "B": "passr2c6", "X": "kr2c6" }
+    },
+    { "name": "oner2c7", "cell": "xor2_1", "pins": { "A": "a2b7", "B": "kr1c7", "X": "oner2c7" } },
+    { "name": "sr2c7", "cell": "xor2_1", "pins": { "A": "oner2c7", "B": "kr2c6", "X": "sr2c7" } },
+    {
+      "name": "bothr2c7",
+      "cell": "and2_1",
+      "pins": { "A": "a2b7", "B": "kr1c7", "X": "bothr2c7" }
+    },
+    {
+      "name": "passr2c7",
+      "cell": "and2_1",
+      "pins": { "A": "oner2c7", "B": "kr2c6", "X": "passr2c7" }
+    },
+    {
+      "name": "kr2c7",
+      "cell": "or2_1",
+      "pins": { "A": "bothr2c7", "B": "passr2c7", "X": "kr2c7" }
+    },
+    { "name": "a3b0", "cell": "and2_1", "pins": { "A": "a3", "B": "b0", "X": "a3b0" } },
+    { "name": "a3b1", "cell": "and2_1", "pins": { "A": "a3", "B": "b1", "X": "a3b1" } },
+    { "name": "a3b2", "cell": "and2_1", "pins": { "A": "a3", "B": "b2", "X": "a3b2" } },
+    { "name": "a3b3", "cell": "and2_1", "pins": { "A": "a3", "B": "b3", "X": "a3b3" } },
+    { "name": "a3b4", "cell": "and2_1", "pins": { "A": "a3", "B": "b4", "X": "a3b4" } },
+    { "name": "a3b5", "cell": "and2_1", "pins": { "A": "a3", "B": "b5", "X": "a3b5" } },
+    { "name": "a3b6", "cell": "and2_1", "pins": { "A": "a3", "B": "b6", "X": "a3b6" } },
+    { "name": "a3b7", "cell": "and2_1", "pins": { "A": "a3", "B": "b7", "X": "a3b7" } },
+    { "name": "sr3c0", "cell": "xor2_1", "pins": { "A": "a3b0", "B": "sr2c1", "X": "sr3c0" } },
+    { "name": "kr3c0", "cell": "and2_1", "pins": { "A": "a3b0", "B": "sr2c1", "X": "kr3c0" } },
+    { "name": "oner3c1", "cell": "xor2_1", "pins": { "A": "a3b1", "B": "sr2c2", "X": "oner3c1" } },
+    { "name": "sr3c1", "cell": "xor2_1", "pins": { "A": "oner3c1", "B": "kr3c0", "X": "sr3c1" } },
+    {
+      "name": "bothr3c1",
+      "cell": "and2_1",
+      "pins": { "A": "a3b1", "B": "sr2c2", "X": "bothr3c1" }
+    },
+    {
+      "name": "passr3c1",
+      "cell": "and2_1",
+      "pins": { "A": "oner3c1", "B": "kr3c0", "X": "passr3c1" }
+    },
+    {
+      "name": "kr3c1",
+      "cell": "or2_1",
+      "pins": { "A": "bothr3c1", "B": "passr3c1", "X": "kr3c1" }
+    },
+    { "name": "oner3c2", "cell": "xor2_1", "pins": { "A": "a3b2", "B": "sr2c3", "X": "oner3c2" } },
+    { "name": "sr3c2", "cell": "xor2_1", "pins": { "A": "oner3c2", "B": "kr3c1", "X": "sr3c2" } },
+    {
+      "name": "bothr3c2",
+      "cell": "and2_1",
+      "pins": { "A": "a3b2", "B": "sr2c3", "X": "bothr3c2" }
+    },
+    {
+      "name": "passr3c2",
+      "cell": "and2_1",
+      "pins": { "A": "oner3c2", "B": "kr3c1", "X": "passr3c2" }
+    },
+    {
+      "name": "kr3c2",
+      "cell": "or2_1",
+      "pins": { "A": "bothr3c2", "B": "passr3c2", "X": "kr3c2" }
+    },
+    { "name": "oner3c3", "cell": "xor2_1", "pins": { "A": "a3b3", "B": "sr2c4", "X": "oner3c3" } },
+    { "name": "sr3c3", "cell": "xor2_1", "pins": { "A": "oner3c3", "B": "kr3c2", "X": "sr3c3" } },
+    {
+      "name": "bothr3c3",
+      "cell": "and2_1",
+      "pins": { "A": "a3b3", "B": "sr2c4", "X": "bothr3c3" }
+    },
+    {
+      "name": "passr3c3",
+      "cell": "and2_1",
+      "pins": { "A": "oner3c3", "B": "kr3c2", "X": "passr3c3" }
+    },
+    {
+      "name": "kr3c3",
+      "cell": "or2_1",
+      "pins": { "A": "bothr3c3", "B": "passr3c3", "X": "kr3c3" }
+    },
+    { "name": "oner3c4", "cell": "xor2_1", "pins": { "A": "a3b4", "B": "sr2c5", "X": "oner3c4" } },
+    { "name": "sr3c4", "cell": "xor2_1", "pins": { "A": "oner3c4", "B": "kr3c3", "X": "sr3c4" } },
+    {
+      "name": "bothr3c4",
+      "cell": "and2_1",
+      "pins": { "A": "a3b4", "B": "sr2c5", "X": "bothr3c4" }
+    },
+    {
+      "name": "passr3c4",
+      "cell": "and2_1",
+      "pins": { "A": "oner3c4", "B": "kr3c3", "X": "passr3c4" }
+    },
+    {
+      "name": "kr3c4",
+      "cell": "or2_1",
+      "pins": { "A": "bothr3c4", "B": "passr3c4", "X": "kr3c4" }
+    },
+    { "name": "oner3c5", "cell": "xor2_1", "pins": { "A": "a3b5", "B": "sr2c6", "X": "oner3c5" } },
+    { "name": "sr3c5", "cell": "xor2_1", "pins": { "A": "oner3c5", "B": "kr3c4", "X": "sr3c5" } },
+    {
+      "name": "bothr3c5",
+      "cell": "and2_1",
+      "pins": { "A": "a3b5", "B": "sr2c6", "X": "bothr3c5" }
+    },
+    {
+      "name": "passr3c5",
+      "cell": "and2_1",
+      "pins": { "A": "oner3c5", "B": "kr3c4", "X": "passr3c5" }
+    },
+    {
+      "name": "kr3c5",
+      "cell": "or2_1",
+      "pins": { "A": "bothr3c5", "B": "passr3c5", "X": "kr3c5" }
+    },
+    { "name": "oner3c6", "cell": "xor2_1", "pins": { "A": "a3b6", "B": "sr2c7", "X": "oner3c6" } },
+    { "name": "sr3c6", "cell": "xor2_1", "pins": { "A": "oner3c6", "B": "kr3c5", "X": "sr3c6" } },
+    {
+      "name": "bothr3c6",
+      "cell": "and2_1",
+      "pins": { "A": "a3b6", "B": "sr2c7", "X": "bothr3c6" }
+    },
+    {
+      "name": "passr3c6",
+      "cell": "and2_1",
+      "pins": { "A": "oner3c6", "B": "kr3c5", "X": "passr3c6" }
+    },
+    {
+      "name": "kr3c6",
+      "cell": "or2_1",
+      "pins": { "A": "bothr3c6", "B": "passr3c6", "X": "kr3c6" }
+    },
+    { "name": "oner3c7", "cell": "xor2_1", "pins": { "A": "a3b7", "B": "kr2c7", "X": "oner3c7" } },
+    { "name": "sr3c7", "cell": "xor2_1", "pins": { "A": "oner3c7", "B": "kr3c6", "X": "sr3c7" } },
+    {
+      "name": "bothr3c7",
+      "cell": "and2_1",
+      "pins": { "A": "a3b7", "B": "kr2c7", "X": "bothr3c7" }
+    },
+    {
+      "name": "passr3c7",
+      "cell": "and2_1",
+      "pins": { "A": "oner3c7", "B": "kr3c6", "X": "passr3c7" }
+    },
+    {
+      "name": "kr3c7",
+      "cell": "or2_1",
+      "pins": { "A": "bothr3c7", "B": "passr3c7", "X": "kr3c7" }
+    },
+    { "name": "a4b0", "cell": "and2_1", "pins": { "A": "a4", "B": "b0", "X": "a4b0" } },
+    { "name": "a4b1", "cell": "and2_1", "pins": { "A": "a4", "B": "b1", "X": "a4b1" } },
+    { "name": "a4b2", "cell": "and2_1", "pins": { "A": "a4", "B": "b2", "X": "a4b2" } },
+    { "name": "a4b3", "cell": "and2_1", "pins": { "A": "a4", "B": "b3", "X": "a4b3" } },
+    { "name": "a4b4", "cell": "and2_1", "pins": { "A": "a4", "B": "b4", "X": "a4b4" } },
+    { "name": "a4b5", "cell": "and2_1", "pins": { "A": "a4", "B": "b5", "X": "a4b5" } },
+    { "name": "a4b6", "cell": "and2_1", "pins": { "A": "a4", "B": "b6", "X": "a4b6" } },
+    { "name": "a4b7", "cell": "and2_1", "pins": { "A": "a4", "B": "b7", "X": "a4b7" } },
+    { "name": "sr4c0", "cell": "xor2_1", "pins": { "A": "a4b0", "B": "sr3c1", "X": "sr4c0" } },
+    { "name": "kr4c0", "cell": "and2_1", "pins": { "A": "a4b0", "B": "sr3c1", "X": "kr4c0" } },
+    { "name": "oner4c1", "cell": "xor2_1", "pins": { "A": "a4b1", "B": "sr3c2", "X": "oner4c1" } },
+    { "name": "sr4c1", "cell": "xor2_1", "pins": { "A": "oner4c1", "B": "kr4c0", "X": "sr4c1" } },
+    {
+      "name": "bothr4c1",
+      "cell": "and2_1",
+      "pins": { "A": "a4b1", "B": "sr3c2", "X": "bothr4c1" }
+    },
+    {
+      "name": "passr4c1",
+      "cell": "and2_1",
+      "pins": { "A": "oner4c1", "B": "kr4c0", "X": "passr4c1" }
+    },
+    {
+      "name": "kr4c1",
+      "cell": "or2_1",
+      "pins": { "A": "bothr4c1", "B": "passr4c1", "X": "kr4c1" }
+    },
+    { "name": "oner4c2", "cell": "xor2_1", "pins": { "A": "a4b2", "B": "sr3c3", "X": "oner4c2" } },
+    { "name": "sr4c2", "cell": "xor2_1", "pins": { "A": "oner4c2", "B": "kr4c1", "X": "sr4c2" } },
+    {
+      "name": "bothr4c2",
+      "cell": "and2_1",
+      "pins": { "A": "a4b2", "B": "sr3c3", "X": "bothr4c2" }
+    },
+    {
+      "name": "passr4c2",
+      "cell": "and2_1",
+      "pins": { "A": "oner4c2", "B": "kr4c1", "X": "passr4c2" }
+    },
+    {
+      "name": "kr4c2",
+      "cell": "or2_1",
+      "pins": { "A": "bothr4c2", "B": "passr4c2", "X": "kr4c2" }
+    },
+    { "name": "oner4c3", "cell": "xor2_1", "pins": { "A": "a4b3", "B": "sr3c4", "X": "oner4c3" } },
+    { "name": "sr4c3", "cell": "xor2_1", "pins": { "A": "oner4c3", "B": "kr4c2", "X": "sr4c3" } },
+    {
+      "name": "bothr4c3",
+      "cell": "and2_1",
+      "pins": { "A": "a4b3", "B": "sr3c4", "X": "bothr4c3" }
+    },
+    {
+      "name": "passr4c3",
+      "cell": "and2_1",
+      "pins": { "A": "oner4c3", "B": "kr4c2", "X": "passr4c3" }
+    },
+    {
+      "name": "kr4c3",
+      "cell": "or2_1",
+      "pins": { "A": "bothr4c3", "B": "passr4c3", "X": "kr4c3" }
+    },
+    { "name": "oner4c4", "cell": "xor2_1", "pins": { "A": "a4b4", "B": "sr3c5", "X": "oner4c4" } },
+    { "name": "sr4c4", "cell": "xor2_1", "pins": { "A": "oner4c4", "B": "kr4c3", "X": "sr4c4" } },
+    {
+      "name": "bothr4c4",
+      "cell": "and2_1",
+      "pins": { "A": "a4b4", "B": "sr3c5", "X": "bothr4c4" }
+    },
+    {
+      "name": "passr4c4",
+      "cell": "and2_1",
+      "pins": { "A": "oner4c4", "B": "kr4c3", "X": "passr4c4" }
+    },
+    {
+      "name": "kr4c4",
+      "cell": "or2_1",
+      "pins": { "A": "bothr4c4", "B": "passr4c4", "X": "kr4c4" }
+    },
+    { "name": "oner4c5", "cell": "xor2_1", "pins": { "A": "a4b5", "B": "sr3c6", "X": "oner4c5" } },
+    { "name": "sr4c5", "cell": "xor2_1", "pins": { "A": "oner4c5", "B": "kr4c4", "X": "sr4c5" } },
+    {
+      "name": "bothr4c5",
+      "cell": "and2_1",
+      "pins": { "A": "a4b5", "B": "sr3c6", "X": "bothr4c5" }
+    },
+    {
+      "name": "passr4c5",
+      "cell": "and2_1",
+      "pins": { "A": "oner4c5", "B": "kr4c4", "X": "passr4c5" }
+    },
+    {
+      "name": "kr4c5",
+      "cell": "or2_1",
+      "pins": { "A": "bothr4c5", "B": "passr4c5", "X": "kr4c5" }
+    },
+    { "name": "oner4c6", "cell": "xor2_1", "pins": { "A": "a4b6", "B": "sr3c7", "X": "oner4c6" } },
+    { "name": "sr4c6", "cell": "xor2_1", "pins": { "A": "oner4c6", "B": "kr4c5", "X": "sr4c6" } },
+    {
+      "name": "bothr4c6",
+      "cell": "and2_1",
+      "pins": { "A": "a4b6", "B": "sr3c7", "X": "bothr4c6" }
+    },
+    {
+      "name": "passr4c6",
+      "cell": "and2_1",
+      "pins": { "A": "oner4c6", "B": "kr4c5", "X": "passr4c6" }
+    },
+    {
+      "name": "kr4c6",
+      "cell": "or2_1",
+      "pins": { "A": "bothr4c6", "B": "passr4c6", "X": "kr4c6" }
+    },
+    { "name": "oner4c7", "cell": "xor2_1", "pins": { "A": "a4b7", "B": "kr3c7", "X": "oner4c7" } },
+    { "name": "sr4c7", "cell": "xor2_1", "pins": { "A": "oner4c7", "B": "kr4c6", "X": "sr4c7" } },
+    {
+      "name": "bothr4c7",
+      "cell": "and2_1",
+      "pins": { "A": "a4b7", "B": "kr3c7", "X": "bothr4c7" }
+    },
+    {
+      "name": "passr4c7",
+      "cell": "and2_1",
+      "pins": { "A": "oner4c7", "B": "kr4c6", "X": "passr4c7" }
+    },
+    {
+      "name": "kr4c7",
+      "cell": "or2_1",
+      "pins": { "A": "bothr4c7", "B": "passr4c7", "X": "kr4c7" }
+    },
+    { "name": "a5b0", "cell": "and2_1", "pins": { "A": "a5", "B": "b0", "X": "a5b0" } },
+    { "name": "a5b1", "cell": "and2_1", "pins": { "A": "a5", "B": "b1", "X": "a5b1" } },
+    { "name": "a5b2", "cell": "and2_1", "pins": { "A": "a5", "B": "b2", "X": "a5b2" } },
+    { "name": "a5b3", "cell": "and2_1", "pins": { "A": "a5", "B": "b3", "X": "a5b3" } },
+    { "name": "a5b4", "cell": "and2_1", "pins": { "A": "a5", "B": "b4", "X": "a5b4" } },
+    { "name": "a5b5", "cell": "and2_1", "pins": { "A": "a5", "B": "b5", "X": "a5b5" } },
+    { "name": "a5b6", "cell": "and2_1", "pins": { "A": "a5", "B": "b6", "X": "a5b6" } },
+    { "name": "a5b7", "cell": "and2_1", "pins": { "A": "a5", "B": "b7", "X": "a5b7" } },
+    { "name": "sr5c0", "cell": "xor2_1", "pins": { "A": "a5b0", "B": "sr4c1", "X": "sr5c0" } },
+    { "name": "kr5c0", "cell": "and2_1", "pins": { "A": "a5b0", "B": "sr4c1", "X": "kr5c0" } },
+    { "name": "oner5c1", "cell": "xor2_1", "pins": { "A": "a5b1", "B": "sr4c2", "X": "oner5c1" } },
+    { "name": "sr5c1", "cell": "xor2_1", "pins": { "A": "oner5c1", "B": "kr5c0", "X": "sr5c1" } },
+    {
+      "name": "bothr5c1",
+      "cell": "and2_1",
+      "pins": { "A": "a5b1", "B": "sr4c2", "X": "bothr5c1" }
+    },
+    {
+      "name": "passr5c1",
+      "cell": "and2_1",
+      "pins": { "A": "oner5c1", "B": "kr5c0", "X": "passr5c1" }
+    },
+    {
+      "name": "kr5c1",
+      "cell": "or2_1",
+      "pins": { "A": "bothr5c1", "B": "passr5c1", "X": "kr5c1" }
+    },
+    { "name": "oner5c2", "cell": "xor2_1", "pins": { "A": "a5b2", "B": "sr4c3", "X": "oner5c2" } },
+    { "name": "sr5c2", "cell": "xor2_1", "pins": { "A": "oner5c2", "B": "kr5c1", "X": "sr5c2" } },
+    {
+      "name": "bothr5c2",
+      "cell": "and2_1",
+      "pins": { "A": "a5b2", "B": "sr4c3", "X": "bothr5c2" }
+    },
+    {
+      "name": "passr5c2",
+      "cell": "and2_1",
+      "pins": { "A": "oner5c2", "B": "kr5c1", "X": "passr5c2" }
+    },
+    {
+      "name": "kr5c2",
+      "cell": "or2_1",
+      "pins": { "A": "bothr5c2", "B": "passr5c2", "X": "kr5c2" }
+    },
+    { "name": "oner5c3", "cell": "xor2_1", "pins": { "A": "a5b3", "B": "sr4c4", "X": "oner5c3" } },
+    { "name": "sr5c3", "cell": "xor2_1", "pins": { "A": "oner5c3", "B": "kr5c2", "X": "sr5c3" } },
+    {
+      "name": "bothr5c3",
+      "cell": "and2_1",
+      "pins": { "A": "a5b3", "B": "sr4c4", "X": "bothr5c3" }
+    },
+    {
+      "name": "passr5c3",
+      "cell": "and2_1",
+      "pins": { "A": "oner5c3", "B": "kr5c2", "X": "passr5c3" }
+    },
+    {
+      "name": "kr5c3",
+      "cell": "or2_1",
+      "pins": { "A": "bothr5c3", "B": "passr5c3", "X": "kr5c3" }
+    },
+    { "name": "oner5c4", "cell": "xor2_1", "pins": { "A": "a5b4", "B": "sr4c5", "X": "oner5c4" } },
+    { "name": "sr5c4", "cell": "xor2_1", "pins": { "A": "oner5c4", "B": "kr5c3", "X": "sr5c4" } },
+    {
+      "name": "bothr5c4",
+      "cell": "and2_1",
+      "pins": { "A": "a5b4", "B": "sr4c5", "X": "bothr5c4" }
+    },
+    {
+      "name": "passr5c4",
+      "cell": "and2_1",
+      "pins": { "A": "oner5c4", "B": "kr5c3", "X": "passr5c4" }
+    },
+    {
+      "name": "kr5c4",
+      "cell": "or2_1",
+      "pins": { "A": "bothr5c4", "B": "passr5c4", "X": "kr5c4" }
+    },
+    { "name": "oner5c5", "cell": "xor2_1", "pins": { "A": "a5b5", "B": "sr4c6", "X": "oner5c5" } },
+    { "name": "sr5c5", "cell": "xor2_1", "pins": { "A": "oner5c5", "B": "kr5c4", "X": "sr5c5" } },
+    {
+      "name": "bothr5c5",
+      "cell": "and2_1",
+      "pins": { "A": "a5b5", "B": "sr4c6", "X": "bothr5c5" }
+    },
+    {
+      "name": "passr5c5",
+      "cell": "and2_1",
+      "pins": { "A": "oner5c5", "B": "kr5c4", "X": "passr5c5" }
+    },
+    {
+      "name": "kr5c5",
+      "cell": "or2_1",
+      "pins": { "A": "bothr5c5", "B": "passr5c5", "X": "kr5c5" }
+    },
+    { "name": "oner5c6", "cell": "xor2_1", "pins": { "A": "a5b6", "B": "sr4c7", "X": "oner5c6" } },
+    { "name": "sr5c6", "cell": "xor2_1", "pins": { "A": "oner5c6", "B": "kr5c5", "X": "sr5c6" } },
+    {
+      "name": "bothr5c6",
+      "cell": "and2_1",
+      "pins": { "A": "a5b6", "B": "sr4c7", "X": "bothr5c6" }
+    },
+    {
+      "name": "passr5c6",
+      "cell": "and2_1",
+      "pins": { "A": "oner5c6", "B": "kr5c5", "X": "passr5c6" }
+    },
+    {
+      "name": "kr5c6",
+      "cell": "or2_1",
+      "pins": { "A": "bothr5c6", "B": "passr5c6", "X": "kr5c6" }
+    },
+    { "name": "oner5c7", "cell": "xor2_1", "pins": { "A": "a5b7", "B": "kr4c7", "X": "oner5c7" } },
+    { "name": "sr5c7", "cell": "xor2_1", "pins": { "A": "oner5c7", "B": "kr5c6", "X": "sr5c7" } },
+    {
+      "name": "bothr5c7",
+      "cell": "and2_1",
+      "pins": { "A": "a5b7", "B": "kr4c7", "X": "bothr5c7" }
+    },
+    {
+      "name": "passr5c7",
+      "cell": "and2_1",
+      "pins": { "A": "oner5c7", "B": "kr5c6", "X": "passr5c7" }
+    },
+    {
+      "name": "kr5c7",
+      "cell": "or2_1",
+      "pins": { "A": "bothr5c7", "B": "passr5c7", "X": "kr5c7" }
+    },
+    { "name": "a6b0", "cell": "and2_1", "pins": { "A": "a6", "B": "b0", "X": "a6b0" } },
+    { "name": "a6b1", "cell": "and2_1", "pins": { "A": "a6", "B": "b1", "X": "a6b1" } },
+    { "name": "a6b2", "cell": "and2_1", "pins": { "A": "a6", "B": "b2", "X": "a6b2" } },
+    { "name": "a6b3", "cell": "and2_1", "pins": { "A": "a6", "B": "b3", "X": "a6b3" } },
+    { "name": "a6b4", "cell": "and2_1", "pins": { "A": "a6", "B": "b4", "X": "a6b4" } },
+    { "name": "a6b5", "cell": "and2_1", "pins": { "A": "a6", "B": "b5", "X": "a6b5" } },
+    { "name": "a6b6", "cell": "and2_1", "pins": { "A": "a6", "B": "b6", "X": "a6b6" } },
+    { "name": "a6b7", "cell": "and2_1", "pins": { "A": "a6", "B": "b7", "X": "a6b7" } },
+    { "name": "sr6c0", "cell": "xor2_1", "pins": { "A": "a6b0", "B": "sr5c1", "X": "sr6c0" } },
+    { "name": "kr6c0", "cell": "and2_1", "pins": { "A": "a6b0", "B": "sr5c1", "X": "kr6c0" } },
+    { "name": "oner6c1", "cell": "xor2_1", "pins": { "A": "a6b1", "B": "sr5c2", "X": "oner6c1" } },
+    { "name": "sr6c1", "cell": "xor2_1", "pins": { "A": "oner6c1", "B": "kr6c0", "X": "sr6c1" } },
+    {
+      "name": "bothr6c1",
+      "cell": "and2_1",
+      "pins": { "A": "a6b1", "B": "sr5c2", "X": "bothr6c1" }
+    },
+    {
+      "name": "passr6c1",
+      "cell": "and2_1",
+      "pins": { "A": "oner6c1", "B": "kr6c0", "X": "passr6c1" }
+    },
+    {
+      "name": "kr6c1",
+      "cell": "or2_1",
+      "pins": { "A": "bothr6c1", "B": "passr6c1", "X": "kr6c1" }
+    },
+    { "name": "oner6c2", "cell": "xor2_1", "pins": { "A": "a6b2", "B": "sr5c3", "X": "oner6c2" } },
+    { "name": "sr6c2", "cell": "xor2_1", "pins": { "A": "oner6c2", "B": "kr6c1", "X": "sr6c2" } },
+    {
+      "name": "bothr6c2",
+      "cell": "and2_1",
+      "pins": { "A": "a6b2", "B": "sr5c3", "X": "bothr6c2" }
+    },
+    {
+      "name": "passr6c2",
+      "cell": "and2_1",
+      "pins": { "A": "oner6c2", "B": "kr6c1", "X": "passr6c2" }
+    },
+    {
+      "name": "kr6c2",
+      "cell": "or2_1",
+      "pins": { "A": "bothr6c2", "B": "passr6c2", "X": "kr6c2" }
+    },
+    { "name": "oner6c3", "cell": "xor2_1", "pins": { "A": "a6b3", "B": "sr5c4", "X": "oner6c3" } },
+    { "name": "sr6c3", "cell": "xor2_1", "pins": { "A": "oner6c3", "B": "kr6c2", "X": "sr6c3" } },
+    {
+      "name": "bothr6c3",
+      "cell": "and2_1",
+      "pins": { "A": "a6b3", "B": "sr5c4", "X": "bothr6c3" }
+    },
+    {
+      "name": "passr6c3",
+      "cell": "and2_1",
+      "pins": { "A": "oner6c3", "B": "kr6c2", "X": "passr6c3" }
+    },
+    {
+      "name": "kr6c3",
+      "cell": "or2_1",
+      "pins": { "A": "bothr6c3", "B": "passr6c3", "X": "kr6c3" }
+    },
+    { "name": "oner6c4", "cell": "xor2_1", "pins": { "A": "a6b4", "B": "sr5c5", "X": "oner6c4" } },
+    { "name": "sr6c4", "cell": "xor2_1", "pins": { "A": "oner6c4", "B": "kr6c3", "X": "sr6c4" } },
+    {
+      "name": "bothr6c4",
+      "cell": "and2_1",
+      "pins": { "A": "a6b4", "B": "sr5c5", "X": "bothr6c4" }
+    },
+    {
+      "name": "passr6c4",
+      "cell": "and2_1",
+      "pins": { "A": "oner6c4", "B": "kr6c3", "X": "passr6c4" }
+    },
+    {
+      "name": "kr6c4",
+      "cell": "or2_1",
+      "pins": { "A": "bothr6c4", "B": "passr6c4", "X": "kr6c4" }
+    },
+    { "name": "oner6c5", "cell": "xor2_1", "pins": { "A": "a6b5", "B": "sr5c6", "X": "oner6c5" } },
+    { "name": "sr6c5", "cell": "xor2_1", "pins": { "A": "oner6c5", "B": "kr6c4", "X": "sr6c5" } },
+    {
+      "name": "bothr6c5",
+      "cell": "and2_1",
+      "pins": { "A": "a6b5", "B": "sr5c6", "X": "bothr6c5" }
+    },
+    {
+      "name": "passr6c5",
+      "cell": "and2_1",
+      "pins": { "A": "oner6c5", "B": "kr6c4", "X": "passr6c5" }
+    },
+    {
+      "name": "kr6c5",
+      "cell": "or2_1",
+      "pins": { "A": "bothr6c5", "B": "passr6c5", "X": "kr6c5" }
+    },
+    { "name": "oner6c6", "cell": "xor2_1", "pins": { "A": "a6b6", "B": "sr5c7", "X": "oner6c6" } },
+    { "name": "sr6c6", "cell": "xor2_1", "pins": { "A": "oner6c6", "B": "kr6c5", "X": "sr6c6" } },
+    {
+      "name": "bothr6c6",
+      "cell": "and2_1",
+      "pins": { "A": "a6b6", "B": "sr5c7", "X": "bothr6c6" }
+    },
+    {
+      "name": "passr6c6",
+      "cell": "and2_1",
+      "pins": { "A": "oner6c6", "B": "kr6c5", "X": "passr6c6" }
+    },
+    {
+      "name": "kr6c6",
+      "cell": "or2_1",
+      "pins": { "A": "bothr6c6", "B": "passr6c6", "X": "kr6c6" }
+    },
+    { "name": "oner6c7", "cell": "xor2_1", "pins": { "A": "a6b7", "B": "kr5c7", "X": "oner6c7" } },
+    { "name": "sr6c7", "cell": "xor2_1", "pins": { "A": "oner6c7", "B": "kr6c6", "X": "sr6c7" } },
+    {
+      "name": "bothr6c7",
+      "cell": "and2_1",
+      "pins": { "A": "a6b7", "B": "kr5c7", "X": "bothr6c7" }
+    },
+    {
+      "name": "passr6c7",
+      "cell": "and2_1",
+      "pins": { "A": "oner6c7", "B": "kr6c6", "X": "passr6c7" }
+    },
+    {
+      "name": "kr6c7",
+      "cell": "or2_1",
+      "pins": { "A": "bothr6c7", "B": "passr6c7", "X": "kr6c7" }
+    },
+    { "name": "a7b0", "cell": "and2_1", "pins": { "A": "a7", "B": "b0", "X": "a7b0" } },
+    { "name": "a7b1", "cell": "and2_1", "pins": { "A": "a7", "B": "b1", "X": "a7b1" } },
+    { "name": "a7b2", "cell": "and2_1", "pins": { "A": "a7", "B": "b2", "X": "a7b2" } },
+    { "name": "a7b3", "cell": "and2_1", "pins": { "A": "a7", "B": "b3", "X": "a7b3" } },
+    { "name": "a7b4", "cell": "and2_1", "pins": { "A": "a7", "B": "b4", "X": "a7b4" } },
+    { "name": "a7b5", "cell": "and2_1", "pins": { "A": "a7", "B": "b5", "X": "a7b5" } },
+    { "name": "a7b6", "cell": "and2_1", "pins": { "A": "a7", "B": "b6", "X": "a7b6" } },
+    { "name": "a7b7", "cell": "and2_1", "pins": { "A": "a7", "B": "b7", "X": "a7b7" } },
+    { "name": "sr7c0", "cell": "xor2_1", "pins": { "A": "a7b0", "B": "sr6c1", "X": "sr7c0" } },
+    { "name": "kr7c0", "cell": "and2_1", "pins": { "A": "a7b0", "B": "sr6c1", "X": "kr7c0" } },
+    { "name": "oner7c1", "cell": "xor2_1", "pins": { "A": "a7b1", "B": "sr6c2", "X": "oner7c1" } },
+    { "name": "sr7c1", "cell": "xor2_1", "pins": { "A": "oner7c1", "B": "kr7c0", "X": "sr7c1" } },
+    {
+      "name": "bothr7c1",
+      "cell": "and2_1",
+      "pins": { "A": "a7b1", "B": "sr6c2", "X": "bothr7c1" }
+    },
+    {
+      "name": "passr7c1",
+      "cell": "and2_1",
+      "pins": { "A": "oner7c1", "B": "kr7c0", "X": "passr7c1" }
+    },
+    {
+      "name": "kr7c1",
+      "cell": "or2_1",
+      "pins": { "A": "bothr7c1", "B": "passr7c1", "X": "kr7c1" }
+    },
+    { "name": "oner7c2", "cell": "xor2_1", "pins": { "A": "a7b2", "B": "sr6c3", "X": "oner7c2" } },
+    { "name": "sr7c2", "cell": "xor2_1", "pins": { "A": "oner7c2", "B": "kr7c1", "X": "sr7c2" } },
+    {
+      "name": "bothr7c2",
+      "cell": "and2_1",
+      "pins": { "A": "a7b2", "B": "sr6c3", "X": "bothr7c2" }
+    },
+    {
+      "name": "passr7c2",
+      "cell": "and2_1",
+      "pins": { "A": "oner7c2", "B": "kr7c1", "X": "passr7c2" }
+    },
+    {
+      "name": "kr7c2",
+      "cell": "or2_1",
+      "pins": { "A": "bothr7c2", "B": "passr7c2", "X": "kr7c2" }
+    },
+    { "name": "oner7c3", "cell": "xor2_1", "pins": { "A": "a7b3", "B": "sr6c4", "X": "oner7c3" } },
+    { "name": "sr7c3", "cell": "xor2_1", "pins": { "A": "oner7c3", "B": "kr7c2", "X": "sr7c3" } },
+    {
+      "name": "bothr7c3",
+      "cell": "and2_1",
+      "pins": { "A": "a7b3", "B": "sr6c4", "X": "bothr7c3" }
+    },
+    {
+      "name": "passr7c3",
+      "cell": "and2_1",
+      "pins": { "A": "oner7c3", "B": "kr7c2", "X": "passr7c3" }
+    },
+    {
+      "name": "kr7c3",
+      "cell": "or2_1",
+      "pins": { "A": "bothr7c3", "B": "passr7c3", "X": "kr7c3" }
+    },
+    { "name": "oner7c4", "cell": "xor2_1", "pins": { "A": "a7b4", "B": "sr6c5", "X": "oner7c4" } },
+    { "name": "sr7c4", "cell": "xor2_1", "pins": { "A": "oner7c4", "B": "kr7c3", "X": "sr7c4" } },
+    {
+      "name": "bothr7c4",
+      "cell": "and2_1",
+      "pins": { "A": "a7b4", "B": "sr6c5", "X": "bothr7c4" }
+    },
+    {
+      "name": "passr7c4",
+      "cell": "and2_1",
+      "pins": { "A": "oner7c4", "B": "kr7c3", "X": "passr7c4" }
+    },
+    {
+      "name": "kr7c4",
+      "cell": "or2_1",
+      "pins": { "A": "bothr7c4", "B": "passr7c4", "X": "kr7c4" }
+    },
+    { "name": "oner7c5", "cell": "xor2_1", "pins": { "A": "a7b5", "B": "sr6c6", "X": "oner7c5" } },
+    { "name": "sr7c5", "cell": "xor2_1", "pins": { "A": "oner7c5", "B": "kr7c4", "X": "sr7c5" } },
+    {
+      "name": "bothr7c5",
+      "cell": "and2_1",
+      "pins": { "A": "a7b5", "B": "sr6c6", "X": "bothr7c5" }
+    },
+    {
+      "name": "passr7c5",
+      "cell": "and2_1",
+      "pins": { "A": "oner7c5", "B": "kr7c4", "X": "passr7c5" }
+    },
+    {
+      "name": "kr7c5",
+      "cell": "or2_1",
+      "pins": { "A": "bothr7c5", "B": "passr7c5", "X": "kr7c5" }
+    },
+    { "name": "oner7c6", "cell": "xor2_1", "pins": { "A": "a7b6", "B": "sr6c7", "X": "oner7c6" } },
+    { "name": "sr7c6", "cell": "xor2_1", "pins": { "A": "oner7c6", "B": "kr7c5", "X": "sr7c6" } },
+    {
+      "name": "bothr7c6",
+      "cell": "and2_1",
+      "pins": { "A": "a7b6", "B": "sr6c7", "X": "bothr7c6" }
+    },
+    {
+      "name": "passr7c6",
+      "cell": "and2_1",
+      "pins": { "A": "oner7c6", "B": "kr7c5", "X": "passr7c6" }
+    },
+    {
+      "name": "kr7c6",
+      "cell": "or2_1",
+      "pins": { "A": "bothr7c6", "B": "passr7c6", "X": "kr7c6" }
+    },
+    { "name": "oner7c7", "cell": "xor2_1", "pins": { "A": "a7b7", "B": "kr6c7", "X": "oner7c7" } },
+    { "name": "sr7c7", "cell": "xor2_1", "pins": { "A": "oner7c7", "B": "kr7c6", "X": "sr7c7" } },
+    {
+      "name": "bothr7c7",
+      "cell": "and2_1",
+      "pins": { "A": "a7b7", "B": "kr6c7", "X": "bothr7c7" }
+    },
+    {
+      "name": "passr7c7",
+      "cell": "and2_1",
+      "pins": { "A": "oner7c7", "B": "kr7c6", "X": "passr7c7" }
+    },
+    { "name": "kr7c7", "cell": "or2_1", "pins": { "A": "bothr7c7", "B": "passr7c7", "X": "kr7c7" } }
+  ]
+}

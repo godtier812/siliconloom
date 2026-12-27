@@ -1,3 +1,8 @@
 # designs
 
-Planned for M2: example Verilog designs with inputs and expected outputs.
+Designs as lists of ports and gates, written by `pnpm designs:make`. Do not edit them by hand.
+
+- `adder4.json` adds two 4-bit numbers and a carry, with 20 gates.
+- `mult8.json` multiplies two 8-bit numbers, with 320 gates.
+
+Planned for M2: designs in Verilog, with inputs and expected outputs.

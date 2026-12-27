@@ -235,6 +235,13 @@ One entry per decision: the options, the choice and the reason. "OPEN" numbers r
 - **Choice:** the rotated one. Its met2 pad is 370 nm wide and 280 nm tall, instead of the other way around.
 - **Reason:** the met2 pad of the via below is 320 nm tall. If the two belong to different nets and sit one grid step apart, half of each pad has to fit into 340 nm. With the standard via that needs 160 + 185 = 345 nm, so the two nets would touch. With the rotated one it needs 160 + 140 = 300 nm.
 
+### D-35 How the first designs are stored
+
+- **Options:** build them inside the engine, or read them from files.
+- **Choice:** two files in `designs/`, `adder4.json` and `mult8.json`. They list ports and gates by name, and `pnpm designs:make` writes them.
+- **Reason:** from M2 on, designs come from outside the engine, so it has to read and check them anyway.
+- **What is refused:** unknown gates or pins, pins without a net, nets with no driver or with two, nets that nothing reads, names used twice, and gates that feed themselves through a loop. A net without a reader would need a wire that leads nowhere.
+
 ## How unclear parts of the plan are read
 
 - **R-1 M0 finish line.** The plan states it twice. The stricter version counts: the same hash in Node and three browsers, not only the same result twice.

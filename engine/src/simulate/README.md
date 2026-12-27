@@ -1,3 +1,3 @@
 # simulate
 
-Planned for M1: runs a design's logic to check its answers. The live chip mode is planned for M5.
+Works out the value of every net from the values at the input ports. There are no delays. The live chip mode is planned for M5.

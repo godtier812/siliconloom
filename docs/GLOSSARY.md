@@ -79,6 +79,9 @@ Plain meanings of the terms used in this project.
 | Manufacturing grid | The smallest step the factory can draw, 5 nm in SKY130. Every coordinate is a multiple of it |
 | Metal layer | One level of wires. SKY130 has a thin layer inside the gates, li1, and five above it, met1 to met5 |
 | Truth table | A list of a gate's output for every combination of its inputs |
+| Carry | The 1 that moves to the next place when a sum is too large for one digit |
+| Logic level | How many gates a value has passed on its longest way from an input port |
+| Loop (in logic) | Gates that feed each other in a circle. Their values may never settle |
 | Synthesis | Turning code into gates |
 | Placement | Choosing where every gate sits |
 | Routing | Drawing the metal wires between gates without shorts |

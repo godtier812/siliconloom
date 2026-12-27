@@ -11,7 +11,6 @@
 import { createHash } from "node:crypto";
 import { mkdirSync, writeFileSync } from "node:fs";
 import { resolve } from "node:path";
-import { format } from "prettier";
 import { readFactory } from "../engine/src/core/factory.ts";
 import type {
   Cell,
@@ -25,6 +24,7 @@ import type {
   Size,
   ViaRules,
 } from "../engine/src/core/types.ts";
+import { tidyJson } from "./tidy-json.ts";
 
 const LIBRARY = "sky130_fd_sc_hd";
 const PROJECT = `google/skywater-pdk-libs-${LIBRARY}`;
@@ -434,8 +434,7 @@ async function main(): Promise<void> {
   };
   const folder = resolve(import.meta.dirname, "../pdk/sky130");
   mkdirSync(folder, { recursive: true });
-  // Prettier keeps short records on one line, which makes the file easy to read.
-  const json = await format(JSON.stringify(contents), { parser: "json", printWidth: 100 });
+  const json = await tidyJson(contents);
   writeFileSync(resolve(folder, "sky130.json"), json);
   writeFileSync(resolve(folder, "LICENSE"), texts["LICENSE"]);
   console.log(`Wrote pdk/sky130/sky130.json (${json.length} characters) and its license.`);

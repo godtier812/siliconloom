@@ -38,6 +38,7 @@
     "toy:show": "node scripts/show-toy.ts",
     "log:measure": "node scripts/measure-eventlog.ts",
     "pdk:make": "node scripts/make-sky130.ts",
+    "designs:make": "node scripts/make-designs.ts",
     "expected:update": "node scripts/update-expected.ts"
   }
 }

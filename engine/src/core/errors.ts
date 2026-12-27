@@ -4,7 +4,16 @@
  */
 import type { Point } from "./types.ts";
 
-export type ErrorCode = "bad-data" | "loop" | "unconnected-pin";
+export type ErrorCode =
+  | "bad-data"
+  | "loop"
+  | "no-driver"
+  | "no-reader"
+  | "same-name"
+  | "two-drivers"
+  | "unconnected-pin"
+  | "unknown-cell"
+  | "unknown-pin";
 
 /** What the error is about, by name, and where on the chip it is. */
 export interface ErrorPlace {
