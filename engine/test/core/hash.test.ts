@@ -208,6 +208,14 @@ describe("values without one clear form are refused, and the message says where"
     ["a class", { p: new Point() }, /p.*Point/],
     ["another array type", { w: Uint16Array.of(1) }, /w.*Uint16Array/],
     ["a big integer", { n: 1n }, /n.*bigint/],
+    ["a field on a list", { nets: Object.assign([1, 2], { note: "x" }) }, /nets.*besides/],
+    ["a symbol on a list", { nets: Object.assign([1], { [Symbol("s")]: 2 }) }, /nets.*besides/],
+    ["a field named by a symbol", { gate: { x: 1, [Symbol("s")]: 2 } }, /gate.*left out/],
+    [
+      "a hidden field",
+      { gate: Object.defineProperty({ x: 1 }, "y", { value: 2, enumerable: false }) },
+      /gate.*left out/,
+    ],
   ])("%s", (_name, value, message) => {
     expect(() => hashOf(value)).toThrow(message);
   });

@@ -211,6 +211,10 @@ function writeObject(writer: ByteWriter, value: object): void {
   };
 
   if (Array.isArray(value)) {
+    // A list's own keys are its positions and "length". Any other key would be left out silently.
+    if (Reflect.ownKeys(value).length > value.length + 1) {
+      writer.refuse("a list may not have fields besides its values");
+    }
     writer.byte(TAG.list);
     writer.uint32(value.length);
     for (let i = 0; i < value.length; i++) {
@@ -235,6 +239,9 @@ function writeObject(writer: ByteWriter, value: object): void {
   } else if ([Object.prototype, null].includes(Object.getPrototypeOf(value) as object | null)) {
     const fields = value as Record<string, unknown>;
     const names = Object.keys(fields).sort(); // by character code, never by language
+    if (Reflect.ownKeys(fields).length > names.length) {
+      writer.refuse("it has a hidden field or a symbol as a name, which would be left out");
+    }
     writer.byte(TAG.record);
     writer.uint32(names.length);
     for (const name of names) {

@@ -153,6 +153,7 @@ One entry per decision: the options, the choice and the reason. "OPEN" numbers r
 - **-0 and 0 are different.** The promise is "the same down to the last byte", and their bits differ. If one browser gives 0 and another gives -0, they did not do the same calculation, and the hash should show it.
 - **NaN is refused.** It has many bit patterns, and the JavaScript standard lets each browser pick one. In a result it always means an earlier mistake. The error names the place, such as `gates[1].x`.
 - **Also refused:** anything without one clear form, such as missing values, functions, dates and class instances. Infinity is allowed.
+- **Nothing is left out silently.** A list with extra fields, and a record with hidden fields or symbols as names, are refused. Otherwise two different values would get one hash. One case is not checked: extra fields on a number array such as `Int32Array`, because finding them means listing every position of a possibly huge array.
 - **Cost:** any change to these rules changes every hash, so it needs a new version number.
 
 ### D-20 What the event log stores, and how damage is noticed
