@@ -1,6 +1,6 @@
 # Decisions
 
-One entry per decision: the options, the choice and the reason. "OPEN" numbers refer to the project plan's list of open questions. Entries describe the choice. `STATUS.md` says what is built.
+One entry per decision: the options, the choice and the reason. "OPEN" numbers refer to the project plan's list of open questions. Entries describe the choice. `STATUS.md` says what is built. D-26 to D-28 describe how the page behaves and list no options, because none were written down when they were settled.
 
 ## Decided by the owner
 
@@ -171,9 +171,11 @@ One entry per decision: the options, the choice and the reason. "OPEN" numbers r
 - **Versions:** each Playwright version comes with one fixed version of each browser, so the exact version in `package.json` pins the browsers too.
 - **If one browser differs:** the test names the first input that differs, with the saved and the actual bits. The engine gets fixed. The saved results do not change to make a browser pass (D-08).
 
-### D-25 How the page is built
+### D-25 How the page is built (OPEN-07, for the toy page only)
 
+- **Options:** an interface framework, or none.
 - **Choice:** Astro writes one finished HTML page, plus one script without an interface framework. The fonts are files in this repo, so the page loads nothing from other websites. Astro's usage reports are off in every command.
+- **Reason:** the page has one picture, one bar and a few controls, so plain code can keep them in step. OPEN-07 stays open for the later pages, which will have an editor and several views.
 - **Tests:** `pnpm test:page` builds the page and drives it in the three browsers with Playwright's own test runner, which is already part of the installed package.
 
 ### D-26 What the page shows
@@ -213,6 +215,12 @@ One entry per decision: the options, the choice and the reason. "OPEN" numbers r
 - **Options:** write them in M0 before anything uses them, or in M1 together with the first chip data.
 - **Choice:** M1. The plan puts these three parts into `engine/src/core` and does not say when.
 - **Reason:** no code in M0 needs them, so nothing would show whether they are right.
+
+### D-31 What the plan asks for and M0 does not have
+
+- **`CITATION.cff`, `CONTRIBUTING.md` and issue templates:** planned for when the repo becomes public. While it is private, nobody can cite it or contribute.
+- **A size budget for the event log:** planned for M1. The toy records every step, and its log is small. A useful limit needs the first log of a real stage.
+- **A content security policy**, a list of what a page may load and run: planned for when a host is chosen (OPEN-08), because the host decides how it is set. Today a test checks that the page loads nothing from other websites.
 
 ## How unclear parts of the plan are read
 

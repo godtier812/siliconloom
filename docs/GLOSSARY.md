@@ -50,6 +50,7 @@ Plain meanings of the terms used in this project.
 | Reduced motion | A setting in the operating system that asks apps and websites to avoid animation |
 | Metadata | Hidden text in a page, such as the description that search engines and link previews show |
 | Astro | A tool that turns page files into a finished website |
+| Content security policy | A list, sent with a web page, of what the page may load and run. The browser blocks everything else |
 | Long-term support (LTS) | A version that keeps getting fixes for years |
 | GitHub Actions | A GitHub service that runs a project's tests on every push |
 | Workflow | A file that tells GitHub Actions what to run, and when |
