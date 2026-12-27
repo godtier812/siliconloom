@@ -1,14 +1,10 @@
 import { expect, test } from "vitest";
 import adder4 from "../../../designs/adder4.json" with { type: "json" };
-import sky130 from "../../../pdk/sky130/sky130.json" with { type: "json" };
 import { readDesign } from "../../src/core/design.ts";
-import { readFactory } from "../../src/core/factory.ts";
 import { makeSimulator } from "../../src/simulate/logic.ts";
-
-const factory = readFactory(sky130);
+import { adder as forward, factory } from "../samples.ts";
 
 test("the order of the gates in the file does not matter", () => {
-  const forward = readDesign(adder4, factory);
   const backward = readDesign({ ...adder4, gates: adder4.gates.toReversed() }, factory);
   const inputs = [1, 0, 1, 1, 1, 1, 0, 1, 1];
   const values = (design: typeof forward) => {
@@ -43,6 +39,6 @@ test.each([
   ["too few values", [1, 0], /9 input ports, but got 2 values/],
   ["a value that is neither 0 nor 1", [1, 0, 1, 1, 1, 1, 0, 1, 2], /must be 0 or 1, but one is 2/],
 ])("%s are refused", (_name, inputs, message) => {
-  const simulate = makeSimulator(readDesign(adder4, factory), factory);
+  const simulate = makeSimulator(forward, factory);
   expect(() => simulate(inputs)).toThrow(message);
 });

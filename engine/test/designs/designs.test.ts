@@ -1,16 +1,8 @@
 /** The two designs of M1: their size, and every answer they can give. */
 import { describe, expect, test } from "vitest";
-import adder4 from "../../../designs/adder4.json" with { type: "json" };
-import mult8 from "../../../designs/mult8.json" with { type: "json" };
-import sky130 from "../../../pdk/sky130/sky130.json" with { type: "json" };
-import { readDesign } from "../../src/core/design.ts";
-import { readFactory } from "../../src/core/factory.ts";
 import type { Design } from "../../src/core/types.ts";
 import { makeSimulator } from "../../src/simulate/logic.ts";
-
-const factory = readFactory(sky130);
-const adder = readDesign(adder4, factory);
-const multiplier = readDesign(mult8, factory);
+import { adder, factory, multiplier } from "../samples.ts";
 
 const names = (design: Design, direction: "in" | "out") =>
   design.ports.filter((port) => port.direction === direction).map((port) => port.name);

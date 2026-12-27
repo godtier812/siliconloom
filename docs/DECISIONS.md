@@ -242,6 +242,13 @@ One entry per decision: the options, the choice and the reason. "OPEN" numbers r
 - **Reason:** from M2 on, designs come from outside the engine, so it has to read and check them anyway.
 - **What is refused:** unknown gates or pins, pins without a net, nets with no driver or with two, nets that nothing reads, names used twice, and gates that feed themselves through a loop. A net without a reader would need a wire that leads nowhere.
 
+### D-36 Size of the chip and place of its ports
+
+- **Density:** gates fill 55% of the rows, or less after rounding up. In trials before the project, 80% still worked for a multiplier and 90% failed.
+- **Shape:** as close to a square as whole rows allow.
+- **Ports:** inputs along the top edge and outputs along the bottom, in the order of the design, spread evenly on met2. They do not move. Improving their order is left for later.
+- **A chip with few gates and many ports** gets wider, so that every port has its own grid line.
+
 ## How unclear parts of the plan are read
 
 - **R-1 M0 finish line.** The plan states it twice. The stricter version counts: the same hash in Node and three browsers, not only the same result twice.

@@ -1,10 +1,7 @@
 import { describe, expect, test } from "vitest";
-import sky130 from "../../../pdk/sky130/sky130.json" with { type: "json" };
 import { type DesignFile, readDesign } from "../../src/core/design.ts";
 import { EngineError, type ErrorPlace } from "../../src/core/errors.ts";
-import { readFactory } from "../../src/core/factory.ts";
-
-const factory = readFactory(sky130);
+import { factory } from "../samples.ts";
 
 /** s = a XOR b, and c = s AND a. */
 const small = (): DesignFile => ({
@@ -189,6 +186,16 @@ describe("a broken design is refused, with the place", () => {
     const error = errorFor(withGate(1, { pins: { A: "s", B: "b", X: "s" } }));
     expect(error.code).toBe("loop");
     expect(error.message).toMatch(/: g2\.$/);
+  });
+
+  test("a design without gates", () => {
+    const error = errorFor((design) => ({
+      ...design,
+      gates: [],
+      ports: [design.ports[0], { name: "out", direction: "out", net: "a" }],
+    }));
+    expect(error.code).toBe("no-gates");
+    expect(error.message).toBe("The design has no gates, so there is nothing to build.");
   });
 
   test("a file with a wrong shape", () => {

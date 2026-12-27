@@ -83,6 +83,8 @@ Plain meanings of the terms used in this project.
 | Logic level | How many gates a value has passed on its longest way from an input port |
 | Loop (in logic) | Gates that feed each other in a circle. Their values may never settle |
 | Synthesis | Turning code into gates |
+| Floorplan | The size of the chip, its rows, and where its ports sit |
+| Density | How much of the rows the gates fill. The rest leaves room for wires |
 | Placement | Choosing where every gate sits |
 | Routing | Drawing the metal wires between gates without shorts |
 | Via | A vertical connection between two metal layers |

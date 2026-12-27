@@ -8,6 +8,7 @@ export type ErrorCode =
   | "bad-data"
   | "loop"
   | "no-driver"
+  | "no-gates"
   | "no-reader"
   | "same-name"
   | "two-drivers"

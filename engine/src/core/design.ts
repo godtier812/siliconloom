@@ -38,6 +38,9 @@ const designFile = record<DesignFile>({
 
 export function readDesign(data: unknown, factory: Factory): Design {
   const file = designFile(data, "design");
+  if (file.gates.length === 0) {
+    throw new EngineError("no-gates", "The design has no gates, so there is nothing to build.");
+  }
   refuseSameNames(file);
   for (const gate of file.gates) checkPins(gate, factory);
 
