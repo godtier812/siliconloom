@@ -25,7 +25,7 @@ One entry per decision: the options, the choice and the reason. "OPEN" numbers r
 ### D-05 Where the code lives
 
 - **Options:** a private GitHub repo, a public one, or local only.
-- **Choice:** the existing private repo, `godtier812/siliconloom`. The first push needs the owner's approval. Going public is a separate decision.
+- **Choice:** the existing private repo, `godtier812/siliconloom`. The first push needs the owner's approval. On December 27, 2026, the owner decided that the repo may become public at the end of M1, after one last question.
 - **Reason:** GitHub Actions can only be tested with a push.
 
 ### D-06 Toy algorithm for M0
@@ -213,6 +213,12 @@ One entry per decision: the options, the choice and the reason. "OPEN" numbers r
 - **`CITATION.cff`, `CONTRIBUTING.md` and issue templates:** planned for when the repo becomes public. While it is private, nobody can cite it or contribute.
 - **A size budget for the event log:** planned for M1. The toy records every step, and its log is small. A useful limit needs the first log of a real stage.
 - **A content security policy**, a list of what a page may load and run: planned for when a host is chosen (OPEN-08), because the host decides how it is set. Today a test checks that the page loads nothing from other websites.
+
+### D-32 Designs in M1 (OPEN-16, decided)
+
+- **Options for the opening shot:** the 4-bit adder with 20 gates, or the 8 x 8 multiplier with 320.
+- **Choice:** the multiplier in the opening shot, and the adder in the studio.
+- **Reason:** the adder is small enough to follow gate by gate, but too small for a picture that fills the screen.
 
 ## How unclear parts of the plan are read
 

@@ -4,7 +4,7 @@ What changed in each release. Nothing has been released yet.
 
 ## Unreleased
 
-- Add the folder plan, working rules and project documents.
+- Add the folder plan and the project documents.
 - Add pinned tools, strict type checking, and lint rules that keep engine results repeatable.
 - Add seeded random numbers with a separate stream for each stage.
 - Add `exp`, `log`, `sin` and `cos` built from basic arithmetic, a table of correct answers, and saved raw results.

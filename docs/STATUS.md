@@ -1,11 +1,11 @@
 # Status
 
-Updated December 27, 2026. Current milestone: **M0, skeleton**.
+Updated December 27, 2026. Current milestone: **M1, first chip**.
 
 ## What works
 
 - Git ignores the local notes in `private/`.
-- The folder plan, working rules and project documents are in place.
+- The folder plan and the project documents are in place.
 - The tools are installed at exact versions. An install with a Node version outside 26.15.1 to 26.x is refused.
 - The linter refuses random numbers, inexact math, clock reads, functions that depend on a language, `eval`, and imports from outside `engine/src` in every file there. The type checker refuses the page, timers and files. Tests check each of these guards.
 - Seeded random numbers work, in `engine/src/core/random.ts`. They match the generator's published outputs, each stage can have its own stream, and picks from a range are even.
@@ -25,25 +25,40 @@ Nothing known.
 
 ## Next step
 
-**M0 step 10:** the finish line, described below. It has started:
+**M1 task 2:** shared types, IDs, units and errors.
 
-- Done: every check passed in a fresh copy of the GitHub repo, before the fixes named here. Bugs planted in the random numbers, the math, the event log and the toy each made a test fail. A review by a second AI helper found eleven problems, and all of them are now fixed.
-- Missing: the owner explains what each folder is for.
+## M1 tasks
 
-## M0 steps
+- [x] 1. Close M0 and start M1
+- [ ] 2. Shared types, IDs, units and errors
+- [ ] 3. Factory data
+- [ ] 4. Designs and logic simulation
+- [ ] 5. Floorplan
+- [ ] 6. The independent checker, before the placer and the router
+- [ ] 7. Placer (simulated annealing)
+- [ ] 8. Router (A* with negotiated conflicts)
+- [ ] 9. The whole build: recorded, repeatable, measured
+- [ ] 10. The studio page
+- [ ] 11. The other pages
+- [ ] 12. Documents
+- [ ] 13. The 3D opening shot
+- [ ] 14. GIF and still image
+- [ ] 15. Proof, explanation, audit
 
-- [x] 1. Repo, ignore rule, folders and documents
-- [x] 2. Tools
-- [x] 3. Seeded random numbers
-- [x] 4. Repeatable math, with saved raw results
-- [x] 5. Hashing and the event log
-- [x] 6. Toy algorithm: settling dots
-- [x] 7. The same tests in Chromium, Firefox and WebKit
-- [x] 8. One page with a time scrubber
-- [x] 9. GitHub Actions
-- [ ] 10. Finish line
+**M1 is finished when** all of these are true:
 
-**M0 is finished when** the toy algorithm gives the same hash in Node and three browsers, and the owner can explain what each folder is for.
+- [ ] Seeds 1 to 100 give zero overlaps, shorts and opens, judged by the independent checker from the metal shapes.
+- [ ] Node, Chromium, Firefox and WebKit give the same hash, with the recording on or off.
+- [ ] The site is live, and the README has a GIF, the link and a table of what is real and what is simplified.
+- [ ] An audit of the site and the repo has no open finding ranked Critical or High.
+- [ ] `docs/HOW_IT_WORKS.md` exists.
+- [ ] Nothing public claims more than what works.
+
+## M0, closed
+
+The owner closed M0 on December 27, 2026. Its toy algorithm gives the same hash in Node, Chromium, Firefox and WebKit. The other half of its finish line, a round of questions about the folders, was left out.
+
+Before that, every check passed in a fresh copy of the GitHub repo. Bugs planted in the random numbers, the math, the event log and the toy each made a test fail. A review found eleven problems, and all of them were fixed.
 
 ## Milestones
 

@@ -2,7 +2,7 @@
 
 SiliconLoom is an open-source chip compiler for the browser, now in early development. The plan: type a small Verilog design, watch it become a chip layout, and replay every algorithm along the way.
 
-**No chip stage works yet.** The project is at milestone M0, which builds the foundation. What works today:
+**No chip stage works yet.** The project is at milestone M1, which builds the first chip. What works today is the foundation:
 
 - **A toy page.** 200 dots move to a ring, and you can play, pause, step, or drag to any moment. The toy is not a chip stage. It only tests the tools that chip stages will share.
 - **Those tools:** seeded random numbers, math functions, a hash that identifies a result, and a recording that can jump to any step.
