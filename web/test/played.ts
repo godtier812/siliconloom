@@ -11,15 +11,25 @@ export function playedTo(seed: number, time: number): Int32Array {
   return state;
 }
 
-/** How many dots are far, near, close and at the ring, measured without the page's own code. */
-export function countersAt(seed: number, time: number): number[] {
+/** The dot that had its turn in step `time`. */
+export function turnAt(seed: number, time: number): number {
+  const log = runToy({ seed, record: true }).log!;
+  return log.values[log.starts[time - 1]];
+}
+
+/** 0 for every dot that is far, 1 for near, 2 for close, 3 at the ring, without the page's code. */
+export function groupsAt(seed: number, time: number): number[] {
   const { places } = runToy({ seed, record: false });
   const state = playedTo(seed, time);
-  const counts = [0, 0, 0, 0];
-  for (let i = 0; i < state.length; i += 2) {
-    const left = Math.hypot(state[i] - places[i], state[i + 1] - places[i + 1]);
-    const percent = (100 * left) / TOY_RADIUS;
-    counts[percent > 25 ? 0 : percent > 10 ? 1 : percent > 2 ? 2 : 3]++;
-  }
-  return counts;
+  return Array.from({ length: state.length / 2 }, (_, dot) => {
+    const [x, y] = [2 * dot, 2 * dot + 1];
+    const percent = (100 * Math.hypot(state[x] - places[x], state[y] - places[y])) / TOY_RADIUS;
+    return percent > 25 ? 0 : percent > 10 ? 1 : percent > 2 ? 2 : 3;
+  });
+}
+
+/** How many dots are far, near, close and at the ring. */
+export function countersAt(seed: number, time: number): number[] {
+  const groups = groupsAt(seed, time);
+  return [0, 1, 2, 3].map((group) => groups.filter((one) => one === group).length);
 }

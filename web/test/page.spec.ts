@@ -4,7 +4,8 @@ import { expect, type Page, test } from "playwright/test";
 import results from "../../bench/results.json" with { type: "json" };
 import saved from "../../engine/test/expected/toy-results.json" with { type: "json" };
 import { clothSize, fit } from "../src/toy/draw.ts";
-import { countersAt, playedTo } from "./played.ts";
+import { countersAt, playedTo, turnAt } from "./played.ts";
+import { shapesAt } from "./shapes.ts";
 
 const write = (number: number) => number.toLocaleString("en-US");
 const timeline = (page: Page) => page.getByRole("slider", { name: "Step" });
@@ -76,15 +77,12 @@ function colorsAt(page: Page, canvas: string, points: number[][]): Promise<strin
     ([canvas, points]) => {
       const element = document.querySelector<HTMLCanvasElement>(canvas)!;
       const density = element.width / element.clientWidth;
-      const context = element.getContext("2d")!;
+      const { width, height } = element;
+      const { data } = element.getContext("2d")!.getImageData(0, 0, width, height);
       return points.map(([x, y]) => {
-        const { data } = context.getImageData(
-          Math.floor(x * density),
-          Math.floor(y * density),
-          1,
-          1,
-        );
-        return `#${[...data.slice(0, 3)].map((part) => part.toString(16).padStart(2, "0")).join("")}`;
+        const at = 4 * (Math.floor(y * density) * width + Math.floor(x * density));
+        const parts = [...data.slice(at, at + 3)];
+        return `#${parts.map((part) => part.toString(16).padStart(2, "0")).join("")}`;
       });
     },
     [canvas, points] as const,
@@ -219,6 +217,117 @@ test("the dots are drawn where the recording says, in the color of their group",
       Math.max(...parts(a).map((part, i) => Math.abs(part - parts(b)[i])));
     expect(drawn.map((color) => colors.find((group) => apart(color, group) <= 3))).toEqual(
       alone.map(({ color }) => color),
+    );
+  }
+});
+
+test("the ring, the trails and the pink thread are where they belong, and nothing else is drawn", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 1920, height: 1080 });
+  await openPaused(page);
+  for (const time of [0, 1300, 3000]) {
+    await jumpTo(page, time);
+    const { width, height, density, painted } = await page.evaluate(() => {
+      const canvas = document.querySelector<HTMLCanvasElement>("#picture")!;
+      const { width, height } = canvas;
+      const { data } = canvas.getContext("2d")!.getImageData(0, 0, width, height);
+      // "1" for every pixel with any color on it, and "0" for the others
+      const marks = Uint8Array.from({ length: width * height }, (_, i) =>
+        data[4 * i + 3] > 0 ? 49 : 48,
+      );
+      const density = width / canvas.clientWidth;
+      return { width, height, density, painted: new TextDecoder().decode(marks) };
+    });
+    const { shapes } = shapesAt(1, time, width / density, height / density);
+    const allowed = new Uint8Array(width * height);
+    const missing = new Set<string>();
+    for (const { name, points, reach } of shapes) {
+      const far = reach * density;
+      for (const point of points) {
+        const [column, row] = point.map((part) => Math.floor(part * density));
+        if (painted[row * width + column] !== "1") missing.add(name);
+        for (let j = Math.max(0, row - far); j <= Math.min(height - 1, row + far); j++) {
+          for (let i = Math.max(0, column - far); i <= Math.min(width - 1, column + far); i++) {
+            if ((i - column) ** 2 + (j - row) ** 2 <= far ** 2) allowed[j * width + i] = 1;
+          }
+        }
+      }
+    }
+    let extra = 0; // painted pixels that belong to no shape
+    for (let i = 0; i < allowed.length; i++) if (painted[i] === "1" && allowed[i] === 0) extra++;
+    expect({ time, missing: [...missing], extra }).toEqual({ time, missing: [], extra: 0 });
+    // Without this, a picture full of shapes could allow every pixel.
+    const free = allowed.filter((mark) => mark === 0).length;
+    expect(free / allowed.length).toBeGreaterThan(0.3);
+  }
+});
+
+test("the text and the white circle name the dot that had the last turn", async ({ page }) => {
+  await page.setViewportSize({ width: 1920, height: 1080 });
+  await openPaused(page);
+  await expect(page.locator("#turn")).toHaveText("No dot has moved yet.");
+  const [white] = await named(page, ["--text"]);
+  const { width, height } = (await page.locator("#picture").boundingBox())!;
+  /** The numbers of all dots with a white circle around them. */
+  const circled = async (time: number) => {
+    const found: number[] = [];
+    const parts = (color: string) => [1, 3, 5].map((at) => parseInt(color.slice(at, at + 2), 16));
+    const angles = Array.from({ length: 24 }, (_, i) => (i * Math.PI) / 12);
+    const { centers } = shapesAt(1, time, width, height);
+    const colors = await colorsAt(
+      page,
+      "#picture",
+      centers.flatMap(([x, y]) => angles.map((a) => [x + 9 * Math.cos(a), y + 9 * Math.sin(a)])),
+    );
+    for (const dot of centers.keys()) {
+      const around = colors.slice(dot * angles.length, (dot + 1) * angles.length);
+      const same = around.filter((color) =>
+        parts(color).every((part, i) => Math.abs(part - parts(white)[i]) < 60),
+      );
+      if (same.length > angles.length * 0.8) found.push(dot + 1);
+    }
+    return found;
+  };
+  for (const time of [1, 2, 777, 2600]) {
+    await jumpTo(page, time);
+    const dot = turnAt(1, time) + 1; // people count from 1
+    await expect(page.locator("#turn")).toHaveText(`Dot ${dot} had the last turn (white circle).`);
+    expect([time, await circled(time)]).toEqual([time, [dot]]);
+  }
+  await page.keyboard.press("End"); // the finished picture has no circle
+  await expect(page.locator("#turn")).toHaveText(
+    `Dot ${turnAt(1, TOY_STEPS) + 1} had the last turn.`,
+  );
+  expect(await circled(TOY_STEPS)).toEqual([]);
+});
+
+test("every counter has the right name, and the picture is described in the same numbers", async ({
+  page,
+}) => {
+  await openPaused(page);
+  for (const time of [0, 1300, 2600]) {
+    await jumpTo(page, time);
+    const [far, near, close, there] = countersAt(1, time);
+    expect(new Set([far, near, close, there]).size).toBeGreaterThan(2); // so a mix-up shows
+    const rows = page.locator(".counters li");
+    const shown = await rows.evaluateAll((items) =>
+      items.map((item) => [...item.children].map((part) => part.textContent.trim())),
+    );
+    expect(shown).toEqual([
+      [String(far), "Far", "over 25%"],
+      [String(near), "Near", "10 to 25%"],
+      [String(close), "Close", "2 to 10%"],
+      [String(there), "At the ring", "2% or less"],
+    ]);
+    const step = `Step ${write(time)} of ${write(TOY_STEPS)}.`;
+    await expect(page.locator("#picture")).toHaveAttribute(
+      "aria-label",
+      `${step} Far from the ring: ${far} dots. Near: ${near}. Close: ${close}. At the ring: ${there}.`,
+    );
+    await expect(timeline(page)).toHaveAttribute(
+      "aria-valuetext",
+      `${step} ${there} of ${TOY_DOTS} dots have 2% or less to go.`,
     );
   }
 });
@@ -369,6 +478,70 @@ test("play, pause, the step buttons and the speed work", async ({ page }) => {
     await page.clock.runFor(500);
     expect(await stepOf(page)).toBe(time); // paused means paused
   }
+});
+
+test("while a run plays, a new speed counts at once, and screen readers hear one update per second", async ({
+  page,
+}) => {
+  await page.clock.install();
+  await openPaused(page);
+  await page.clock.pauseAt(Date.now() + 60_000);
+  const speed = page.getByLabel("Speed");
+  /** At a speed of 1x, 0.625 steps fit into a millisecond. Two frames more or less are fine. */
+  const expectSteps = async (steps: number, speed: number) => {
+    const twoFrames = 2 * 16 * 0.625 * speed;
+    expect(Math.abs((await stepOf(page)) - steps)).toBeLessThanOrEqual(twoFrames + 1);
+  };
+
+  await page.evaluate(() => {
+    const spoken: string[] = [];
+    Object.assign(window, { spoken });
+    new MutationObserver((changes) =>
+      spoken.push(...changes.map((change) => change.attributeName!)),
+    ).observe(document.querySelector("#player")!, {
+      subtree: true,
+      attributeFilter: ["aria-valuenow", "aria-valuetext", "aria-label"],
+    });
+  });
+  await play(page).click();
+  await page.clock.runFor(3900);
+  const spoken = await page.evaluate(() => (window as unknown as { spoken: string[] }).spoken);
+  for (const name of ["aria-valuenow", "aria-valuetext", "aria-label"]) {
+    const updates = spoken.filter((one) => one === name).length;
+    expect([name, updates]).toEqual([name, 4]); // at the start, and after 1, 2 and 3 seconds
+  }
+  await play(page).click();
+
+  await speed.selectOption("0.1");
+  await timeline(page).press("Home");
+  await play(page).click();
+  await page.clock.runFor(1000);
+  await expectSteps(62.5, 0.1);
+  await speed.selectOption("4");
+  await page.clock.runFor(1000);
+  await expectSteps(62.5 + 2500, 4);
+  await expect(play(page)).toHaveText("Pause"); // it never stopped
+
+  // After "back", some browsers put an earlier choice into the menu and only report "pageshow".
+  await timeline(page).press("Home");
+  await play(page).click();
+  await page.evaluate(() => {
+    document.querySelector<HTMLSelectElement>("#speed")!.value = "0.5";
+    dispatchEvent(new PageTransitionEvent("pageshow"));
+  });
+  await page.clock.runFor(1000);
+  await expectSteps(312.5, 0.5);
+});
+
+test("a run stops when the system starts to ask for less motion", async ({ page }) => {
+  await open(page);
+  await expect.poll(() => stepOf(page)).toBeGreaterThan(0);
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await expect(play(page)).toHaveText("Play");
+  const time = await stepOf(page);
+  expect(time).toBeLessThan(TOY_STEPS);
+  await page.waitForTimeout(700); // long enough for a next still picture
+  expect(await stepOf(page)).toBe(time);
 });
 
 test("the keyboard alone can do everything", async ({ page, browserName }) => {
