@@ -2,6 +2,14 @@
 
 Who wrote what, and how AI was used.
 
+## M0 in short
+
+**AI wrote all the code of M0.** Claude Code (Claude Opus 5.6) wrote the engine, the page, the tests, the scripts, the tool settings and these documents. The owner has not written any code yet.
+
+The owner set the plan and the rules, made the decisions listed at the top of [DECISIONS.md](DECISIONS.md), chose the page's look, and approved each step. The owner also ran the command that saved the expected results, and tried the page by hand in Safari, in Chrome and on a phone.
+
+Git names the owner as the author of every commit, because Claude Code commits from the owner's computer. That does not show who wrote the code. The last line of a commit message does: it names the AI in every commit except the first, in which GitHub added the license.
+
 ## Core files
 
 | Core file | Status | Planned author |
@@ -23,8 +31,7 @@ For these files, AI will provide typed stubs, tests and hints. This table will n
 | Tool settings, the GitHub Actions workflow and the tests that guard them and the engine | Claude Code (Claude Opus 5.6) |
 | The page in `web/`, its design and its tests. The owner chose the look from two sketches | Claude Code (Claude Opus 5.6) |
 | `random.ts`, `math.ts`, `hash.ts` and `eventlog.ts` in `engine/src/core`, the toy in `engine/src/toy`, their tests and the scripts | Claude Code (Claude Opus 5.6) |
-
-Commits made with AI help say so in their last line.
+| The numbers in `engine/test/expected/` and `bench/results.json` | The project's own scripts. Only the owner runs the command that saves the expected results |
 
 ## Borrowed work
 
