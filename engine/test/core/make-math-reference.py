@@ -1,4 +1,5 @@
-"""Makes math-reference.json, the table of correct answers for exp, log, sin and cos.
+"""Makes math-reference.json, the table of correct answers for exp, log, sin and cos, and
+math-switches.json, a second table for the places where a function switches its method.
 
 It never runs our own code. Every answer is worked out twice, by unrelated methods, and the script
 stops if they disagree:
@@ -58,6 +59,18 @@ HARD = {
         c051778644a58680 c10895f5ff915bcc c02de3ee50b7031c c0da63ce8b16fca0
     """.split(),
 }
+
+# log computes numbers close to the square root of 2 in another way. That range starts at the numbers
+# whose upper digits are 6147a and ends at those with 6b851. In Sun's original both ends belong to it.
+# Both ways are off by less than one unit, so a limit on the error cannot tell them apart. For these
+# inputs, found on December 27, 2026, only the way for numbers close to the root gives the nearest
+# double. The first eight are at the lower end, and the others are at the upper end.
+LOG_ENDS = """
+    3fe6147aeab7711b 3ff6147a58b1a01d 3ff6147a0b0dcba5 3fe6147acf871313
+    3ff6147a7ebbdf69 3fe6147a3a2b3ddf 3ff6147aa29b76bd 3ff6147a76887d15
+    3ff6b851b92279c5 3ff6b8516a8ff3c5 3ff6b851e14df51d 3ff6b851ae814fd5
+    3ff6b851fd9ed3fd 3ff6b851714fd5a5 3ff6b851ef933755 3ff6b85132e2392d
+""".split()
 
 
 def bits(x: float) -> str:
@@ -196,15 +209,24 @@ def row(name: str, x: float) -> str:
     return f"{bits(x)} {bits(nearest)} {float(offset):.6f}"
 
 
-table: dict[str, object] = {
-    "about": "Correct answers made by make-math-reference.py. Do not edit by hand.",
-    "columns": "input bits, nearest double to the true answer, true answer minus that double in units of its last digit",
-}
-for name, make in INPUTS.items():
-    hard = [from_bits(text) for text in HARD[name]]
-    unique = dict.fromkeys(bits(x) for x in hard + make(random.Random(f"siliconloom {name}")))
-    table[name] = [row(name, from_bits(text)) for text in unique]
-    print(name, len(unique), "rows")
+def save(file: str, columns: dict[str, list[float]]) -> None:
+    table: dict[str, object] = {
+        "about": "Correct answers made by make-math-reference.py. Do not edit by hand.",
+        "columns": "input bits, nearest double to the true answer, true answer minus that double in units of its last digit",
+    }
+    for name, inputs in columns.items():
+        unique = dict.fromkeys(bits(x) for x in inputs)
+        table[name] = [row(name, from_bits(text)) for text in unique]
+        print(file, name, len(unique), "rows")
+    Path(__file__).with_name(file).write_text(json.dumps(table, indent=2) + "\n", encoding="utf-8")
 
-target = Path(__file__).with_name("math-reference.json")
-target.write_text(json.dumps(table, indent=2) + "\n", encoding="utf-8")
+
+save(
+    "math-reference.json",
+    {
+        name: [from_bits(text) for text in HARD[name]] + make(random.Random(f"siliconloom {name}"))
+        for name, make in INPUTS.items()
+    },
+)
+# A table of its own, because the results in engine/test/expected/ belong to the inputs of the first.
+save("math-switches.json", {"log": [from_bits(text) for text in LOG_ENDS]})

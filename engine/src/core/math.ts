@@ -150,7 +150,7 @@ export function log(x: number): number {
   const even = w * (L2 + w * (L4 + w * L6));
   const odd = z * (L1 + w * (L3 + w * (L5 + w * L7)));
   const rest = odd + even;
-  if (digits > 0x6147a && digits <= 0x6b851) {
+  if (digits >= 0x6147a && digits <= 0x6b851) {
     // Close to the square root of 2, taking f*f/2 out separately loses fewer digits.
     const half = 0.5 * f * f;
     return k * LN2_HIGH - (half - (s * (half + rest) + k * LN2_LOW) - f);

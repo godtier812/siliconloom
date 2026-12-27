@@ -1,0 +1,22 @@
+{
+  "about": "Correct answers made by make-math-reference.py. Do not edit by hand.",
+  "columns": "input bits, nearest double to the true answer, true answer minus that double in units of its last digit",
+  "log": [
+    "3fe6147aeab7711b bfd7bf81c6b97069 0.176495",
+    "3ff6147a58b1a01d 3fd49d028ff9e76b -0.195039",
+    "3ff6147a0b0dcba5 3fd49d01aeeec67f -0.198883",
+    "3fe6147acf871313 bfd7bf8215886ac3 0.205583",
+    "3ff6147a7ebbdf69 3fd49d02fe3cb771 -0.205988",
+    "3fe6147a3a2b3ddf bfd7bf83c674f215 0.209694",
+    "3ff6147aa29b76bd 3fd49d036637d3bb -0.216849",
+    "3ff6147a76887d15 3fd49d02e6778b29 -0.217225",
+    "3ff6b851b92279c5 3fd67128f6fe58dd -0.163405",
+    "3ff6b8516a8ff3c5 3fd6712819a9b453 -0.163940",
+    "3ff6b851e14df51d 3fd671296825e761 -0.185074",
+    "3ff6b851ae814fd5 3fd67128d90d1887 -0.189552",
+    "3ff6b851fd9ed3fd 3fd67129b7e941e7 -0.194923",
+    "3ff6b851714fd5a5 3fd671282cacfaeb -0.199048",
+    "3ff6b851ef933755 3fd671299058c5fd -0.200022",
+    "3ff6b85132e2392d 3fd671277cd256c3 -0.202720"
+  ]
+}

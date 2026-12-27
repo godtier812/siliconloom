@@ -1,6 +1,7 @@
 import { describe, expect, test } from "vitest";
 import { cos, exp, log, sin } from "../../src/core/math.ts";
 import { fromBits, functions, measure, names, toBits, worst } from "./math-errors.ts";
+import switches from "./math-switches.json" with { type: "json" };
 
 const SMALLEST = 5e-324; // 2^-1074, the smallest number above zero
 const MAX_ANGLE = 524288; // 2^19
@@ -11,6 +12,20 @@ describe("accuracy against the table of correct answers", () => {
     expect(rows.length).toBeGreaterThan(800);
     const { input, error } = worst(rows);
     expect(error, `worst at ${name}(${input}), bits ${toBits(input)}`).toBeLessThan(1);
+  });
+});
+
+describe("log at both ends of the range close to the square root of 2", () => {
+  // Another method takes over at each end. The table holds inputs for which only the method for this
+  // range gives the double nearest to the true answer, so leaving out an end shows up here.
+  const upperDigits = (bits: string) => bits.slice(3, 8);
+  test.each(["6147a", "6b851"])("0x%s belongs to the range", (end) => {
+    const rows = switches.log.filter((row) => upperDigits(row) === end);
+    expect(rows).toHaveLength(8);
+    for (const row of rows) {
+      const [input, nearest] = row.split(" ");
+      expect(toBits(log(fromBits(input))), `log of bits ${input}`).toBe(nearest);
+    }
   });
 });
 

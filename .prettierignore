@@ -7,4 +7,5 @@ web/src/fonts/
 web/dist/
 web/.astro/
 engine/test/core/math-reference.json
+engine/test/core/math-switches.json
 *.md
