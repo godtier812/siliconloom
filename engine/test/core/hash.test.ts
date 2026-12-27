@@ -117,6 +117,16 @@ describe("a value has exactly one form in bytes", () => {
     expect(hashOf({ a: 1, b: 2 })).toBe(hashOf({ b: 2, a: 1 }));
   });
 
+  test("fields are sorted by character code, not in the order of a language", () => {
+    // In the code, "B" is 0042 and "a" is 0061. A dictionary would put "a" first.
+    const expected = [
+      "00000001 06 00000002",
+      "00000001 0042 03 4000000000000000", // the name "B" and the number 2
+      "00000001 0061 03 3ff0000000000000", // the name "a" and the number 1
+    ].join("");
+    expect(toHex(toBytes({ a: 1, B: 2 }))).toBe(expected.replaceAll(" ", ""));
+  });
+
   test("a plain object without a prototype counts as a record", () => {
     expect(hashOf(Object.assign(Object.create(null) as object, { a: 1 }))).toBe(hashOf({ a: 1 }));
   });
