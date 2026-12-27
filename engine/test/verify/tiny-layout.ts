@@ -1,5 +1,5 @@
 /**
- * A chip with two gates, placed and wired by hand, so that the checker can be tested before any stage
+ * A fixed chip with two gates and known wires, so that the checker can be tested before any stage
  * places or wires a gate. It uses all four metal layers and both kinds of rows:
  *
  *   n = a AND b    gate "first",  in the upper row, which is flipped
@@ -62,7 +62,7 @@ const floorplan: Floorplan = {
 };
 
 /**
- * Where contacts can go, worked out by hand from the landing points in the factory data:
+ * Where contacts can go, from the landing points in the factory data:
  *
  *   first,  site 4, flipped:  A at (4, 11), (4, 12), (5, 12)   B at (6, 12)          X at (8, 9 to 14)
  *   second, site 1:           A at (3, 2), (3, 3)              B at (1, 2), (1, 3)   X at (5, 1 to 6)

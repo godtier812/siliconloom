@@ -212,7 +212,7 @@ One entry per decision: the options, the choice and the reason. "OPEN" numbers r
 ### D-31 What the plan asks for and M0 does not have
 
 - **`CITATION.cff`, `CONTRIBUTING.md` and issue templates:** planned for when the repo becomes public. While it is private, nobody can cite it or contribute.
-- **A size budget for the event log:** planned for M1. The toy records every step, and its log is small. A useful limit needs the first log of a real stage.
+- **A size budget for the event log:** M0 had none, because a useful limit needs the first log of a real stage. M1 sets one, see D-41.
 - **A content security policy**, a list of what a page may load and run: planned for when a host is chosen (OPEN-08), because the host decides how it is set. Today a test checks that the page loads nothing from other websites.
 
 ### D-32 Designs in M1 (OPEN-16, decided)
@@ -256,7 +256,7 @@ One entry per decision: the options, the choice and the reason. "OPEN" numbers r
 - **Strict in both directions:** two nets that touch even at a corner are a short. Pieces of one net count as connected only if they share an area or an edge. A contact counts only if its whole square lies on the pin.
 - **Power rails** count along whole rows, also where no gate stands, because those gaps get filled later.
 - **Independence:** a test reads the imports of the checker's files. It allows only their own folder and the file with the plain data types.
-- **Order of work:** the checker was written before the stages that it judges, and tested on a small chip that was placed and wired by hand.
+- **Order of work:** the checker was written before the stages that it judges, and tested on a small fixed chip with known faults.
 - **Not checked yet:** spacing between metal, and everything that needs an outside tool. The results list these as "not run".
 
 ### D-38 How gates are placed
@@ -276,6 +276,24 @@ One entry per decision: the options, the choice and the reason. "OPEN" numbers r
 - **Tried and left out:** keeping the only landing point of a pin free for its own net from the start. Routes, vias and rounds stayed about the same, so the rule was not worth its code.
 - **No random numbers:** the same places always give the same wires.
 - **When it cannot be done:** after 60 rounds the router stops with an error that names the nets still in conflict. It never looks at a clock.
+
+### D-40 What a build returns, and what its hash covers
+
+- **One function runs all stages:** read, floorplan, place, route, check, signals. It calls a function of the caller after each stage. The engine knows no clock, so whoever wants to measure times or show progress does it there.
+- **The hash covers** the name of the design, the floorplan, the place of every gate, all metal, the outcome of every check, and the numbers about the chip.
+- **It leaves out** the seed, the recording, and the wording of the checks. Two seeds should only give two hashes if they give two chips, and a better sentence is no other chip.
+- **Metal has one fixed form.** Wires that continue each other are joined and everything is sorted, so the hash does not depend on the order in which the router drew the pieces.
+- **Saved hashes:** the adder with seeds 1 to 100, and the multiplier with the seed that the opening shot shows.
+- **The seed of the opening shot** is 3, the first one whose multiplier passes every check and uses all four metal layers.
+
+### D-41 What the recording of a build holds
+
+- **State:** the site and row of every gate, the last piece of metal of every net, the value of every net, and a few counters.
+- **Events:** each gate that is put down, every kept move with the new wire estimate, every temperature, every routing round, every net that is ripped up, every straight piece of a path and every via in the order in which the path grows, the number of conflicts, and every signal that changes.
+- **Options for metal:** keep the net of every grid point in the state, or link the pieces.
+- **Choice:** links. Each piece names the piece before it, so a viewer walks back from the last piece of a net to the first. The multiplier has more than 100,000 grid points, and copying them into every snapshot would make the recording huge.
+- **Size budget for M1:** 200 KB for the adder and 1 MB for the multiplier, before compression. A test enforces both.
+- **Limit:** signals have no delays yet. They are recorded by logic level, as if every gate took equally long. Real delays are planned for M3.
 
 ## How unclear parts of the plan are read
 

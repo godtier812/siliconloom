@@ -79,3 +79,14 @@ export class WireEstimate {
     return x2 - x1 + (y2 - y1);
   }
 }
+
+/** The wire estimate of all nets together. */
+export function estimateOf(
+  design: Design,
+  factory: Factory,
+  floorplan: Floorplan,
+  placement: Placement,
+): Nm {
+  const estimate = new WireEstimate(design, factory, floorplan);
+  return design.nets.reduce((sum, { id }) => sum + estimate.ofNet(id, placement), 0);
+}

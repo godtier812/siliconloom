@@ -1,0 +1,19 @@
+{
+  "about": "Which chips the website shows, and the numbers that go into them, one step after another.",
+  "studio": {
+    "design": "adder4",
+    "seed": 1,
+    "inputs": [
+      { "a": 15, "b": 0, "cin": 0 },
+      { "a": 15, "b": 0, "cin": 1 }
+    ]
+  },
+  "opening": {
+    "design": "mult8",
+    "seed": 3,
+    "inputs": [
+      { "a": 255, "b": 254 },
+      { "a": 255, "b": 255 }
+    ]
+  }
+}

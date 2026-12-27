@@ -3,10 +3,12 @@
  *
  *   pnpm expected:update --reason "why the results should change"
  *
- * It saves the math results and the toy's hashes, and adds the reason to docs/DECISIONS.md.
+ * It saves the math results and the hashes of the toy and of the chips, and adds the reason to
+ * docs/DECISIONS.md.
  */
 import { existsSync, readFileSync, writeFileSync } from "node:fs";
 import { resolve } from "node:path";
+import { type ChipHashes, chipResults } from "../engine/test/chip/chip-results.ts";
 import { names } from "../engine/test/core/math-errors.ts";
 import { results } from "../engine/test/core/math-results.ts";
 import { type ToyHashes, toyResults } from "../engine/test/toy/toy-results.ts";
@@ -72,11 +74,26 @@ function toyUpdate(old: Record<string, ToyHashes>): Update {
   return { content: { about, ...now }, changes };
 }
 
+function chipUpdate(old: Record<string, Record<string, string>>, now: ChipHashes): Update {
+  const about =
+    "Hashes of finished chips. Each covers the places of all gates, all metal, the outcome of every check and the numbers about the chip. Written only by pnpm expected:update.";
+  const changes: string[] = [];
+  for (const [design, hashes] of Object.entries(now)) {
+    const before = old[design] ?? {};
+    const seeds = Object.keys(hashes);
+    const changed = seeds.filter((seed) => hashes[seed] !== before[seed]);
+    const removed = Object.keys(before).filter((seed) => !(seed in hashes));
+    if (changed.length > 0) changes.push(`${design}: ${changed.length} of ${seeds.length} seeds`);
+    if (removed.length > 0) changes.push(`${design}: removed ${removed.join(" and ")}`);
+  }
+  return { content: { about, ...now }, changes };
+}
+
 /**
  * Writes each results file that changed and adds one line with the reason to the decisions.
  * Returns what changed. If nothing did, it writes nothing.
  */
-export function saveResults(root: string, reason: string): string[] {
+export function saveResults(root: string, reason: string, chips = chipResults): string[] {
   const prepare = <T>(name: string, make: (old: Record<string, T>) => Update) => {
     const path = resolve(root, "engine/test/expected", name);
     const old = existsSync(path)
@@ -89,6 +106,7 @@ export function saveResults(root: string, reason: string): string[] {
   const updates = [
     prepare("math-results.json", mathUpdate),
     prepare("toy-results.json", toyUpdate),
+    prepare<Record<string, string>>("chip-results.json", (old) => chipUpdate(old, chips())),
   ].filter((update) => update.changes.length > 0);
   const changes = updates.flatMap((update) => update.changes);
   if (changes.length === 0) return changes;

@@ -3,7 +3,7 @@
  * after all gates that it reads from, so there are no delays and no brief wrong values as in a real chip.
  */
 import { logicOrder } from "../core/design.ts";
-import type { Design, Factory } from "../core/types.ts";
+import type { Design, Factory, NetId } from "../core/types.ts";
 
 /**
  * Prepares a design once. The function it returns takes one value for each input port, in the design's
@@ -41,4 +41,57 @@ export function makeSimulator(
     }
     return values;
   };
+}
+
+export interface SignalChange {
+  readonly net: NetId;
+  /** Its new value, 0 or 1. */
+  readonly value: number;
+  readonly level: number;
+}
+
+/**
+ * Applies some sets of input values one after another. For each set, it lists the nets whose value
+ * changes, in the order in which a change spreads: by logic level, then by ID. At first no net has a
+ * value, so the first set changes all of them.
+ */
+export function signalChanges(
+  design: Design,
+  factory: Factory,
+  sets: readonly (readonly number[])[],
+): SignalChange[][] {
+  const simulate = makeSimulator(design, factory);
+  const { levels } = logicOrder(design, factory);
+  const order = design.nets.map(({ id }) => id).sort((a, b) => levels[a] - levels[b] || a - b);
+  let before: Uint8Array | undefined;
+  return sets.map((inputs) => {
+    const values = simulate(inputs);
+    const changed = order.filter((net) => values[net] !== before?.[net]);
+    before = values;
+    return changed.map((net) => ({ net, value: values[net], level: levels[net] }));
+  });
+}
+
+/**
+ * Turns numbers into one bit for each input port. With { a: 5 }, port a0 gets the lowest bit of 5, a1 the
+ * next one, and so on. A port without a digit at its end, such as cin, takes a number of its own.
+ */
+export function inputBits(design: Design, numbers: Readonly<Record<string, number>>): number[] {
+  const left = new Map(Object.entries(numbers));
+  const bits = design.ports
+    .filter(({ direction }) => direction === "in")
+    .map(({ name }) => {
+      const [, group, place] = /^(.*?)(\d*)$/.exec(name)!;
+      const number = left.get(group);
+      if (number === undefined) throw new RangeError(`There is no number for input port ${name}.`);
+      const worth = 1 << Number(place); // 1, 2, 4, 8 and so on
+      return { group, worth, bit: Math.floor(number / worth) % 2 };
+    });
+  // Whatever the ports cannot hold would be lost silently, such as the 1 of 16 in four bits.
+  for (const [group, number] of left) {
+    const own = bits.filter((entry) => entry.group === group);
+    const held = own.reduce((sum, { bit, worth }) => sum + bit * worth, 0);
+    if (held !== number) throw new RangeError(`The input ports cannot hold ${group} = ${number}.`);
+  }
+  return bits.map(({ bit }) => bit);
 }
