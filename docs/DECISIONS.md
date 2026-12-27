@@ -268,6 +268,15 @@ One entry per decision: the options, the choice and the reason. "OPEN" numbers r
 - **Settings:** 4,000 tried moves per gate in 200 steps. The temperature falls from 20 µm to 40 nm, and the reach of a move shrinks along with it. The number of moves is fixed, so the time that a computer needs never changes the result.
 - **Limits set before the work began,** for the adder with seeds 1 to 100: a median of at most 215 µm, and no seed above 245 µm. A test enforces them.
 
+### D-39 How wires are drawn
+
+- **Choice:** each net grows like a tree. A* finds the cheapest path from the whole tree to the closest pin that is still missing. Nets may share a place at first. After each round, shared places get more expensive, and only the nets in conflict are routed again. Short nets go first, and ties are decided by ID.
+- **Prices:** a step costs its length. A via costs as much as 800 nm of wire between met1 and met2, and 1,200 nm further up, because it takes space on two layers.
+- **Both kinds of extra cost are needed.** The price for sharing grows from round to round, which saves rounds. The memory of earlier conflicts is what makes the search end: without it, two nets of the multiplier with seed 13 block each other forever. That seed is now one of the tests.
+- **Tried and left out:** keeping the only landing point of a pin free for its own net from the start. Routes, vias and rounds stayed about the same, so the rule was not worth its code.
+- **No random numbers:** the same places always give the same wires.
+- **When it cannot be done:** after 60 rounds the router stops with an error that names the nets still in conflict. It never looks at a clock.
+
 ## How unclear parts of the plan are read
 
 - **R-1 M0 finish line.** The plan states it twice. The stricter version counts: the same hash in Node and three browsers, not only the same result twice.

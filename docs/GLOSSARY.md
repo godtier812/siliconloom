@@ -104,6 +104,10 @@ Plain meanings of the terms used in this project.
 | Simulated annealing | A search that also accepts some bad steps, many at first and fewer later, so it does not get stuck early. Named after slowly cooling metal |
 | Temperature (in annealing) | The number that sets how bad a step may be and still be accepted. It falls over time |
 | Congestion | Too many wires wanting the same space |
+| Routing grid | The points where wires can run and turn, the same on every layer |
+| A* (A star) | A search for the cheapest path that looks first where an estimate of the remaining way is best |
+| Routing round | One pass over all nets that still conflict with others |
+| Rip up | Take out all metal of a net, so that it can be routed again |
 | Short | Two nets that touch although they should not, so their signals mix |
 | Open | A net that does not reach all of its pins |
 | Checker | The part of the engine that judges a finished chip without trusting the stages that made it |
