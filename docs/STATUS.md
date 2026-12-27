@@ -7,7 +7,7 @@ Updated December 26, 2026. Current milestone: **M0, skeleton**.
 - Git ignores the local notes in `private/`.
 - The folder plan, working rules and project documents are in place.
 - The tools are installed at exact versions. An install with a Node version outside 26.15.1 to 26.x is refused.
-- The linter refuses random numbers, inexact math and clock reads in `engine/src`. The type checker refuses the page, timers and files there. Tests check each of these guards.
+- The linter refuses random numbers, inexact math, clock reads, functions that depend on a language, `eval`, and imports from outside `engine/src` in every file there. The type checker refuses the page, timers and files. Tests check each of these guards.
 - Seeded random numbers work, in `engine/src/core/random.ts`. They match the generator's published outputs, each stage can have its own stream, and picks from a range are even.
 - `exp`, `log`, `sin` and `cos` work, in `engine/src/core/math.ts`. On every input in a table of correct answers they are off by less than one unit in the last digit. Run `pnpm math:errors` for the worst cases. Their raw results are saved, and every place must match them exactly.
 - Hashing works, in `engine/src/core/hash.ts`. A result has exactly one form in bytes, and its SHA-256 matches the published test values and Node's own version.

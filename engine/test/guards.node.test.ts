@@ -2,6 +2,7 @@
  * Tests the guards, not the engine: bad engine code must be refused, and good code must pass.
  * Files named *.node.test.ts need Node, so they will not run in browsers.
  */
+import { globSync } from "node:fs";
 import { resolve } from "node:path";
 import { ESLint } from "eslint";
 import ts from "typescript";
@@ -12,9 +13,9 @@ const engineFile = resolve(root, "engine/src/index.ts");
 
 const eslint = new ESLint({ cwd: root });
 
-/** Lints `code` as if it were an engine file, and returns the messages. */
-async function lint(code: string): Promise<string[]> {
-  const results = await eslint.lintText(code, { filePath: engineFile });
+/** Lints `code` as if it were the engine file `path`, and returns the messages. */
+async function lint(code: string, path = "engine/src/index.ts"): Promise<string[]> {
+  const results = await eslint.lintText(code, { filePath: resolve(root, path) });
   return results.flatMap((result) =>
     result.messages.map((m) => `${m.ruleId ?? "error"}: ${m.message}`),
   );
@@ -40,7 +41,8 @@ function typeCheck(code: string): string[] {
     .map((d) => ts.flattenDiagnosticMessageText(d.messageText, "\n"));
 }
 
-describe("the linter refuses results that could differ between runs or browsers", () => {
+// A rule for engine/src/*.ts would miss every folder, so each case also runs inside one.
+describe.each(["engine/src/index.ts", "engine/src/core/math.ts"])("as %s, the linter", (path) => {
   test.each([
     ["Math.random", "export const x = Math.random();"],
     ["Math.random in brackets", 'export const x = Math["random"]();'],
@@ -58,13 +60,67 @@ describe("the linter refuses results that could differ between runs or browsers"
     ["Date.now", "export const x = Date.now();"],
     ["new Date", "export const x = new Date().getTime();"],
     ["performance.now", "export const x = performance.now();"],
+    ["the clock in Intl", 'export const x = new Intl.DateTimeFormat("en").format();'],
+    ["the order of a language", 'export const x = "a".localeCompare("B");'],
+    ["the same in brackets", 'export const x = "a"["localeCompare"]("B");'],
+    ["a number written for a language", "export const x = (1234.5).toLocaleString();"],
+    ["capitals of a language", 'export const x = "i".toLocaleUpperCase();'],
+    ["eval", 'export const x = eval("Math.random()") as number;'],
+    ["eval under another name", 'const run = eval;\nexport const x = run("1") as number;'],
+    ["a package", 'import { build } from "vite";\nexport const x = build;'],
+    ["a type from a package", 'import type { Plugin } from "vite";\nexport type P = Plugin;'],
+    ["a type from a package, inside a type", 'export type P = import("vite").Plugin;'],
+    [
+      "a file from outside",
+      'import { fit } from "../../../web/src/toy/draw.ts";\nfit(0, 0, 0, 0);',
+    ],
+    ["a file passed on from outside", 'export { fit } from "../../../web/src/toy/draw.ts";'],
+    ["everything from outside", 'export * from "../../../web/src/toy/draw.ts";'],
+    ["a file loaded later", 'export const x = import("../../../web/src/toy/draw.ts");'],
+    ["a file whose name is computed", "export const load = (name: string) => import(name);"],
+    ["a neighbor with a similar name", 'export * from "../../src-old/math.ts";'],
     [
       "a comment that switches rules off",
       "// eslint-disable-next-line\nexport const x = Math.random();",
     ],
-  ])("%s", async (_name, code) => {
-    expect(await lint(code)).toContainEqual(expect.stringContaining("engine/"));
+  ])("refuses %s", async (_name, code) => {
+    expect(await lint(code, path)).toContainEqual(expect.stringContaining("engine/"));
   });
+});
+
+test("the linter refuses test code in the engine", async () => {
+  const code = 'export { toBits } from "../test/core/math-errors.ts";';
+  expect(await lint(code)).toContainEqual(expect.stringContaining("engine/"));
+});
+
+test("the linter refuses every function of Math that the standard leaves inexact", async () => {
+  // The exact ones, from the text of the JavaScript standard. Anything else counts as inexact.
+  const exact = /^(abs|ceil|clz32|floor|fround|imul|max|min|round|sign|sqrt|trunc)$/;
+  const inexact = Object.getOwnPropertyNames(Math).filter(
+    (name) => typeof Reflect.get(Math, name) === "function" && !exact.test(name),
+  );
+  expect(inexact).toEqual(
+    expect.arrayContaining(["tan", "atan2", "cbrt", "expm1", "log2", "tanh"]),
+  );
+  for (const name of inexact) {
+    expect(await lint(`export const f = Math.${name};`), name).toContainEqual(
+      expect.stringContaining("engine/"),
+    );
+  }
+});
+
+test("every engine file has the same lint rules", async () => {
+  const files = globSync("engine/src/**/*.ts", { cwd: root });
+  expect(files.length).toBeGreaterThanOrEqual(6);
+  const settings = async (path: string) => {
+    const config = (await eslint.calculateConfigForFile(resolve(root, path))) as {
+      rules: object;
+      linterOptions: object;
+    };
+    return { rules: config.rules, linterOptions: config.linterOptions };
+  };
+  const expected = await settings("engine/src/index.ts");
+  for (const file of files) expect(await settings(file), file).toEqual(expected);
 });
 
 test("the linter accepts exact math", async () => {
@@ -74,6 +130,12 @@ test("the linter accepts exact math", async () => {
     export const mix = (a: number, b: number): number => Math.imul(a, b) >>> 0;
   `;
   expect(await lint(code)).toEqual([]);
+});
+
+test("the linter accepts imports from inside the engine", async () => {
+  expect(await lint('export { exp } from "./core/math.ts";')).toEqual([]);
+  const code = 'export { runToy } from "../toy/settling-dots.ts";\nexport * from "./random.ts";';
+  expect(await lint(code, "engine/src/core/math.ts")).toEqual([]);
 });
 
 describe("the type checker keeps the engine away from the page", () => {

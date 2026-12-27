@@ -1,3 +1,4 @@
+import { dirname, resolve, sep } from "node:path";
 import js from "@eslint/js";
 import { defineConfig, globalIgnores } from "eslint/config";
 import tseslint from "typescript-eslint";
@@ -40,7 +41,35 @@ const noHiddenMath =
 const noClock = "engine/ may not read the clock. Time must never affect a result.";
 const noGlobalThis = "In engine/, globalThis would be a way around the other bans.";
 
+const noLanguage =
+  "This depends on the language of the computer. engine/ must give the same result everywhere.";
+const noEval = "In engine/, eval would hide code from the other bans.";
+const noOutside =
+  "engine/ may only import files inside engine/src, by a fixed path. Page code, test code and packages are not covered by its rules.";
+
 const mathCall = "MemberExpression[object.name='Math']";
+const languageName = "/^(localeCompare$|toLocale)/";
+
+/** Refuses an import of anything but a file inside engine/src. */
+const stayInside = {
+  create(context) {
+    const inside = resolve(import.meta.dirname, "engine/src") + sep;
+    const check = (node, source) => {
+      const path = source?.value;
+      const isFile = typeof path === "string" && /^\.\.?\//.test(path);
+      if (isFile && resolve(dirname(context.filename), path).startsWith(inside)) return;
+      context.report({ node, message: noOutside });
+    };
+    return {
+      ImportDeclaration: (node) => check(node, node.source),
+      ExportAllDeclaration: (node) => check(node, node.source),
+      ExportNamedDeclaration: (node) => node.source && check(node, node.source),
+      ImportExpression: (node) => check(node, node.source),
+      TSImportType: (node) => check(node, node.source),
+      TSExternalModuleReference: (node) => check(node, node.expression),
+    };
+  },
+};
 
 export default defineConfig(
   globalIgnores(["private/", "**/dist/", "**/.astro/", "coverage/"]),
@@ -56,7 +85,9 @@ export default defineConfig(
     // Same seed, same chip: these bans apply to the engine's own code, not to its tests.
     files: ["engine/src/**/*.ts"],
     linterOptions: { noInlineConfig: true }, // no comment can switch a ban off
+    plugins: { engine: { rules: { "stay-inside": stayInside } } },
     rules: {
+      "engine/stay-inside": "error",
       "no-restricted-syntax": [
         "error",
         { selector: `${mathCall}[computed=false][property.name='random']`, message: noRandom },
@@ -68,12 +99,16 @@ export default defineConfig(
         { selector: ":not(MemberExpression) > Identifier[name='Math']", message: noHiddenMath },
         { selector: "BinaryExpression[operator='**']", message: noPower },
         { selector: "AssignmentExpression[operator='**=']", message: noPower },
+        { selector: `Identifier[name=${languageName}]`, message: noLanguage },
+        { selector: `Literal[value=${languageName}]`, message: noLanguage },
       ],
       "no-restricted-globals": [
         "error",
         { name: "Date", message: noClock },
         { name: "performance", message: noClock },
         { name: "globalThis", message: noGlobalThis },
+        { name: "Intl", message: noLanguage },
+        { name: "eval", message: noEval },
       ],
     },
   },
