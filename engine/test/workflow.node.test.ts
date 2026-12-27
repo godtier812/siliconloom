@@ -67,6 +67,23 @@ describe.each(files)("%s", (name) => {
     });
   });
 
+  test("it runs on every push, to any branch", () => {
+    expect(all(/^(on:.*(?:\n .*)*)/gm)).toEqual(["on: push"]);
+  });
+
+  test("no step is switched off, and no failure is ignored", () => {
+    expect(text).not.toContain("continue-on-error");
+    // The conditions that exist on purpose, each with the command it belongs to. All of them make a
+    // step run more often than usual, never less.
+    const conditions = text.matchAll(/\bif: (.*)\n\s+run: (.*)/g);
+    expect([...conditions].map(([, condition, command]) => [condition, command])).toEqual([
+      ["always()", "git add --intent-to-add . && git diff --exit-code"],
+      ["success() || failure()", "pnpm test:page"],
+      ["always()", "git add --intent-to-add . && git diff --exit-code"],
+    ]);
+    expect(all(/\b(if):/g)).toHaveLength(3); // none in another place, such as on a whole job
+  });
+
   test("it runs every check and test, and nothing that saves results or publishes", () => {
     const commands = all(/run: (pnpm .*)/g);
     for (const command of [
