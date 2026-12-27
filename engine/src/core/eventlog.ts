@@ -73,8 +73,11 @@ export class Recorder {
     this.#takeSnapshot();
   }
 
-  /** Records one event. Call it right after the change was made, so that snapshots include it. */
-  add(kind: number, ...values: number[]): void {
+  /**
+   * Records one event. Call it right after the change was made, so that snapshots include it.
+   * `values` is a list and not separate arguments, because each browser limits those differently.
+   */
+  add(kind: number, values: readonly number[] = []): void {
     if (this.#finished) throw new Error("This recording is finished, so it takes no more events.");
     if (!Number.isInteger(kind) || kind < 0 || kind > 255) {
       throw new RangeError(
@@ -87,7 +90,7 @@ export class Recorder {
       }
     }
     this.#kinds.push(kind);
-    this.#values.push(...values);
+    for (const value of values) this.#values.push(value);
     this.#starts.push(this.#values.length);
     if (this.#kinds.length % this.#spacing === 0) this.#takeSnapshot();
   }

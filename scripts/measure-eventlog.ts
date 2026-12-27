@@ -25,7 +25,7 @@ function record(gates: number, events: number, spacing: number) {
     const y = random.below(100_000);
     state[2 * gate] = x;
     state[2 * gate + 1] = y;
-    recorder.add(0, gate, x, y);
+    recorder.add(0, [gate, x, y]);
   }
   return recorder.finish();
 }

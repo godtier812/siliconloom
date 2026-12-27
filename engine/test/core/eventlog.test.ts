@@ -140,6 +140,16 @@ describe("the recording tells the truth and never interferes", () => {
     ]);
   });
 
+  // Passed as separate arguments, so many values were too many for Node, Chromium, Firefox and WebKit.
+  test("one event may hold very many values", () => {
+    const values = Array.from({ length: 500_000 }, (_, i) => i);
+    const recorder = new Recorder({ state: () => new Int32Array(1) });
+    recorder.add(0, values);
+    const seen: Int32Array[] = [];
+    new Player(recorder.finish(), (_state, event) => seen.push(event.values)).stateAt(1);
+    expect(seen).toEqual([Int32Array.from(values)]);
+  });
+
   test("a log without events holds the starting state", () => {
     const { player, result } = recorded({ seed: 1, events: 0, spacing: 64 });
     expect(player.stateAt(0)).toEqual(result);
@@ -199,7 +209,7 @@ describe("the recorder refuses what it cannot store exactly", () => {
   const make = (spacing = 10) => new Recorder({ spacing, state: () => new Int32Array(3) });
   test.each([0.5, NaN, Infinity, 2 ** 31, -(2 ** 31) - 1])("value %s", (value) => {
     expect(() => {
-      make().add(0, 1, value);
+      make().add(0, [1, value]);
     }).toThrow(/32-bit/);
   });
   test.each([-1, 256, 1.5])("kind %s", (kind) => {

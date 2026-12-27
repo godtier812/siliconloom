@@ -89,7 +89,7 @@ export function runToy({ seed, record }: { seed: number; record: boolean }): Toy
     for (const at of [2 * dot, 2 * dot + 1]) {
       positions[at] += rounded(share * (places[at] - positions[at]));
     }
-    recorder?.add(MOVE, dot, positions[2 * dot], positions[2 * dot + 1]);
+    recorder?.add(MOVE, [dot, positions[2 * dot], positions[2 * dot + 1]]);
   }
 
   return {

@@ -32,13 +32,13 @@ export function sampleRun(options: { seed: number; events: number; spacing?: num
       const at = random.below(SIZE);
       const value = random.below(2_000_001) - 1_000_000;
       state[at] = value;
-      recorder?.add(SET, at, value);
+      recorder?.add(SET, [at, value]);
     } else if (choice < 9) {
       const [a, b] = [random.below(SIZE), random.below(SIZE)];
       const old = state[a];
       state[a] = state[b];
       state[b] = old;
-      recorder?.add(SWAP, a, b);
+      recorder?.add(SWAP, [a, b]);
     } else {
       recorder?.add(TICK);
     }
