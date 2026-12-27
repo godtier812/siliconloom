@@ -39,6 +39,7 @@
     "log:measure": "node scripts/measure-eventlog.ts",
     "pdk:make": "node scripts/make-sky130.ts",
     "designs:make": "node scripts/make-designs.ts",
+    "chips:measure": "node scripts/measure-chips.ts",
     "expected:update": "node scripts/update-expected.ts"
   }
 }

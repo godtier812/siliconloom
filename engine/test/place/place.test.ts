@@ -46,7 +46,7 @@ test("the multiplier is legal too", () => {
     seed: 1,
   });
   expect(placementFaults(multiplier, placement)).toEqual([]);
-});
+}, 30_000); // enough for a slow computer that runs three browsers
 
 /** Repeats what the placer reports, so that a test can look at every moment. */
 function follow(

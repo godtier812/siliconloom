@@ -31,7 +31,11 @@ test.each(CHIP_SEEDS.adder4.filter((seed) => seed % 10 === 1))(
   },
 );
 
-test.each(CHIP_SEEDS.mult8)("the multiplier is exactly the saved one, seed %i", (seed) => {
-  const hash = chipHash("mult8", seed);
-  expect(hash).toBe(saved?.mult8[`seed ${seed}`] ?? hash);
-});
+test.each(CHIP_SEEDS.mult8)(
+  "the multiplier is exactly the saved one, seed %i",
+  (seed) => {
+    const hash = chipHash("mult8", seed);
+    expect(hash).toBe(saved?.mult8[`seed ${seed}`] ?? hash);
+  },
+  30_000,
+); // enough for a slow computer that runs three browsers

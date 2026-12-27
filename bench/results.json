@@ -3,10 +3,7 @@
   "builtInMath": {
     "about": "How many inputs do not give the same result in all of these places, for the built-in Math functions. Written only by pnpm math:compare.",
     "date": "2026-12-25",
-    "machine": {
-      "os": "darwin",
-      "processor": "arm64"
-    },
+    "machine": { "os": "darwin", "processor": "arm64" },
     "versions": {
       "node": "26.15.1",
       "chromium": "161.0.8219.4",
@@ -16,22 +13,108 @@
     "inputs": 43851,
     "different": 2226,
     "functions": {
-      "exp": {
-        "inputs": 10895,
-        "different": 715
-      },
-      "log": {
-        "inputs": 10904,
-        "different": 494
-      },
-      "sin": {
-        "inputs": 11026,
-        "different": 500
-      },
-      "cos": {
-        "inputs": 11026,
-        "different": 517
-      }
+      "exp": { "inputs": 10895, "different": 715 },
+      "log": { "inputs": 10904, "different": 494 },
+      "sin": { "inputs": 11026, "different": 500 },
+      "cos": { "inputs": 11026, "different": 517 }
     }
-  }
+  },
+  "about": "Numbers about the chips, written only by pnpm chips:measure. null means not measured yet.",
+  "commit": "2201a08",
+  "date": "2026-12-27",
+  "machine": { "cpu": "Apple M4", "node": "26.15.1", "os": "darwin arm64" },
+  "designs": [
+    {
+      "name": "adder4",
+      "seed": 1,
+      "hash": "2e8a1830e9c74e8347b602ff36c4ea3782e19a3cf1b2359d4df0d5d0d32bdf51",
+      "gates": 20,
+      "nets": 29,
+      "rows": 6,
+      "area_um2": 270.2592,
+      "wire_estimate_um": 203.89,
+      "wire_um": 195.86,
+      "vias": 64,
+      "contacts": 60,
+      "routing_rounds": 4,
+      "critical_path_ns": null,
+      "checks": {
+        "equivalence": "not run",
+        "same-gates": "passed",
+        "gate-position": "passed",
+        "gate-overlap": "passed",
+        "illegal-wire": "passed",
+        "short": "passed",
+        "open": "passed",
+        "spacing": "not run",
+        "drc": "not run",
+        "lvs": "not run"
+      },
+      "runtime_runs": 25,
+      "runtime_ms": {
+        "read": { "low": 0.104, "median": 0.122, "high": 0.204 },
+        "floorplan": { "low": 0.00392, "median": 0.00775, "high": 0.0189 },
+        "place": { "low": 28.7, "median": 29.7, "high": 32.9 },
+        "route": { "low": 1.23, "median": 1.34, "high": 1.56 },
+        "check": { "low": 0.448, "median": 0.508, "high": 0.725 },
+        "total": { "low": 30.8, "median": 32, "high": 35.3 }
+      },
+      "seeds": {
+        "first": 1,
+        "last": 100,
+        "with_a_failed_check": 0,
+        "wire_estimate_um": { "low": 195.86, "median": 203.6, "high": 215.73 },
+        "wire_um": { "low": 181.6, "median": 192.96, "high": 210.1 },
+        "vias": { "low": 54, "median": 63, "high": 78 },
+        "routing_rounds": { "low": 2, "median": 3, "high": 5 }
+      },
+      "tools": { "klayout": null, "magic": null, "netgen": null, "opensta": null, "openroad": null }
+    },
+    {
+      "name": "mult8",
+      "seed": 3,
+      "hash": "689204729d95c847ab516b3b5d9cea821a99f1f1ec7add7499abde4666bf363f",
+      "gates": 320,
+      "nets": 336,
+      "rows": 24,
+      "area_um2": 4113.9456,
+      "wire_estimate_um": 3566.6,
+      "wire_um": 3890.3,
+      "vias": 1045,
+      "contacts": 960,
+      "routing_rounds": 5,
+      "critical_path_ns": null,
+      "checks": {
+        "equivalence": "not run",
+        "same-gates": "passed",
+        "gate-position": "passed",
+        "gate-overlap": "passed",
+        "illegal-wire": "passed",
+        "short": "passed",
+        "open": "passed",
+        "spacing": "not run",
+        "drc": "not run",
+        "lvs": "not run"
+      },
+      "runtime_runs": 9,
+      "runtime_ms": {
+        "read": { "low": 0.659, "median": 0.684, "high": 0.909 },
+        "floorplan": { "low": 0.0207, "median": 0.0231, "high": 0.0266 },
+        "place": { "low": 546, "median": 549, "high": 576 },
+        "route": { "low": 44.5, "median": 45.3, "high": 52.9 },
+        "check": { "low": 12, "median": 12.5, "high": 13.4 },
+        "total": { "low": 607, "median": 612, "high": 647 }
+      },
+      "seeds": {
+        "first": 1,
+        "last": 20,
+        "with_a_failed_check": 0,
+        "wire_estimate_um": { "low": 3270.16, "median": 3577.825, "high": 3857.25 },
+        "wire_um": { "low": 3540.5, "median": 3907.05, "high": 4267.5 },
+        "vias": { "low": 994, "median": 1052, "high": 1080 },
+        "routing_rounds": { "low": 4, "median": 5, "high": 7 }
+      },
+      "tools": { "klayout": null, "magic": null, "netgen": null, "opensta": null, "openroad": null }
+    }
+  ]
 }

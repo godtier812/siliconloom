@@ -17,6 +17,9 @@ import { type RouteWatcher, routeNets } from "../../src/route/route.ts";
 import { checkLayout } from "../../src/verify/check.ts";
 import { adder, chain, factory, multiplier } from "../samples.ts";
 
+/** For tests that build a multiplier: enough milliseconds for a slow computer with three browsers. */
+const SLOW = 30_000;
+
 const layouts = new Map<string, Layout & { rounds: number }>();
 
 /** A placed and routed chip. Each is built once, because several tests use the same ones. */
@@ -51,12 +54,16 @@ describe("the checker finds nothing wrong", () => {
   );
 
   // With seed 13, two nets block each other forever if the router forgets where conflicts were before.
-  test.each([1, 2, 13])("with the multiplier, seed %i", (seed) => {
-    const layout = build(multiplier, seed);
-    expect(faultsIn(layout)).toEqual([]);
-    const used = new Set(layout.routes.flatMap(({ wires }) => wires.map(({ layer }) => layer)));
-    expect([...used].sort().slice(0, 3)).toEqual(["met1", "met2", "met3"]);
-  });
+  test.each([1, 2, 13])(
+    "with the multiplier, seed %i",
+    (seed) => {
+      const layout = build(multiplier, seed);
+      expect(faultsIn(layout)).toEqual([]);
+      const used = new Set(layout.routes.flatMap(({ wires }) => wires.map(({ layer }) => layer)));
+      expect([...used].sort().slice(0, 3)).toEqual(["met1", "met2", "met3"]);
+    },
+    SLOW,
+  );
 });
 
 test("every pin of a gate gets exactly one contact", () => {

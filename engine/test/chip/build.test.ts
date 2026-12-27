@@ -10,6 +10,9 @@ import type { Point } from "../../src/core/types.ts";
 import { makeSimulator } from "../../src/simulate/logic.ts";
 import { adder, factory, multiplier } from "../samples.ts";
 
+/** For tests that build a multiplier: enough milliseconds for a slow computer with three browsers. */
+const SLOW = 30_000;
+
 /** 15 + 0, and then a carry comes in, which has to ripple through all four bits. */
 const CARRY = [
   [1, 1, 1, 1, 0, 0, 0, 0, 0],
@@ -131,29 +134,33 @@ describe("the recording", () => {
     ["the adder, seed 1", adder4, adder, 1, CARRY],
     ["the adder, seed 2", adder4, adder, 2, CARRY],
     ["the multiplier, seed 3", mult8, multiplier, 3, [Array<number>(16).fill(1)]],
-  ])("its last moment is the finished chip: %s", (_name, file, design, seed, signals) => {
-    const chip = build({ design: file, seed, record: true, signals });
-    const replay = new ChipReplay(design, chip.log!);
-    const end = replay.momentAt(replay.length);
-    const { gates, routes } = chip.layout;
-    expect([...end.site]).toEqual(gates.map(({ x }) => x / 460));
-    expect([...end.row]).toEqual(gates.map(({ y }) => y / 2720));
-    for (const { net, wires, vias } of routes) {
-      const expected = metalOf([
-        ...wires.map((wire) => ({ event: 0, net, wire })),
-        ...vias.map((via) => ({ event: 0, net, via })),
-      ]);
-      expect(metalOf(replay.piecesOf(end, net)), `net ${net}`).toEqual(expected);
-    }
-    expect(end).toMatchObject({
-      stage: "signals",
-      estimate: chip.stats.estimate,
-      round: chip.stats.rounds,
-      conflicts: 0,
-      step: signals.length,
-    });
-    expect([...end.value]).toEqual([...makeSimulator(design, factory)(signals.at(-1)!)]);
-  });
+  ])(
+    "its last moment is the finished chip: %s",
+    (_name, file, design, seed, signals) => {
+      const chip = build({ design: file, seed, record: true, signals });
+      const replay = new ChipReplay(design, chip.log!);
+      const end = replay.momentAt(replay.length);
+      const { gates, routes } = chip.layout;
+      expect([...end.site]).toEqual(gates.map(({ x }) => x / 460));
+      expect([...end.row]).toEqual(gates.map(({ y }) => y / 2720));
+      for (const { net, wires, vias } of routes) {
+        const expected = metalOf([
+          ...wires.map((wire) => ({ event: 0, net, wire })),
+          ...vias.map((via) => ({ event: 0, net, via })),
+        ]);
+        expect(metalOf(replay.piecesOf(end, net)), `net ${net}`).toEqual(expected);
+      }
+      expect(end).toMatchObject({
+        stage: "signals",
+        estimate: chip.stats.estimate,
+        round: chip.stats.rounds,
+        conflicts: 0,
+        step: signals.length,
+      });
+      expect([...end.value]).toEqual([...makeSimulator(design, factory)(signals.at(-1)!)]);
+    },
+    SLOW,
+  );
 
   const chip = build({ record: true, signals: CARRY });
   const replay = new ChipReplay(adder, chip.log!);
@@ -278,12 +285,16 @@ describe("the recording", () => {
     expect(() => new ChipReplay(multiplier, chip.log!)).toThrow(/another design/);
   });
 
-  test("its size stays within the budget", () => {
-    const bytes = (options: Partial<BuildOptions>) => {
-      const { kinds, starts, values, snapshots } = build({ record: true, ...options }).log!;
-      return [kinds, starts, values, snapshots].reduce((sum, list) => sum + list.byteLength, 0);
-    };
-    expect(bytes({})).toBeLessThan(200_000);
-    expect(bytes({ design: mult8, seed: 3 })).toBeLessThan(1_000_000);
-  });
+  test(
+    "its size stays within the budget",
+    () => {
+      const bytes = (options: Partial<BuildOptions>) => {
+        const { kinds, starts, values, snapshots } = build({ record: true, ...options }).log!;
+        return [kinds, starts, values, snapshots].reduce((sum, list) => sum + list.byteLength, 0);
+      };
+      expect(bytes({})).toBeLessThan(200_000);
+      expect(bytes({ design: mult8, seed: 3 })).toBeLessThan(1_000_000);
+    },
+    SLOW,
+  );
 });
