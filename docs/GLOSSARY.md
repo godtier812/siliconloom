@@ -65,7 +65,12 @@ Plain meanings of the terms used in this project.
 | --- | --- |
 | Verilog | A language that describes hardware instead of a list of steps |
 | Netlist | A graph: logic gates are nodes and wires are edges |
+| Gate | A tiny circuit that computes one bit from others, such as "both inputs are 1" |
+| Pin | The spot on a gate where a wire connects |
+| Port | The spot where a signal enters or leaves the chip |
 | Net | One electrical connection that joins two or more pins |
+| Nanometer (nm) | A millionth of a millimeter. All positions in the engine are whole nanometers |
+| Micrometer (µm) | 1,000 nanometers, or a thousandth of a millimeter |
 | Standard cell | A pre-drawn gate, like a stamp you place on the chip |
 | PDK | A factory's rulebook and cell library. SKY130 is a free one |
 | Synthesis | Turning code into gates |

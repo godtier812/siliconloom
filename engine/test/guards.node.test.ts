@@ -152,3 +152,31 @@ describe("the type checker keeps the engine away from the page", () => {
     expect(typeCheck("export const twice = (n: number): number => n * 2;")).toEqual([]);
   });
 });
+
+describe("the type checker tells IDs apart", () => {
+  const check = (line: string) =>
+    typeCheck(
+      `import { type GateId, gateId, type Net, type NetId, netId } from "./core/types.ts";
+       export type Used = GateId | Net | NetId;
+       export const made = [gateId(0), netId(0)];
+       ${line}`,
+    );
+
+  test.each([
+    ["a gate ID as a net ID", "export const net: NetId = gateId(3);"],
+    ["a net ID as a gate ID", "export const gate: GateId = netId(3);"],
+    ["a plain number as a net ID", "export const net: NetId = 3;"],
+    [
+      "a gate ID where a net's ID is asked for",
+      "export const f = (nets: Map<NetId, Net>) => nets.get(gateId(3));",
+    ],
+  ])("it refuses %s", (_name, line) => {
+    expect(check(line)).toEqual([expect.stringContaining("is not assignable")]);
+  });
+
+  test("the right ID passes, and an ID still works as a position in a list", () => {
+    expect(check("export const net = (nets: readonly Net[], id: NetId): Net => nets[id];")).toEqual(
+      [],
+    );
+  });
+});

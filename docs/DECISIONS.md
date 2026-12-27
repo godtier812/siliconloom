@@ -207,6 +207,7 @@ One entry per decision: the options, the choice and the reason. "OPEN" numbers r
 - **Options:** write them in M0 before anything uses them, or in M1 together with the first chip data.
 - **Choice:** M1. The plan puts these three parts into `engine/src/core` and does not say when.
 - **Reason:** no code in M0 needs them, so nothing would show whether they are right.
+- **Done** in M1: `types.ts` and `errors.ts` in `engine/src/core/`. An ID is a position in the design's list of gates or nets. The type checker refuses a gate ID where a net ID belongs, and tests check that it does.
 
 ### D-31 What the plan asks for and M0 does not have
 

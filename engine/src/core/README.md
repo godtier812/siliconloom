@@ -1,3 +1,3 @@
 # core
 
-The basics every stage will share. Seeded random numbers, repeatable math, hashing and the event log work today. IDs, units and errors are planned for M1.
+The basics every stage will share: seeded random numbers, repeatable math, hashing, the event log, the types with their IDs and units, and errors.
