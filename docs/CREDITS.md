@@ -1,0 +1,17 @@
+# Credits
+
+Work of others that this project uses: where it comes from, its license, and how it is used.
+
+| What | Source | How it is used |
+| --- | --- | --- |
+| Philox4x32-10 random number generator | J. K. Salmon, M. A. Moraes, R. O. Dror and D. E. Shaw, "Parallel Random Numbers: As Easy as 1, 2, 3" (SC11, 2011) | The published method, in `random.ts` |
+| Philox constants and three reference outputs | [Random123](https://github.com/DEShawResearch/random123), copyright 2010-2012, D. E. Shaw Research, BSD 3-clause license | In `random.ts` and its tests |
+| One more Philox reference output | [C++ standard draft](https://github.com/cplusplus/draft), section on predefined random number engines | In the tests |
+| `exp`, `log`, `sin` and `cos` | [fdlibm](https://netlib.org/fdlibm), copyright 1993 and 2004, Sun Microsystems, Inc. Freely usable if its notice is kept | Translated to TypeScript in `math.ts`, which carries both notices. The page's script keeps them too |
+| A simpler last step for `cos` | [FreeBSD's copy of fdlibm](https://github.com/freebsd/freebsd-src/blob/main/lib/msun/src/k_cos.c), same Sun notice | In `math.ts` |
+| SHA-256 | [FIPS 180-4](https://csrc.nist.gov/pubs/fips/180-4/upd1/final), Secure Hash Standard, NIST | The published method, in `hash.ts` |
+| SHA-256 test values | NIST's [Cryptographic Algorithm Validation Program](https://csrc.nist.gov/projects/cryptographic-algorithm-validation-program/secure-hashing), and the test program in [RFC 6234](https://www.rfc-editor.org/info/rfc6234) | In the tests |
+| A round random cloud from `log`, `cos` and `sin` | G. E. P. Box and M. E. Muller, ["A Note on the Generation of Random Normal Deviates"](https://doi.org/10.1214/aoms/1177706645) (1958) | The published method, in the toy |
+| Correct answers for the math tests | Made with [mpmath](https://mpmath.org) 1.4.1 and Python's `decimal`. Worst inputs found with MPFR 4.2.2 | Only the numbers they produced |
+| Jost font, for all ordinary text | [Jost](https://github.com/indestructible-type), copyright 2020 The Jost Project Authors, SIL Open Font License 1.1 | Unchanged file from the npm package `@fontsource-variable/jost` 5.2.7, in `web/src/fonts/jost` with its license |
+| B612 Mono font, for hashes and code | [B612](https://github.com/polarsys/b612), copyright 2012 The B612 Project Authors, SIL Open Font License 1.1 | Unchanged file from the npm package `@fontsource/b612-mono` 5.3.1, in `web/src/fonts/b612-mono` with its license |

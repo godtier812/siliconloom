@@ -10,8 +10,6 @@ SiliconLoom is an open-source chip compiler for the browser, now in early develo
 
 [Status](docs/STATUS.md) lists everything that exists and what comes next.
 
-**AI wrote all of the code so far.** [Who wrote what](docs/AUTHORSHIP.md) says which AI, and what the owner did.
-
 ## Open the toy page
 
 You need [Node](https://nodejs.org) 26.15.1 or a later version 26, and [pnpm](https://pnpm.io/installation).
@@ -29,5 +27,6 @@ Then open <http://localhost:4321> in your browser. Press Ctrl+C in the terminal 
 - [Decisions and reasons](docs/DECISIONS.md)
 - [Limits](docs/LIMITS.md)
 - [Glossary](docs/GLOSSARY.md)
+- [Credits](docs/CREDITS.md) for the work of others that this project uses
 
-Licensed under [Apache 2.0](LICENSE).
+Created by Ashrith Repaka. Licensed under [Apache 2.0](LICENSE).

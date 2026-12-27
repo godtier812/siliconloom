@@ -2,8 +2,8 @@
  * Seeded random numbers. The same seed and stream name always give the same numbers.
  *
  * The generator is Philox4x32-10, from J. K. Salmon, M. A. Moraes, R. O. Dror and D. E. Shaw,
- * "Parallel Random Numbers: As Easy as 1, 2, 3" (SC11, 2011). This is our own code, using the
- * constants from the authors' Random123 library.
+ * "Parallel Random Numbers: As Easy as 1, 2, 3" (SC11, 2011). The constants come from the authors'
+ * Random123 library.
  *
  * It scrambles a counter with a key. For one key the scramble is one-to-one, so two different
  * counters never give the same block of output.
