@@ -4,7 +4,7 @@
  */
 import type { Point } from "./types.ts";
 
-export type ErrorCode = "loop" | "unconnected-pin";
+export type ErrorCode = "bad-data" | "loop" | "unconnected-pin";
 
 /** What the error is about, by name, and where on the chip it is. */
 export interface ErrorPlace {

@@ -72,11 +72,21 @@ Plain meanings of the terms used in this project.
 | Nanometer (nm) | A millionth of a millimeter. All positions in the engine are whole nanometers |
 | Micrometer (µm) | 1,000 nanometers, or a thousandth of a millimeter |
 | Standard cell | A pre-drawn gate, like a stamp you place on the chip |
+| Row | A strip of the chip that holds gates side by side. All gates are equally tall, so they fit into rows |
+| Site | The smallest step by which a gate can move sideways in its row, 460 nm in SKY130 |
 | PDK | A factory's rulebook and cell library. SKY130 is a free one |
+| LEF | A text format that lists the outlines, pins and metal rules that a layout program needs |
+| Manufacturing grid | The smallest step the factory can draw, 5 nm in SKY130. Every coordinate is a multiple of it |
+| Metal layer | One level of wires. SKY130 has a thin layer inside the gates, li1, and five above it, met1 to met5 |
+| Truth table | A list of a gate's output for every combination of its inputs |
 | Synthesis | Turning code into gates |
 | Placement | Choosing where every gate sits |
 | Routing | Drawing the metal wires between gates without shorts |
 | Via | A vertical connection between two metal layers |
+| Contact | The lowest via: it connects a wire on met1 with a gate's pin on li1 |
+| Pad | The wider spot of metal around a via, on the layer above and the layer below |
+| Landing point | A grid point where a contact fits completely inside a gate's pin |
+| Power rail | A strip of metal along the edge of a row that brings power to its gates |
 | Timing analysis | Finding the slowest path, which limits clock speed |
 | Slack | Spare time before the clock ticks. Negative slack means too slow |
 | Skew | The difference in clock arrival between two places |

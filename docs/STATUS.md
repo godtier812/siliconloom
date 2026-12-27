@@ -13,6 +13,7 @@ Updated December 27, 2026. Current milestone: **M1, first chip**.
 - Hashing works, in `engine/src/core/hash.ts`. A result has exactly one form in bytes, and its SHA-256 matches the published test values and Node's own version.
 - The event log works, in `engine/src/core/eventlog.ts`. A jump to any time gives the same state as playing from the start, and a damaged or cut-off log is refused. Run `pnpm log:measure` for memory and jump times.
 - Gates and nets have IDs that the type checker keeps apart, and all positions are whole nanometers, in `engine/src/core/types.ts`. Errors that the engine raises on purpose carry a code, a plain sentence and the place, in `engine/src/core/errors.ts`.
+- The factory data is in `pdk/sky130/`: sizes, pins and functions of three gates, and the rules for four metal layers and their vias. `pnpm pdk:make` makes it from the official SKY130 files.
 - A toy algorithm works, in `engine/src/toy/`: settling dots. It is not a chip stage. It uses the random streams, all four math functions, the hash and the event log together. Its hashes are saved too. Run `pnpm toy:show` to see its results.
 - A page shows the toy, in `web/`: play, pause, step, drag to any step, change the speed and the seed, all with the keyboard too. It shows the run's hash and says whether it matches the saved one. Tests drive the built page in Chromium, Firefox and WebKit, and compare playing to a random step with jumping there, pixel by pixel. They also check at several steps that the picture shows what the recording says and nothing else. To open it, run `pnpm build`, then `pnpm preview`.
 - The same engine tests pass in Node, Chromium, Firefox and WebKit, against the same saved results. Only the tests that need Node itself stay out of the browsers. [LIMITS.md](LIMITS.md) says what this does not cover, such as Safari itself. `pnpm math:compare` counts how often the built-in math functions, which the engine avoids, differ between the four. It saves the counts in `bench/results.json`, and the page reads them from there.
@@ -26,13 +27,13 @@ Nothing known.
 
 ## Next step
 
-**M1 task 3:** factory data.
+**M1 task 4:** the designs and their logic.
 
 ## M1 tasks
 
 - [x] 1. Close M0 and start M1
 - [x] 2. Shared types, IDs, units and errors
-- [ ] 3. Factory data
+- [x] 3. Factory data
 - [ ] 4. Designs and logic simulation
 - [ ] 5. Floorplan
 - [ ] 6. The independent checker, before the placer and the router

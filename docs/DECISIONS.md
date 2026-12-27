@@ -221,6 +221,20 @@ One entry per decision: the options, the choice and the reason. "OPEN" numbers r
 - **Choice:** the multiplier in the opening shot, and the adder in the studio.
 - **Reason:** the adder is small enough to follow gate by gate, but too small for a picture that fills the screen.
 
+### D-33 Where the factory data comes from
+
+- **Options:** type the numbers from the official files, or let a script read them.
+- **Choice:** a script, `pnpm pdk:make`. It downloads eight files of the official library at one fixed commit, refuses any file whose SHA-256 has changed, and writes one small JSON file with only the parts this project uses. The engine checks that file again whenever it reads it.
+- **Reason:** nobody has to trust numbers typed by hand, and anyone can repeat the steps.
+- **Tests** need no network. They compare the data with tables that were worked out separately, find every landing point again in a second way, and run the script on a made-up library.
+
+### D-34 One grid for all layers, and which vias
+
+- **Grid:** all layers share the grid of li1, with lines 460 nm apart across and 340 nm up. The factory suggests lines for met3 and met4 that run halfway between those. This project moves them to the next shared line, so that vias on all layers line up. The suggested lines help routing programs and are not a rule: widths and gaps stay the same.
+- **Options for the via between met2 and met3:** the standard one, `M2M3_PR`, or the official rotated one, `M2M3_PR_R`.
+- **Choice:** the rotated one. Its met2 pad is 370 nm wide and 280 nm tall, instead of the other way around.
+- **Reason:** the met2 pad of the via below is 320 nm tall. If the two belong to different nets and sit one grid step apart, half of each pad has to fit into 340 nm. With the standard via that needs 160 + 185 = 345 nm, so the two nets would touch. With the rotated one it needs 160 + 140 = 300 nm.
+
 ## How unclear parts of the plan are read
 
 - **R-1 M0 finish line.** The plan states it twice. The stricter version counts: the same hash in Node and three browsers, not only the same result twice.

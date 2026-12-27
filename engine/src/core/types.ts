@@ -32,6 +32,85 @@ export interface Rect {
 /** The metal layers for wires, from bottom to top. The pins of the gates lie below them, on li1. */
 export type MetalLayer = "met1" | "met2" | "met3" | "met4";
 
+// --- what the factory offers ----------------------------------------------------------------------
+
+export interface Size {
+  readonly width: Nm;
+  readonly height: Nm;
+}
+
+/** Evenly spaced lines: the first one, and the distance from each to the next. */
+export interface Lines {
+  readonly first: Nm;
+  readonly step: Nm;
+}
+
+export interface LayerRules {
+  /** Wires on this layer run only this way. */
+  readonly direction: "horizontal" | "vertical";
+  /** The factory's suggested distance between two wires, and where the first one lies. */
+  readonly pitch: Nm;
+  readonly offset: Nm;
+  /** The lines of the shared grid that this layer uses: number `first`, then every `every`-th. */
+  readonly lines: { readonly first: number; readonly every: number };
+  /** The narrowest wire the factory can make, and the smallest gap between two wires. */
+  readonly width: Nm;
+  readonly spacing: Nm;
+}
+
+/** A connection between two layers: a small hole filled with metal, and a pad above and below it. */
+export interface ViaRules {
+  readonly name: string;
+  readonly lower: "li1" | "met1" | "met2" | "met3";
+  readonly upper: MetalLayer;
+  readonly cut: Size;
+  readonly lowerPad: Size;
+  readonly upperPad: Size;
+}
+
+export interface CellPin {
+  /** Its metal on li1. */
+  readonly metal: readonly Rect[];
+  /** The points of the shared grid where a contact fits completely inside that metal. */
+  readonly landings: readonly Point[];
+}
+
+/** One kind of gate. All positions count from the lower left corner of the unflipped gate. */
+export interface Cell extends Size {
+  /** The factory's name. */
+  readonly name: string;
+  readonly inputs: readonly string[];
+  /** The value of each output for every combination of inputs. The first input counts most. */
+  readonly outputs: Readonly<Record<string, readonly number[]>>;
+  readonly pins: Readonly<Record<string, CellPin>>;
+  /** Metal on li1 that belongs to the power pins. */
+  readonly power: Readonly<Record<string, readonly Rect[]>>;
+  /** Metal on li1 that connects parts inside the gate. No wire may touch it. */
+  readonly inside: readonly Rect[];
+}
+
+/** A strip of met1 along a row's edge. It brings power to all gates of the row. */
+export interface Rail {
+  readonly pin: string;
+  /** Lower and upper edge, counted from the lower edge of an unflipped row. */
+  readonly y1: Nm;
+  readonly y2: Nm;
+}
+
+export interface Factory {
+  /** Every coordinate on the chip must be a multiple of this. */
+  readonly manufacturingGrid: Nm;
+  /** The smallest step by which a gate can move sideways, and the height of a row. */
+  readonly site: Size;
+  /** The points where wires can turn: x of the vertical lines, y of the horizontal ones. */
+  readonly grid: { readonly x: Lines; readonly y: Lines };
+  readonly layers: Readonly<Record<MetalLayer, LayerRules>>;
+  /** From bottom to top. */
+  readonly vias: readonly ViaRules[];
+  readonly rails: readonly Rail[];
+  readonly cells: Readonly<Record<string, Cell>>;
+}
+
 // --- what to build --------------------------------------------------------------------------------
 
 export interface Gate {
