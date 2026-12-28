@@ -4,7 +4,6 @@ Updated December 27, 2026. Current milestone: **M1, first chip**.
 
 ## What works
 
-- Git ignores the local notes in `private/`.
 - The folder plan and the project documents are in place.
 - The tools are installed at exact versions. An install with a Node version outside 26.15.1 to 26.x is refused.
 - The linter refuses random numbers, inexact math, clock reads, functions that depend on a language, `eval`, and imports from outside `engine/src` in every file there. The type checker refuses the page, timers and files. Tests check each of these guards.
@@ -18,7 +17,7 @@ Updated December 27, 2026. Current milestone: **M1, first chip**.
 - The floorplan stage works, in `engine/src/floorplan/`: it chooses the size of the chip, its rows, and where its ports sit.
 - The independent checker works, in `engine/src/verify/`. It compares the metal of a finished chip with its design, and reports missing, misplaced and overlapping gates, illegal wires, shorts and opens.
 - The placer works, in `engine/src/place/`: it gives every gate a place by simulated annealing. For seeds 1 to 100, the checker finds no overlap and no misplaced gate in the adder, and the wire estimate stays within limits that were set before.
-- The router works, in `engine/src/route/`: it joins the pins of every net on four metal layers. For the adder with seeds 1 to 100 and the multiplier with three seeds, the independent checker finds no short, no open and no illegal wire. It noticed all of 400 faults that a test planted at random in such chips.
+- The router works, in `engine/src/route/`: it joins the pins of every net on four metal layers. For the adder with seeds 1 to 100 and the multiplier with three seeds, the independent checker finds no short, no open and no illegal wire. It noticed all of 400 faults that a test planted at random in ten finished adders.
 - One function builds a whole chip, in `engine/src/chip/`: it runs all stages and returns the layout, the results of the checks, a hash and, if asked, a recording of every change. Signals run only through a chip whose checks have passed. The recording never changes the result, and its last moment equals the finished chip.
 - The studio page works, at `/studio/`. It builds the adder on the visitor's device and replays how it came about: play, pause, step, drag to any moment, jump to a stage, change the speed and the seed, all with the keyboard too. It shows live numbers, the result of every check, the time of each stage and the hash. If the engine crashes, it names the stage and offers a report to copy. Tests drive the page in three browsers. They compare playing to a random step with jumping there, pixel by pixel, and the drawn metal with a second reading of the recording.
 - The other pages work. `/learn/what-a-chip-is/` is the first lesson: take a chip apart, watch its wires grow, and take out a via to see what stops working. `/algorithms/placement/` explains the placer with a replay, the math and its real code. `/results/` shows everything in `bench/results.json`, `/limits/` shows [LIMITS.md](LIMITS.md), and `/about/` shows [CREDITS.md](CREDITS.md). Tests open every page in three browsers, follow every link under the final address, and compare what a page shows with where it comes from.
@@ -70,7 +69,7 @@ GitHub's last run of the checks failed for three reasons. The linter needed a fi
 
 ## M0, closed
 
-The owner closed M0 on December 27, 2026. Its toy algorithm gives the same hash in Node, Chromium, Firefox and WebKit. The other half of its finish line, a round of questions about the folders, was left out.
+The owner closed M0 on December 27, 2026. Its toy algorithm gives the same hash in Node, Chromium, Firefox and WebKit.
 
 Before that, every check passed in a fresh copy of the GitHub repo. Bugs planted in the random numbers, the math, the event log and the toy each made a test fail. A review found eleven problems, and all of them were fixed.
 

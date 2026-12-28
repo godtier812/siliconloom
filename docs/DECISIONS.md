@@ -1,6 +1,6 @@
 # Decisions
 
-One entry per decision: the options, the choice and the reason. "OPEN" numbers refer to the project plan's list of open questions. Entries describe the choice. `STATUS.md` says what is built. D-26 to D-28 describe how the page behaves and list no options, because none were written down when they were settled.
+One entry per decision: the options, the choice and the reason. "OPEN" numbers refer to a list of open questions in the project plan, which is not part of this repo. Entries describe the choice. `STATUS.md` says what is built. D-26 to D-28 describe how the page behaves and list no options, because none were written down when they were settled.
 
 ## Decisions
 
@@ -244,8 +244,8 @@ One entry per decision: the options, the choice and the reason. "OPEN" numbers r
 
 ### D-36 Size of the chip and place of its ports
 
-- **Density:** gates fill 55% of the rows, or less after rounding up. In trials before the project, 80% still worked for a multiplier and 90% failed.
-- **Shape:** as close to a square as whole rows allow.
+- **Density:** gates fill 55% of the rows, or less after rounding up. In trials before the project, 80% still worked for a multiplier and 90% failed. The router of this project also wired it at 90% and 95%, in a trial with three seeds. The 55% stay for now, because all saved chips depend on them.
+- **Shape:** the fewest rows that make the chip at least as tall as it is wide. So it is roughly square.
 - **Ports:** inputs along the top edge and outputs along the bottom, in the order of the design, spread evenly on met2. They do not move. Improving their order is left for later.
 - **A chip with few gates and many ports** gets wider, so that every port has its own grid line.
 

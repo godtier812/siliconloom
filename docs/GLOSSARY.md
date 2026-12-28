@@ -92,7 +92,11 @@ Plain meanings of the terms used in this project.
 | Placement | Choosing where every gate sits |
 | Routing | Drawing the metal wires between gates without shorts |
 | Via | A vertical connection between two metal layers |
-| Contact | The lowest via: it connects a wire on met1 with a gate's pin on li1 |
+| Contact | The plug between a wire on met1 and a gate's pin on li1. This project counts it as the lowest via |
+| Tap | An extra cell that ties the silicon below the gates to the supply |
+| Crosstalk | A signal on one wire that disturbs the wire next to it |
+| Antenna check | While a chip is made, a long wire can collect charge and damage a gate. This check looks for such wires |
+| Electromigration | Metal that slowly moves along with the current, until a wire breaks |
 | Pad | The wider spot of metal around a via, on the layer above and the layer below |
 | Landing point | A grid point where a contact fits completely inside a gate's pin |
 | Power rail | A strip of metal along the edge of a row that brings power to its gates |
