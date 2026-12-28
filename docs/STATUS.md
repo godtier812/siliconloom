@@ -38,7 +38,7 @@ GitHub's last run of the checks failed for three reasons. The linter needed a fi
 
 ## Next step
 
-**M1 task 15:** proof, explanation and audit.
+Publishing: the repo and the website are still private.
 
 ## M1 tasks
 
@@ -56,16 +56,16 @@ GitHub's last run of the checks failed for three reasons. The linter needed a fi
 - [x] 12. Documents
 - [x] 13. The 3D opening shot
 - [x] 14. GIF and still image
-- [ ] 15. Proof, explanation, audit
+- [x] 15. Proof, explanation, audit
 
 **M1 is finished when** all of these are true:
 
-- [ ] Seeds 1 to 100 give zero overlaps, shorts and opens, judged by the independent checker from the metal shapes.
-- [ ] Node, Chromium, Firefox and WebKit give the same hash, with the recording on or off.
+- [x] Seeds 1 to 100 give zero overlaps, shorts and opens, judged by the independent checker from the metal shapes.
+- [x] Node, Chromium, Firefox and WebKit give the same hash, with the recording on or off.
 - [ ] The site is live, and the README has a GIF, the link and a table of what is real and what is simplified.
 - [ ] An audit of the site and the repo has no open finding ranked Critical or High.
 - [x] `docs/HOW_IT_WORKS.md` exists.
-- [ ] Nothing public claims more than what works.
+- [x] Nothing public claims more than what works. An audit looked for such claims, and those that it found are corrected.
 
 ## M0, closed
 
