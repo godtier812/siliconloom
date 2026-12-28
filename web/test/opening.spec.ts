@@ -19,6 +19,18 @@ const COLORS = { met1: "#2f9bff", met2: "#f4512c", met3: "#ffc24a", met4: "#c9f7
 const picture = (page: Page) => page.locator("#shot canvas");
 const stateOf = (page: Page) => page.locator("#shot");
 
+/**
+ * Leaves out a test if its browser cannot draw in 3D on this computer. GitHub's computers have no graphics card,
+ * and Firefox gives up there. Chromium can always draw, so at least one browser runs every test.
+ */
+async function needs3D(page: Page): Promise<void> {
+  const has3D = await page.evaluate(
+    () => document.createElement("canvas").getContext("webgl2") !== null,
+  );
+  if (page.context().browser()!.browserType().name() === "chromium") expect(has3D).toBe(true);
+  test.skip(!has3D, "This browser cannot draw in 3D on this computer.");
+}
+
 /** Opens the start page, and waits until the shot runs. */
 async function open(page: Page): Promise<void> {
   const list: string[] = [];
@@ -26,6 +38,7 @@ async function open(page: Page): Promise<void> {
   page.on("pageerror", (error) => list.push(error.message));
   page.on("console", (message) => message.type() === "error" && list.push(message.text()));
   await page.goto("");
+  await needs3D(page);
   await page.waitForFunction(
     () => document.querySelector<OpeningElement>("#shot")!.opening !== undefined,
   );
@@ -422,6 +435,7 @@ test("it plays by itself, says what happens, and can be skipped and replayed", a
 });
 
 test("the title, the text and the button are there before anything in 3D", async ({ page }) => {
+  await needs3D(page);
   let release = () => {};
   const held = new Promise<void>((resolve) => (release = resolve));
   await page.route(/show.*\.js|opening\.json/, async (route) => {

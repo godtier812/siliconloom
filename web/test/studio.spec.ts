@@ -373,11 +373,28 @@ test("the picture shows the metal of the recording in the color of its layer, an
       // A knot has the color of the upper one of its two layers.
       allow(piece.isVia ? piece.layer + 1 : piece.layer, x1, y1, x2, y2, reach);
     }
+    // Letters are left out, because some systems smooth them with colored edges.
+    const run = new ChipRun(chipFor(1));
+    const names = await namesOf(page, run, step);
+    const { x2, y2 } = chipFor(1).layout.floorplan.core;
+    const isLetter = (px: number, py: number) =>
+      px < x(0) - 6 ||
+      px > x(x2) + 6 ||
+      py < y(y2) - 6 ||
+      py > y(0) + 6 ||
+      names.some(
+        (box) =>
+          px > box.x - 4 &&
+          px < box.x + box.width + 4 &&
+          py > box.y - 4 &&
+          py < box.y + box.height + 4,
+      );
     let extra = 0;
     let colored = 0;
     for (let i = 0; i < map.length; i++) {
       const layer = Number(map[i]);
       if (!(layer >= 1)) continue;
+      if (isLetter((i % width) / density, Math.floor(i / width) / density)) continue;
       colored++;
       if (allowed[layer][i] === 0) extra++;
     }
@@ -388,7 +405,6 @@ test("the picture shows the metal of the recording in the color of its layer, an
     }
 
     // And every wire has to be there, wherever nothing else may lie on top of it.
-    const run = new ChipRun(chipFor(1));
     const covers = [
       ...state.pieces.flatMap((piece) => {
         const higher = piece.isVia ? piece.layer + 1 : piece.layer;
@@ -398,7 +414,6 @@ test("the picture shows the metal of the recording in the color of its layer, an
         return [{ layer: higher + (piece.isVia ? 0.5 : 0), piece, reach }];
       }),
     ];
-    const names = await namesOf(page, run, step);
     const conflicts = conflictsOf(state).map((key) => key.split(" ").map(Number));
     let [looked, points] = [0, 0];
     for (const wire of state.pieces.filter(({ isVia }) => !isVia)) {

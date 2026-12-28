@@ -10,6 +10,8 @@ export default defineConfig({
   testMatch: "*.spec.ts",
   fullyParallel: true,
   forbidOnly: Boolean(process.env["CI"]),
+  // A job on GitHub has a time limit. It should end early and say why, instead of being cut off.
+  maxFailures: process.env["CI"] ? 10 : 0,
   reporter: "list",
   use: { baseURL: ADDRESS },
   projects: [
