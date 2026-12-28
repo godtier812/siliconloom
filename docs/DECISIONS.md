@@ -335,10 +335,21 @@ The owner chose from still pictures of real builds on December 27, 2026.
 
 - **Nothing is written down twice.** `/limits/` and the credits on `/about/` are made from the documents, `/results/` from `bench/results.json`, and the code on `/algorithms/placement/` is cut out of the source file. All of that happens when the site is built. If a part cannot be found, the build stops.
 - **Still pictures** of finished chips are SVG, made by the real engine when the site is built. So they show without JavaScript. The build also stops if such a chip differs from the saved one.
-- **The start page** shows the multiplier as a still picture. It stays there for everyone who cannot see the 3D scene that is planned.
+- **The start page** has the multiplier as a still picture for everyone who cannot see the 3D scene (D-47).
 - **The lesson** keeps one picture in view, and its five steps change what the picture shows. Each step has an address, so links and the Back button work. Without JavaScript, all steps can be read one after the other.
 - **Taking out a via** in the lesson uses the independent checker and the simulator, not a list of prepared answers. Values that nobody can know are shown as unknown.
 - **Code** is shown in the font of the device. In B612 Mono, a dot stands so far left that file names seem to have gaps.
+
+### D-47 How the opening shot works (OPEN-05, decided)
+
+- **3D library (OPEN-05):** Three.js at an exact version, or something lighter. The choice is Three.js, because it is mature and well documented. It loads after the page itself, so nobody has to wait for it.
+- **Everything that moves comes from the recording.** While the site is built, a script writes a file with all pieces of metal that were ever drawn, all conflicts, all changes of values, and the places of the gates at some temperatures. The page only turns steps into seconds. Tests read the recording a second time and compare it with this file at many moments, and with the pixels of the drawn picture.
+- **No glow at all.** In the first sketch, halos lay on top of each other, and red turned pink. Now each wire has exactly the color from the style sheet, as in the studio. Only when a value arrives does a net light up for a moment.
+- **The chip and the words have their own parts of the page.** So they cannot overlap, whatever the size of the screen and however the chip is turned.
+- **Loose threads** show the connections that still need a wire, as in the studio. Without them, the first seconds were dark and empty.
+- **Without 3D,** a still picture of the same chip shows. The same happens if the data or the script cannot be loaded, or if the graphics card drops the picture. For people who asked for less motion, the shot starts with the finished chip.
+- **Speed:** it only draws while something moves and somebody can see it. If the pictures come too slowly, they get fewer pixels.
+- **Size budgets, kept by a test:** 200 KB for the page before the 3D part, 300 KB for the data, and 200 KB for the 3D part itself. All of them compressed.
 
 ## How unclear parts of the plan are read
 

@@ -46,6 +46,8 @@ Plain meanings of the terms used in this project.
 | Checksum | A hash stored next to some data, so damage can be noticed later |
 | Canvas | An area of a web page that a program draws on, pixel by pixel |
 | SVG | A picture made of shapes instead of pixels, so it stays sharp at any size |
+| WebGL | The way a browser draws in 3D with the graphics card |
+| Shader | A small program on the graphics card. It decides where a shape goes and which color each pixel gets |
 | Median | The middle one of several values: half of them are smaller, and half are larger |
 | Pixel density | How many real screen pixels make up one layout pixel. Many phones have 3 |
 | Time scrubber | A bar you drag to move through a recording, as in a video player |

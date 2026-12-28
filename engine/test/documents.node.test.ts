@@ -56,7 +56,7 @@ describe.each(Object.keys(ALLOWED))("%s", (path) => {
       .replaceAll(NOTE, "")
       .replaceAll(/\]\([^)]*\)|<http[^>]*>/g, "]") // addresses of links
       .replaceAll(/`[^`]*`/g, "") // code
-      .replaceAll(/\b(SKY130|met[1-5]|li1|SHA-256|M\d)\b/g, ""); // names
+      .replaceAll(/\b(SKY130|met[1-5]|li1|SHA-256|3D|M\d)\b/g, ""); // names
     const numbers = rest.match(/\d[\d,.]*\d|\d/g) ?? [];
     expect(numbers.filter((number) => !ALLOWED[path].includes(number))).toEqual([]);
   });

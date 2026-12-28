@@ -52,6 +52,14 @@ The page has its own limits:
 - **The cloth rounds.** One stitch stands for some micrometers of wire, and a white one for several conflicts. The caption below it says how many.
 - **The side view in the lesson** shows one net rolled out flat. Lengths are to scale, heights are not.
 
+## What the opening shot simplifies
+
+- **The gates make far more moves than the shot shows.** It takes their places at some temperatures, and between them the gates glide in a low bow.
+- **Heights are stretched,** and while the wires grow, the layers move apart. On a real chip they lie close together.
+- **Thin wires are drawn wider than they are,** or they would vanish on most screens.
+- **The arcs** are loose threads, not wires. They join the pins that still have to be connected.
+- **Smoothness** was measured on one computer only, see `bench/results.json`. Nobody has measured it on a phone.
+
 ## What the toy page simplifies
 
 - **The cloth rounds the counters.** One stitch stands for 10 or 20 dots, and one column for 25 to 250 steps, depending on the size of the screen. A group with very few dots may not show at all.

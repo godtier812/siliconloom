@@ -72,4 +72,4 @@ Then open <http://localhost:4321/siliconloom/> in your browser. Press Ctrl+C in 
 
 Created by Ashrith Repaka. Licensed under [Apache 2.0](LICENSE).
 
-The gates and layers come from the open SKY130 files by The SkyWater PDK Authors. The math functions are translated from Sun Microsystems' fdlibm. [CREDITS.md](docs/CREDITS.md) lists all work of others that this project uses, with its licenses.
+The gates and layers come from the open SKY130 files by The SkyWater PDK Authors. The math functions are translated from Sun Microsystems' fdlibm, and Three.js draws the 3D view. [CREDITS.md](docs/CREDITS.md) lists all work of others that this project uses, with its licenses.
