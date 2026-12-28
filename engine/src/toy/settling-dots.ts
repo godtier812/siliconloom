@@ -1,7 +1,7 @@
 /**
  * TOY: settling dots. This is not a chip stage, and no chip uses it.
  *
- * It tests the tools that every real stage will share: random streams, math, the hash and the event
+ * It tests the tools that all real stages share: random streams, math, the hash and the event
  * log. A round cloud of dots drifts onto a ring. At each step one random dot has its turn and moves
  * straight toward the nearest point of the ring. No move is ever tried and taken back.
  *

@@ -1,0 +1,73 @@
+---
+/** The frame around every page: the head, the menu and the footer. */
+import b612License from "../fonts/b612-mono/OFL.txt?url";
+import jostLicense from "../fonts/jost/OFL.txt?url";
+import jost from "../fonts/jost/jost-latin-wght-normal.woff2?url";
+import "../styles/site.css";
+import { address, PAGES } from "./pages.ts";
+
+interface Props {
+  /** Without the name of the site, which is added here. */
+  title: string;
+  description: string;
+  /** The address of this page inside the site, such as "studio/". */
+  path: string;
+}
+const { title, description, path } = Astro.props;
+const fullTitle = title === "SiliconLoom" ? title : `${title} | SiliconLoom`;
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{fullTitle}</title>
+    <meta name="description" content={description} />
+    <meta property="og:title" content={fullTitle} />
+    <meta property="og:description" content={description} />
+    <meta property="og:type" content="website" />
+    <meta property="og:image" content={new URL(address("preview.png"), Astro.site).href} />
+    <meta
+      property="og:image:alt"
+      content="A finished chip in 3D, with its layers of wire pulled apart"
+    />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="theme-color" content="#0a0b0f" />
+    <link rel="icon" type="image/svg+xml" href={address("favicon.svg")} />
+    <link rel="preload" as="font" type="font/woff2" href={jost} crossorigin />
+  </head>
+  <body>
+    <header>
+      {/* The start page shows the name large, right below. */}
+      {path !== "" && (
+        <a class="home" href={address("")}>
+          SiliconLoom
+        </a>
+      )}
+      <nav aria-label="Pages">
+        <ul>
+          {PAGES.map((page) => (
+            <li>
+              <a href={address(page.path)} aria-current={page.path === path ? "page" : undefined}>
+                {page.name}
+              </a>
+            </li>
+          ))}
+        </ul>
+      </nav>
+    </header>
+    <main>
+      <slot />
+    </main>
+    <footer>
+      <slot name="footer" />
+      <p>
+        Created by Ashrith Repaka. Fonts: Jost (<a href={jostLicense}>license</a>) and B612 Mono (
+        <a href={b612License}>license</a>). 3D:{" "}
+        <a href={address("three-license.txt")}>Three.js license</a>. Gates:{" "}
+        <a href={address("sky130-license.txt")}>SKY130 license</a>.
+      </p>
+    </footer>
+  </body>
+</html>

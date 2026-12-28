@@ -1,0 +1,441 @@
+/* The studio. */
+
+#player.studio {
+  display: grid;
+  grid-template:
+    "picture intro" auto
+    "picture say" auto
+    "picture numbers" 1fr
+    "stages stages" auto
+    "timeline timeline" auto
+    "about-cloth about-cloth" auto
+    "controls controls" auto
+    "later later" auto / minmax(0, 1fr) clamp(330px, 30vw, 450px);
+  column-gap: 32px;
+}
+.studio #picture {
+  grid-area: picture;
+  width: 100%;
+  height: clamp(440px, calc(100vh - 340px), 780px);
+}
+.studio .intro {
+  grid-area: intro;
+  padding: 26px var(--side) 0 0;
+}
+.intro #built {
+  margin-top: 8px;
+  color: var(--dim);
+  min-height: 1.5em;
+  text-wrap: balance;
+}
+
+/* The parts for all stages lie on top of each other, and only the current one shows. So nothing moves
+   when a stage ends. */
+.say {
+  grid-area: say;
+}
+.numbers {
+  grid-area: numbers;
+}
+:is(.say, .numbers) {
+  display: grid;
+  align-content: start;
+  padding: 18px var(--side) 0 0;
+}
+[data-panel] {
+  grid-area: 1 / 1;
+  visibility: hidden;
+}
+[data-now="floorplan"] [data-panel="floorplan"],
+[data-now="place"] [data-panel="place"],
+[data-now="route"] [data-panel="route"],
+[data-now="check"] [data-panel="check"],
+[data-now="signals"] [data-panel="signals"] {
+  visibility: visible;
+}
+.say h2 {
+  margin-bottom: 8px;
+}
+.say p {
+  font-size: 18px;
+  line-height: 1.4;
+  text-wrap: pretty;
+}
+
+.numbers dl {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 10px;
+  margin: 0;
+}
+.numbers dt,
+.numbers dd {
+  color: var(--dim);
+  margin: 0;
+}
+.numbers dd {
+  font-size: 18px;
+  font-variant-numeric: tabular-nums;
+}
+.numbers dd :is(b, strong),
+#rows,
+#size,
+#goes-in,
+#conflicts {
+  font-weight: 400;
+  font-size: 32px;
+  line-height: 1.1;
+  color: var(--text);
+}
+.numbers .layers {
+  gap: 7px;
+}
+.layers > div {
+  display: grid;
+  grid-template-columns: 44px 52px 1fr;
+  align-items: center;
+  gap: 12px;
+}
+.layers > div::before {
+  content: "";
+  height: 9px;
+  border-radius: 5px;
+  background:
+    repeating-linear-gradient(120deg, transparent 0 4px, rgb(10 11 15 / 40%) 4px 6px), var(--layer);
+}
+.layers dd {
+  color: var(--text);
+  font-size: 20px;
+}
+.layers .conflicts {
+  grid-template-columns: 108px 1fr;
+  margin-top: 6px;
+}
+.layers .conflicts::before {
+  display: none;
+}
+
+#checks {
+  list-style: none;
+  padding: 0;
+  display: grid;
+  gap: 1px;
+}
+#checks li {
+  display: flex;
+  gap: 11px;
+  align-items: baseline;
+}
+#checks li::before {
+  content: "";
+  flex: none;
+  width: 13px;
+  height: 7px;
+  border: solid var(--text);
+  border-width: 0 0 2.4px 2.4px;
+  transform: rotate(-47deg) translate(3px, -1px);
+}
+#checks li[data-status="not run"] {
+  color: var(--dim);
+}
+#checks li[data-status="not run"]::before {
+  border-color: var(--dim);
+  border-width: 0 0 2.4px;
+  transform: none;
+}
+#checks li[data-status="failed"]::before {
+  content: "×";
+  border: 0;
+  height: auto;
+  transform: none;
+  color: var(--pink);
+  font-weight: 700;
+}
+
+/* --- The stages, each above its own part of the cloth */
+
+#stages {
+  grid-area: stages;
+  display: flex;
+  padding: 0 18px;
+}
+#stages button {
+  flex: 0 0 calc(100% * var(--share, 0.2));
+  justify-content: flex-start;
+  height: 40px;
+  padding: 0 6px;
+  border: 0;
+  border-radius: 8px;
+  background: none;
+  color: var(--dim);
+  white-space: nowrap;
+}
+#stages button:hover {
+  color: var(--text);
+}
+#stages button[aria-current="step"] {
+  color: var(--text);
+  font-weight: 500;
+}
+#about-cloth {
+  grid-area: about-cloth;
+  padding: 8px var(--side) 0;
+  min-height: 2em;
+}
+.studio .now {
+  max-width: 46ch;
+}
+#later {
+  grid-area: later;
+  padding: 12px var(--side) 0;
+}
+#later span {
+  border-bottom: 1.5px dashed var(--thread);
+}
+
+/* --- Below the player */
+
+#findings {
+  width: 100%;
+  border-collapse: collapse;
+}
+#findings :is(th, td) {
+  padding: 6px 0;
+  border-top: 1px solid var(--rail);
+  text-align: left;
+  vertical-align: baseline;
+  font-weight: 400;
+}
+#findings td:last-child {
+  text-align: right;
+  white-space: nowrap;
+  color: var(--dim);
+}
+#findings small {
+  display: block;
+  color: var(--dim);
+  font-size: 15px;
+  line-height: 1.35;
+}
+.hidden {
+  position: absolute;
+  clip-path: inset(50%);
+}
+.second {
+  margin-top: 30px;
+}
+#times {
+  font-variant-numeric: tabular-nums;
+}
+.legend {
+  list-style: none;
+  padding: 0;
+  display: grid;
+  gap: 9px;
+  margin-bottom: 30px;
+}
+.legend li {
+  display: grid;
+  grid-template-columns: 34px 1fr;
+  gap: 12px;
+}
+.legend i {
+  position: relative;
+  height: 20px;
+  margin-top: 2px;
+}
+.legend .patch {
+  border: 1.4px dashed var(--dim);
+  border-radius: 4px;
+  background: repeating-linear-gradient(135deg, var(--rail) 0 3px, var(--patch) 3px 6px);
+}
+.legend .threads {
+  background:
+    linear-gradient(var(--met2), var(--met2)) 50% 0 / 6px 100% no-repeat,
+    linear-gradient(var(--background), var(--background)) 50% 0 / 10px 100% no-repeat,
+    linear-gradient(var(--met1), var(--met1)) 0 50% / 100% 6px no-repeat;
+}
+.legend .knot::before {
+  content: "";
+  position: absolute;
+  left: 9px;
+  top: 2px;
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  background: radial-gradient(circle, var(--text) 0 3px, var(--met2) 3.6px);
+}
+.legend .loose {
+  border-bottom: 1.4px solid var(--thread);
+  border-radius: 0 0 50% 50%;
+  height: 12px;
+}
+.legend .diamond::before {
+  content: "";
+  position: absolute;
+  left: 11px;
+  top: 4px;
+  width: 12px;
+  height: 12px;
+  border: 2px solid #fff;
+  transform: rotate(45deg);
+}
+
+/* --- If a build stops */
+
+#failure {
+  margin: 24px var(--side) 0;
+  padding: 20px 24px 24px;
+  border: 1.5px dashed var(--pink);
+  border-radius: 14px;
+  max-width: 760px;
+}
+#failure p + p,
+#failure textarea {
+  margin-top: 12px;
+}
+#failure textarea {
+  display: block;
+  width: 100%;
+  padding: 12px 14px;
+  color: var(--text);
+  background: var(--ground);
+  border: 1.5px solid var(--thread);
+  border-radius: 10px;
+  resize: vertical;
+  font: 14px/1.5 var(--code);
+}
+#copied {
+  margin-left: 10px;
+  color: var(--dim);
+}
+
+/* --- Phones and narrow windows. The picture, the numbers and Play fit on the first screen, and the
+   picture gets all the room that is left. The time of the build moves below the controls. */
+
+@media (max-width: 900px) {
+  #player.studio {
+    grid-template:
+      "title" auto
+      "picture" auto
+      "numbers" auto
+      "stages" auto
+      "timeline" auto
+      "controls" auto
+      "about-cloth" auto
+      "say" auto
+      "built" auto
+      "later" auto / minmax(0, 1fr);
+  }
+  .studio .intro {
+    display: contents;
+  }
+  .studio h1 {
+    grid-area: title;
+    padding: 4px var(--side) 0;
+    font-size: 24px;
+  }
+  .intro #built {
+    grid-area: built;
+    margin: 0;
+    padding: 14px var(--side) 0;
+    min-height: 0;
+  }
+  .studio #picture {
+    height: clamp(230px, calc(100svh - 342px), 100vw);
+  }
+  .numbers {
+    padding: 3px var(--side) 0;
+    height: 60px;
+  }
+  .numbers dl {
+    grid-template-columns: repeat(auto-fit, minmax(90px, 1fr));
+    gap: 0 10px;
+  }
+  .numbers .layers {
+    grid-template-columns: repeat(5, 1fr);
+    gap: 0 8px;
+  }
+  /* The unit moves up to the name of the layer, where there is room for it. */
+  .layers .unit {
+    display: none;
+  }
+  .layers > div:not(.conflicts) dt::after {
+    content: " µm";
+  }
+  .numbers dt {
+    font-size: 14px;
+    line-height: 1.3;
+  }
+  .numbers dd {
+    font-size: 14px;
+    line-height: 1.2;
+  }
+  .numbers dd :is(b, strong),
+  #rows,
+  #size,
+  #goes-in,
+  #conflicts {
+    font-size: 22px;
+  }
+  #size {
+    white-space: nowrap;
+    font-size: 19px;
+  }
+  .layers > div,
+  .layers .conflicts {
+    display: block;
+    margin: 0;
+  }
+  .layers > div::before {
+    display: block;
+    height: 6px;
+    margin-bottom: 1px;
+  }
+  .layers .conflicts::before {
+    display: block;
+    visibility: hidden;
+  }
+  .layers dd,
+  .layers #conflicts {
+    font-size: 17px;
+  }
+  /* The table below lists every check. */
+  #checks {
+    grid-template-columns: 1fr 1fr;
+    font-size: 12.5px;
+    line-height: 1.14;
+    gap: 0 12px;
+  }
+  #checks li {
+    gap: 7px;
+    white-space: nowrap;
+  }
+  #checks li::before {
+    width: 9px;
+    height: 5px;
+  }
+  .say {
+    padding: 14px var(--side) 0;
+  }
+  .say p {
+    font-size: 17px;
+  }
+  #stages {
+    padding: 0 var(--side);
+    justify-content: space-between;
+  }
+  #stages button {
+    flex: 0 1 auto;
+    height: 40px;
+    padding: 0 4px;
+    font-size: 15px;
+  }
+  #about-cloth {
+    font-size: 14px;
+  }
+  #failure {
+    margin-top: 12px;
+    padding: 16px;
+  }
+}

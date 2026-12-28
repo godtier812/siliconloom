@@ -2,7 +2,7 @@
   "name": "@siliconloom/web",
   "version": "0.0.0",
   "private": true,
-  "description": "The website. So far one page, which shows a toy.",
+  "description": "The website: a studio that builds a small chip on the visitor's device, and more pages about it.",
   "license": "Apache-2.0",
   "type": "module",
   "scripts": {
@@ -12,10 +12,12 @@
     "types": "ASTRO_TELEMETRY_DISABLED=1 astro check"
   },
   "dependencies": {
-    "@siliconloom/engine": "workspace:*"
+    "@siliconloom/engine": "workspace:*",
+    "three": "0.188.0"
   },
   "devDependencies": {
     "@astrojs/check": "0.9.12",
+    "@types/three": "0.188.0",
     "astro": "7.5.3"
   }
 }

@@ -1,8 +1,8 @@
 /**
  * Measures how much memory an event log takes and how fast it jumps, for several snapshot spacings.
  *
- * No placer exists yet, so the recordings are made up: random gates move to random places. Their
- * sizes are assumptions. One number pair (x, y) is kept per gate, and each event holds three numbers
+ * The recordings are made up, so that their length can be chosen freely: random gates move to random
+ * places. Their sizes were assumed before the placer existed. One number pair (x, y) is kept per gate, and each event holds three numbers
  * (gate, x, y).
  */
 import { Player, Recorder } from "../engine/src/core/eventlog.ts";

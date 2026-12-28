@@ -1,9 +1,10 @@
-/** Tests the built page in a real browser. The expected values come from the engine or from files. */
+/** Tests the built toy page in a real browser. The expected values come from the engine or from files. */
 import { runToy, TOY_DOTS, TOY_RADIUS, TOY_STEPS } from "@siliconloom/engine";
 import { expect, type Page, test } from "playwright/test";
 import results from "../../bench/results.json" with { type: "json" };
 import saved from "../../engine/test/expected/toy-results.json" with { type: "json" };
 import { clothSize, fit } from "../src/toy/draw.ts";
+import { openPage, problems, scriptsOf } from "./open.ts";
 import { countersAt, playedTo, turnAt } from "./played.ts";
 import { shapesAt } from "./shapes.ts";
 
@@ -11,19 +12,7 @@ const write = (number: number) => number.toLocaleString("en-US");
 const timeline = (page: Page) => page.getByRole("slider", { name: "Step" });
 const play = (page: Page) => page.locator("#play");
 
-/** Problems that a visitor would only see in the browser's console. */
-const problems = new WeakMap<Page, string[]>();
-
-async function open(page: Page): Promise<void> {
-  const list: string[] = [];
-  problems.set(page, list);
-  page.on("pageerror", (error) => list.push(error.message));
-  page.on("console", (message) => message.type() === "error" && list.push(message.text()));
-  page.on("requestfailed", (request) => list.push(`failed: ${request.url()}`));
-  await page.goto("/");
-  await page.locator("html[data-ready]").waitFor();
-  await page.evaluate(() => document.fonts.ready);
-}
+const open = (page: Page) => openPage(page, "toy/");
 
 /** Opens the page and stops the first run, which starts by itself. */
 async function openPaused(page: Page): Promise<void> {
@@ -102,7 +91,18 @@ test.afterEach(({ page }) => {
   expect(problems.get(page) ?? []).toEqual([]);
 });
 
-test("the title and the hidden description say that it is a toy, and that no chip stage exists", async ({
+test("it also starts if its style sheet arrives late, as on a slow connection", async ({
+  page,
+}) => {
+  await page.route("**/*.css", async (route) => {
+    await new Promise((resolve) => setTimeout(resolve, 700));
+    await route.continue();
+  });
+  await openPaused(page);
+  await expect(page.locator("#problem")).toBeHidden();
+});
+
+test("the title and the hidden description say that it is a toy and not a chip stage", async ({
   page,
 }) => {
   await openPaused(page);
@@ -110,12 +110,11 @@ test("the title and the hidden description say that it is a toy, and that no chi
   for (const name of ['name="description"', 'property="og:description"']) {
     const text = await page.locator(`meta[${name}]`).getAttribute("content");
     expect(text).toMatch(/^A toy, not a chip stage/);
-    expect(text).toContain("chip stages are not built yet");
+    expect(text).toContain("It tests the tools that the chip stages share.");
   }
   expect(await page.locator('meta[property="og:title"]').getAttribute("content")).toMatch(/^Toy:/);
   await expect(page.getByRole("heading", { level: 1 })).toHaveText("Toy: settling dots");
-  await expect(page.getByText("This is a toy. No chip stage is built yet.")).toBeInViewport();
-  await expect(page.getByText("planned chip compiler")).toBeInViewport();
+  await expect(page.locator("footer")).toContainText("This is a toy, and no chip uses it.");
   await expect(page.getByText("It is not a connection that the algorithm made.")).toBeVisible();
 });
 
@@ -138,10 +137,24 @@ test("jumping to a random time shows exactly the same as playing to that time", 
   test.slow();
   await open(page);
   const target = 300 + Math.floor(Math.random() * 3700);
-  await expect
-    .poll(() => stepOf(page), { timeout: 30_000, intervals: [20] })
-    .toBeGreaterThan(target);
-  await play(page).click();
+  // The page clicks its own button in the frame that passes the target. On a busy computer, a click from
+  // outside can arrive after the run is over, and would then start it again.
+  await page.evaluate(
+    (step) =>
+      new Promise<void>((resolve) => {
+        const look = () => {
+          const [now] = document.querySelector("#step")!.textContent.split(" of ");
+          if (Number(now.replace(/\D/g, "")) <= step) {
+            requestAnimationFrame(look);
+            return;
+          }
+          document.querySelector<HTMLButtonElement>("#play")!.click();
+          resolve();
+        };
+        look();
+      }),
+    target,
+  );
   await expect(play(page)).toHaveText("Play");
   const time = await stepOf(page);
   info.annotations.push({ type: "random time", description: String(time) });
@@ -409,14 +422,16 @@ test("a wrong saved result is reported, not hidden", async ({ page }) => {
     [positions, "the final positions"],
     [exact, "the exact values before rounding"],
   ]) {
+    let changed = 0;
     await page.route("**/*.js", async (route) => {
       const response = await route.fetch();
       const body = await response.text();
-      expect(body).toContain(hash);
+      if (body.includes(hash)) changed++;
       const wrong = (hash.startsWith("0") ? "1" : "0") + hash.slice(1);
       await route.fulfill({ response, body: body.replace(hash, wrong) });
     });
     await openPaused(page);
+    expect(changed).toBe(1);
     await page.getByRole("button", { name: "Run seed 2" }).click();
     await expect(page.locator("#verdict")).toHaveText(
       `Different from the saved result for seed 2: ${name}!`,
@@ -549,18 +564,21 @@ test("the keyboard alone can do everything", async ({ page, browserName }) => {
   // On a Mac, Safari and WebKit only reach buttons with Option and Tab, unless a setting is on.
   const next = browserName === "webkit" && process.platform === "darwin" ? "Alt+Tab" : "Tab";
   const reached: string[] = [];
-  for (let i = 0; i < 20 && !reached.includes("footer link"); i++) {
+  for (let i = 0; i < 30 && !reached.includes("footer link"); i++) {
     await page.keyboard.press(next);
     reached.push(
       await page.evaluate(() => {
         const element = document.activeElement!;
         const outline = getComputedStyle(element).outlineStyle;
         if (outline === "none") throw new Error(`No outline on ${element.outerHTML}`);
+        if (element.closest("header")) return "menu link";
         if (element.closest("footer")) return "footer link";
         return element.id || element.textContent.trim();
       }),
     );
   }
+  const [first] = reached.splice(0, reached.lastIndexOf("menu link") + 1);
+  expect(first).toBe("menu link");
   expect(reached.slice(0, 7)).toEqual(["timeline", "play", "back", "next", "speed", "seed", "Run"]);
   expect(reached.at(-1)).toBe("footer link");
 
@@ -870,17 +888,18 @@ test("the fonts and everything else come from the page's own address", async ({
     [...document.fonts].filter((font) => font.status === "loaded").map((font) => font.family),
   );
   expect(fonts.map((name) => name.replaceAll('"', "")).sort()).toEqual(["B612 Mono", "Jost"]);
-  for (const link of await page.locator("footer a").all()) {
+  const licenses = page.locator("footer a", { hasText: /^license$/ });
+  await expect(licenses).toHaveCount(2);
+  for (const link of await licenses.all()) {
     const answer = await page.request.get((await link.getAttribute("href"))!);
     expect(await answer.text()).toContain("SIL OPEN FONT LICENSE Version 1.1");
   }
   expect(outside).toEqual([]);
 });
 
-test("the published script keeps the license notice of the borrowed math", async ({ page }) => {
+test("the published scripts keep the license notice of the borrowed math", async ({ page }) => {
   await openPaused(page);
-  const script = await page.locator('script[type="module"]').getAttribute("src");
-  const text = await (await page.request.get(script!)).text();
+  const text = (await scriptsOf(page)).join("\n");
   expect(text).toContain("Copyright (C) 1993 by Sun Microsystems, Inc.");
   expect(text).toContain("Copyright (C) 2004 by Sun Microsystems, Inc.");
 });
@@ -911,7 +930,7 @@ for (const [name, options] of [
   test(`${name}, the page says so and shows no numbers of a run`, async ({ browser }) => {
     const page = await browser.newPage(options);
     await page.route("**/*.js", (route) => route.abort());
-    await page.goto("/");
+    await page.goto("toy/");
     await expect(page.getByText("its script did not start")).toBeVisible();
     await expect(page.locator(".counters")).toBeHidden();
     await expect(page.locator("#verdict")).toBeHidden();

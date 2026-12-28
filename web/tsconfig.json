@@ -6,7 +6,8 @@
     "module": "esnext",
     "moduleResolution": "bundler",
     "resolveJsonModule": true,
-    "types": ["node"]
+    // Astro also makes a file with its types, but only once it has run. A fresh copy does not have it.
+    "types": ["node", "astro/client"]
   },
   "include": [".astro/types.d.ts", "**/*.ts", "**/*.astro"],
   "exclude": ["dist"]

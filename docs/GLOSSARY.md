@@ -45,6 +45,10 @@ Plain meanings of the terms used in this project.
 | Snapshot (keyframe) | A full copy of the state inside a recording, so a jump does not replay everything |
 | Checksum | A hash stored next to some data, so damage can be noticed later |
 | Canvas | An area of a web page that a program draws on, pixel by pixel |
+| SVG | A picture made of shapes instead of pixels, so it stays sharp at any size |
+| WebGL | The way a browser draws in 3D with the graphics card |
+| Shader | A small program on the graphics card. It decides where a shape goes and which color each pixel gets |
+| Median | The middle one of several values: half of them are smaller, and half are larger |
 | Pixel density | How many real screen pixels make up one layout pixel. Many phones have 3 |
 | Time scrubber | A bar you drag to move through a recording, as in a video player |
 | Reduced motion | A setting in the operating system that asks apps and websites to avoid animation |
@@ -65,13 +69,37 @@ Plain meanings of the terms used in this project.
 | --- | --- |
 | Verilog | A language that describes hardware instead of a list of steps |
 | Netlist | A graph: logic gates are nodes and wires are edges |
+| Gate | A tiny circuit that computes one bit from others, such as "both inputs are 1" |
+| Pin | The spot on a gate where a wire connects |
+| Port | The spot where a signal enters or leaves the chip |
 | Net | One electrical connection that joins two or more pins |
+| Nanometer (nm) | A millionth of a millimeter. All positions in the engine are whole nanometers |
+| Micrometer (µm) | 1,000 nanometers, or a thousandth of a millimeter |
 | Standard cell | A pre-drawn gate, like a stamp you place on the chip |
+| Row | A strip of the chip that holds gates side by side. All gates are equally tall, so they fit into rows |
+| Site | The smallest step by which a gate can move sideways in its row, 460 nm in SKY130 |
 | PDK | A factory's rulebook and cell library. SKY130 is a free one |
+| LEF | A text format that lists the outlines, pins and metal rules that a layout program needs |
+| Manufacturing grid | The smallest step the factory can draw, 5 nm in SKY130. Every coordinate is a multiple of it |
+| Metal layer | One level of wires. SKY130 has a thin layer inside the gates, li1, and five above it, met1 to met5 |
+| Truth table | A list of a gate's output for every combination of its inputs |
+| Carry | The 1 that moves to the next place when a sum is too large for one digit |
+| Logic level | How many gates a value has passed on its longest way from an input port |
+| Loop (in logic) | Gates that feed each other in a circle. Their values may never settle |
 | Synthesis | Turning code into gates |
+| Floorplan | The size of the chip, its rows, and where its ports sit |
+| Density | How much of the rows the gates fill. The rest leaves room for wires |
 | Placement | Choosing where every gate sits |
 | Routing | Drawing the metal wires between gates without shorts |
 | Via | A vertical connection between two metal layers |
+| Contact | The plug between a wire on met1 and a gate's pin on li1. This project counts it as the lowest via |
+| Tap | An extra cell that ties the silicon below the gates to the supply |
+| Crosstalk | A signal on one wire that disturbs the wire next to it |
+| Antenna check | While a chip is made, a long wire can collect charge and damage a gate. This check looks for such wires |
+| Electromigration | Metal that slowly moves along with the current, until a wire breaks |
+| Pad | The wider spot of metal around a via, on the layer above and the layer below |
+| Landing point | A grid point where a contact fits completely inside a gate's pin |
+| Power rail | A strip of metal along the edge of a row that brings power to its gates |
 | Timing analysis | Finding the slowest path, which limits clock speed |
 | Slack | Spare time before the clock ticks. Negative slack means too slow |
 | Skew | The difference in clock arrival between two places |
@@ -80,8 +108,18 @@ Plain meanings of the terms used in this project.
 | LVS | Layout versus schematic: does the drawing match the design? |
 | SAT solver | A program that decides whether a logic formula can ever be true |
 | GDSII | The file format that chip factories accept |
-| HPWL | A quick estimate of wire length from a net's bounding box |
+| HPWL | Half-perimeter wire length, a quick estimate: for each net, half the way around the box that holds its pins. This project also calls it the wire estimate |
+| Simulated annealing | A search that also accepts some bad steps, many at first and fewer later, so it does not get stuck early. Named after slowly cooling metal |
+| Temperature (in annealing) | The number that sets how bad a step may be and still be accepted. It falls over time |
 | Congestion | Too many wires wanting the same space |
+| Routing grid | The points where wires can run and turn, the same on every layer |
+| A* (A star) | A search for the cheapest path that looks first where an estimate of the remaining way is best |
+| Routing round | One pass over all nets that still conflict with others |
+| Rip up | Take out all metal of a net, so that it can be routed again |
+| Short | Two nets that touch although they should not, so their signals mix |
+| Open | A net that does not reach all of its pins |
+| Checker | The part of the engine that judges a finished chip without trusting the stages that made it |
+| Planted fault | A mistake put in on purpose, to see whether the checks notice it |
 | Tapeout | Sending the final file to the factory |
 | WebAssembly | A way to run fast compiled code in a browser |
 | Web Worker | A separate thread in the browser, so heavy work does not freeze the page |

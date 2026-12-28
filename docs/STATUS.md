@@ -1,49 +1,77 @@
 # Status
 
-Updated December 27, 2026. Current milestone: **M0, skeleton**.
+Updated December 28, 2026. Current milestone: **M1, first chip**.
 
 ## What works
 
-- Git ignores the local notes in `private/`.
-- The folder plan, working rules and project documents are in place.
+- The folder plan and the project documents are in place.
 - The tools are installed at exact versions. An install with a Node version outside 26.15.1 to 26.x is refused.
 - The linter refuses random numbers, inexact math, clock reads, functions that depend on a language, `eval`, and imports from outside `engine/src` in every file there. The type checker refuses the page, timers and files. Tests check each of these guards.
 - Seeded random numbers work, in `engine/src/core/random.ts`. They match the generator's published outputs, each stage can have its own stream, and picks from a range are even.
 - `exp`, `log`, `sin` and `cos` work, in `engine/src/core/math.ts`. On every input in a table of correct answers they are off by less than one unit in the last digit. Run `pnpm math:errors` for the worst cases. Their raw results are saved, and every place must match them exactly.
 - Hashing works, in `engine/src/core/hash.ts`. A result has exactly one form in bytes, and its SHA-256 matches the published test values and Node's own version.
 - The event log works, in `engine/src/core/eventlog.ts`. A jump to any time gives the same state as playing from the start, and a damaged or cut-off log is refused. Run `pnpm log:measure` for memory and jump times.
+- Gates and nets have IDs that the type checker keeps apart, and all positions are whole nanometers, in `engine/src/core/types.ts`. Errors that the engine raises on purpose carry a code, a plain sentence and the place, in `engine/src/core/errors.ts`.
+- The factory data is in `pdk/sky130/`: sizes, pins and functions of three gates, and the rules for four metal layers and their vias. `pnpm pdk:make` makes it from the official SKY130 files.
+- Two designs exist as lists of gates, in `designs/`: a 4-bit adder with 20 gates and an 8 x 8 multiplier with 320. The engine works out what a design computes, in `engine/src/simulate/`. Tests try all 512 sums and all 65,536 products. A design that cannot be built is refused, with the name of the gate, pin or net.
+- The floorplan stage works, in `engine/src/floorplan/`: it chooses the size of the chip, its rows, and where its ports sit.
+- The independent checker works, in `engine/src/verify/`. It compares the metal of a finished chip with its design, and reports missing, misplaced and overlapping gates, illegal wires, shorts and opens.
+- The placer works, in `engine/src/place/`: it gives every gate a place by simulated annealing. For seeds 1 to 100, the checker finds no overlap and no misplaced gate in the adder, and the wire estimate stays within limits that were set before.
+- The router works, in `engine/src/route/`: it joins the pins of every net on four metal layers. For the adder with seeds 1 to 100 and the multiplier with three seeds, the independent checker finds no short, no open and no illegal wire. It noticed all of 400 faults that a test planted at random in ten finished adders.
+- One function builds a whole chip, in `engine/src/chip/`: it runs all stages and returns the layout, the results of the checks, a hash and, if asked, a recording of every change. Signals run only through a chip whose checks have passed. The recording never changes the result, and its last moment equals the finished chip.
+- The studio page works, at `/studio/`. It builds the adder on the visitor's device and replays how it came about: play, pause, step, drag to any moment, jump to a stage, change the speed and the seed, all with the keyboard too. It shows live numbers, the result of every check, the time of each stage and the hash. If the engine crashes, it names the stage and offers a report to copy. Tests drive the page in three browsers. They compare playing to a random step with jumping there, pixel by pixel, and the drawn metal with a second reading of the recording.
+- The other pages work. `/learn/what-a-chip-is/` is the first lesson: take a chip apart, watch its wires grow, and take out a via to see what stops working. `/algorithms/placement/` explains the placer with a replay, the math and its real code. `/results/` shows everything in `bench/results.json`, `/limits/` shows [LIMITS.md](LIMITS.md), and `/about/` shows [CREDITS.md](CREDITS.md). Tests open every page in three browsers, follow every link under the final address, and compare what a page shows with where it comes from.
+- The start page shows the multiplier building itself in 3D, from its recording: gates find their places, wires grow, conflicts clear, and a signal runs to the outputs. It can be skipped, replayed and turned. Where 3D is missing, a still picture of the same chip shows. Tests compare the drawn pixels with a second reading of the recording, block 3D, take the graphics context away, and keep the size budgets. `pnpm shot:measure` measures how smoothly it plays.
+- `pnpm pictures:make` makes a moving picture for the README and a still one for link previews from the real start page. A test fails if they show another chip than the website.
 - A toy algorithm works, in `engine/src/toy/`: settling dots. It is not a chip stage. It uses the random streams, all four math functions, the hash and the event log together. Its hashes are saved too. Run `pnpm toy:show` to see its results.
-- A page shows the toy, in `web/`: play, pause, step, drag to any step, change the speed and the seed, all with the keyboard too. It shows the run's hash and says whether it matches the saved one. Tests drive the built page in Chromium, Firefox and WebKit, and compare playing to a random step with jumping there, pixel by pixel. They also check at several steps that the picture shows what the recording says and nothing else. To open it, run `pnpm build`, then `pnpm preview`.
+- A page shows the toy, at `/toy/`: play, pause, step, drag to any step, change the speed and the seed, all with the keyboard too. It shows the run's hash and says whether it matches the saved one. Tests drive the built page in Chromium, Firefox and WebKit, and compare playing to a random step with jumping there, pixel by pixel. They also check at several steps that the picture shows what the recording says and nothing else. To open it, run `pnpm build`, then `pnpm preview`.
 - The same engine tests pass in Node, Chromium, Firefox and WebKit, against the same saved results. Only the tests that need Node itself stay out of the browsers. [LIMITS.md](LIMITS.md) says what this does not cover, such as Safari itself. `pnpm math:compare` counts how often the built-in math functions, which the engine avoids, differ between the four. It saves the counts in `bench/results.json`, and the page reads them from there.
+- `bench/results.json` holds the numbers of two finished chips, the adder and the multiplier, and of many other seeds. `pnpm chips:measure` writes them. A test builds both chips again and compares them with the file.
+- [HOW_IT_WORKS.md](HOW_IT_WORKS.md) explains the whole path from gates to wires. A test compares its numbers, and those in the README, with their sources.
 - GitHub Actions runs every check and test on each push, on Ubuntu 24.04 with an x64 processor. The same saved results match there. On a temporary branch, one test was broken on purpose, and GitHub reported the failure.
 
-No chip stage exists yet. To check the project, run `pnpm install --frozen-lockfile`, then `pnpm check`, then `pnpm test`. For the browsers, run `pnpm exec playwright install --only-shell chromium firefox webkit` once, then `pnpm test:browsers` and `pnpm test:page`.
+To check the project, run `pnpm install --frozen-lockfile`, then `pnpm check`, then `pnpm test`. For the browsers, run `pnpm exec playwright install --only-shell chromium firefox webkit` once, then `pnpm test:browsers` and `pnpm test:page`.
 
 ## What is broken
 
-Nothing known.
+Nothing that is known. What has not been tested, and what is simplified, is in [LIMITS.md](LIMITS.md).
 
 ## Next step
 
-**M0 step 10:** the finish line, described below. It has started:
+The website. It is built and tested, but not online yet.
 
-- Done: every check passed in a fresh copy of the GitHub repo, before the fixes named here. Bugs planted in the random numbers, the math, the event log and the toy each made a test fail. A review by a second AI helper found eleven problems, and all of them are now fixed.
-- Missing: the owner explains what each folder is for.
+## M1 tasks
 
-## M0 steps
+- [x] 1. Close M0 and start M1
+- [x] 2. Shared types, IDs, units and errors
+- [x] 3. Factory data
+- [x] 4. Designs and logic simulation
+- [x] 5. Floorplan
+- [x] 6. The independent checker, before the placer and the router
+- [x] 7. Placer (simulated annealing)
+- [x] 8. Router (A* with negotiated conflicts)
+- [x] 9. The whole build: recorded, repeatable, measured
+- [x] 10. The studio page
+- [x] 11. The other pages
+- [x] 12. Documents
+- [x] 13. The 3D opening shot
+- [x] 14. GIF and still image
+- [x] 15. Proof, explanation, audit
 
-- [x] 1. Repo, ignore rule, folders and documents
-- [x] 2. Tools
-- [x] 3. Seeded random numbers
-- [x] 4. Repeatable math, with saved raw results
-- [x] 5. Hashing and the event log
-- [x] 6. Toy algorithm: settling dots
-- [x] 7. The same tests in Chromium, Firefox and WebKit
-- [x] 8. One page with a time scrubber
-- [x] 9. GitHub Actions
-- [ ] 10. Finish line
+**M1 is finished when** all of these are true:
 
-**M0 is finished when** the toy algorithm gives the same hash in Node and three browsers, and the owner can explain what each folder is for.
+- [x] Seeds 1 to 100 give zero overlaps, shorts and opens, judged by the independent checker from the metal shapes.
+- [x] Node, Chromium, Firefox and WebKit give the same hash, with the recording on or off.
+- [ ] The site is live, and the README has a GIF, the link and a table of what is real and what is simplified.
+- [x] An audit of the site and the repo has no open finding ranked Critical or High.
+- [x] `docs/HOW_IT_WORKS.md` exists.
+- [x] Nothing public claims more than what works. An audit looked for such claims, and those that it found are corrected.
+
+## M0, closed
+
+The owner closed M0 on December 27, 2026. Its toy algorithm gives the same hash in Node, Chromium, Firefox and WebKit.
+
+Before that, every check passed in a fresh copy of the GitHub repo. Bugs planted in the random numbers, the math, the event log and the toy each made a test fail. A review found eleven problems, and all of them were fixed.
 
 ## Milestones
 

@@ -1,0 +1,191 @@
+/* The start page. */
+
+/* The words and the chip each have their own part of the page, so they never overlap. */
+.opening {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.75fr);
+  align-items: center;
+  padding-left: var(--side);
+}
+.words {
+  padding-right: 24px;
+}
+.words h1 {
+  font-size: clamp(56px, 6.4vw, 118px);
+  letter-spacing: -0.02em;
+  margin-left: -0.04em;
+}
+.lead {
+  margin: 22px 0 34px;
+  max-width: 27em;
+  font-size: clamp(20px, 1.55vw, 27px);
+  line-height: 1.4;
+  text-wrap: pretty;
+}
+.button {
+  display: inline-flex;
+  align-items: center;
+  height: 60px;
+  padding: 0 34px;
+  border-radius: 999px;
+  background: var(--text);
+  color: var(--background);
+  font-size: 22px;
+  font-weight: 500;
+  text-decoration: none;
+}
+.button:hover {
+  background: #fff;
+}
+/* --- The opening shot, or a still picture of the same chip */
+
+.stage {
+  position: relative;
+  height: calc(100svh - 158px);
+  min-height: 420px;
+  max-height: 1150px;
+}
+.stage > * {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.stage canvas {
+  cursor: grab;
+  touch-action: pan-y; /* up and down still scrolls the page */
+  /* While the camera is close, the chip is larger than the picture. It fades out toward the words. */
+  mask-image: linear-gradient(90deg, transparent, #000 var(--fade));
+  transition: --fade 0.5s;
+}
+[data-state="done"] canvas {
+  --fade: 0%;
+}
+@property --fade {
+  syntax: "<percentage>";
+  inherits: false;
+  initial-value: 9%;
+}
+.stage canvas:active {
+  cursor: grabbing;
+}
+[data-state="playing"] canvas {
+  cursor: default;
+}
+#shot figcaption {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px 24px;
+  min-height: 72px;
+  padding: 6px var(--side) 0;
+}
+#shot figcaption > :first-child,
+#about-shot {
+  flex: 1 1 0;
+  max-width: 34em;
+}
+#now {
+  flex: 0 0 17.5em; /* as wide as the longest sentence, so that nothing else moves */
+  margin-left: auto;
+  text-align: right;
+  color: var(--text);
+  font-variant-numeric: tabular-nums;
+}
+#skip {
+  flex: none;
+  height: 44px;
+  color: var(--text);
+}
+
+/* Where the picture is not wide enough for all three side by side, the first sentence gets its own line. */
+@media (max-width: 1320px) {
+  .stage {
+    height: calc(100svh - 186px);
+  }
+  #shot figcaption {
+    flex-wrap: wrap;
+    min-height: 100px;
+  }
+  #shot figcaption > :first-child,
+  #about-shot {
+    flex-basis: 100%;
+    max-width: none;
+  }
+  #now {
+    flex: 1 1 0;
+    align-self: center;
+    margin: 0;
+    text-align: left;
+  }
+}
+
+[data-state="playing"] :is(.still, .flat),
+[data-state="done"] :is(.still, .flat),
+:is([data-state="waiting"], [data-state="flat"]) :is(canvas, .deep, #now, #skip) {
+  display: none;
+}
+/* The still picture waits a moment, so that it does not flash up just before the shot starts. */
+@media (scripting: enabled) {
+  [data-state="waiting"] .still {
+    animation: appear 0s 2.5s both;
+  }
+}
+
+.index {
+  margin: 44px var(--side) 0;
+  padding: 30px 0 48px;
+  background: repeating-linear-gradient(90deg, var(--thread) 0 11px, transparent 11px 18px) top /
+    100% 2px no-repeat;
+}
+.index ul {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 30px clamp(28px, 4vw, 64px);
+  padding: 0;
+}
+.index a {
+  font-size: 25px;
+  text-decoration: none;
+  border-bottom: 2px solid var(--thread);
+}
+.index a:hover {
+  border-color: var(--text);
+}
+.index p {
+  margin-top: 8px;
+  color: var(--dim);
+  text-wrap: pretty;
+}
+
+@media (max-width: 900px) {
+  .opening {
+    grid-template-columns: minmax(0, 1fr);
+    padding: 20px 0 0;
+  }
+  .words {
+    padding: 0 var(--side);
+  }
+  .words h1 {
+    font-size: clamp(48px, 15vw, 96px);
+  }
+  .lead {
+    margin: 14px 0 22px;
+    font-size: 20px;
+  }
+  .stage {
+    height: 92vw;
+    min-height: 0;
+    margin-top: 14px;
+  }
+  .stage canvas {
+    mask-image: none;
+  }
+  /* The names of the ports would be too small to read. */
+  .stage .still text {
+    display: none;
+  }
+  .index ul {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 24px;
+  }
+}

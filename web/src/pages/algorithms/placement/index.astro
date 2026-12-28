@@ -1,0 +1,338 @@
+---
+/** How placement works: a replay, the idea, the math, the real code and what was measured. */
+import { Code } from "astro:components";
+import results from "../../../../../bench/results.json";
+import source from "../../../../../engine/src/place/place.ts?raw";
+import { constant, placerParts } from "../../../algorithms/code.ts";
+import { boxOf, finishedPlaces } from "../../../chip/places.ts";
+import { ChipRun } from "../../../chip/run.ts";
+import { shownChip } from "../../../chip/shown.ts";
+import { boxPicture } from "../../../chip/still.ts";
+import Controls from "../../../components/Controls.astro";
+import Keys from "../../../components/Keys.astro";
+import Timeline from "../../../components/Timeline.astro";
+import Page from "../../../layouts/Page.astro";
+import { address, REPO } from "../../../layouts/pages.ts";
+import { number } from "../../../results/format.ts";
+import "../../../styles/player.css";
+import "../../../styles/placement.css";
+import "../../../styles/still.css";
+import "../../../styles/text.css";
+
+// Every number below is worked out here, from the source code or from what was measured.
+const steps = constant(source, "STEPS");
+const moves = constant(source, "MOVES_PER_GATE");
+const hottest = constant(source, "HOTTEST") / 1000;
+const coldest = constant(source, "COLDEST");
+const [adder, multiplier] = results.designs;
+const NAMES: Record<string, string> = { adder4: "4-bit adder", mult8: "8 × 8 multiplier" };
+const percent = (share: number) => `${Math.round(100 * share)}%`;
+const longer = multiplier.wire_um / multiplier.wire_estimate_um - 1;
+const slower = multiplier.runtime_ms.place.median / adder.runtime_ms.place.median;
+
+const { replay, chip } = new ChipRun(shownChip("studio"));
+const { layout } = chip;
+const { gates, nets } = layout.design;
+/** In how many orders the gates could stand in a line. */
+const orders = gates.reduce((product, _, i) => product * BigInt(i + 1), 1n);
+
+// The picture shows the net with at least three ends whose box shrinks the most.
+const place = replay.stages.find(({ stage }) => stage === "place")!;
+const [atRandom, placed] = [place.start + 1 + gates.length, place.end].map((step) =>
+  replay.momentAt(step),
+);
+const halfAround = (moment: typeof placed, net: (typeof nets)[number]) => {
+  const { x1, y1, x2, y2 } = boxOf(layout, moment, net.id);
+  return (x2 - x1 + (y2 - y1)) / 1000;
+};
+const gain = (net: (typeof nets)[number]) => halfAround(atRandom, net) - halfAround(placed, net);
+const net = nets
+  .filter(({ sinks }) => sinks.length > 1)
+  .reduce((best, one) => (gain(one) > gain(best) ? one : best));
+const pictures = [
+  { moment: atRandom, when: "Gates at random places" },
+  { moment: placed, when: "Gates placed" },
+].map(({ moment, when }) => ({ moment, when, half: number(halfAround(moment, net), "µm") }));
+const parts = placerParts(source);
+
+// Where the finished wires of the multiplier differ from the estimate, by the number of ends of a net.
+const large = shownChip("opening").layout;
+const places = finishedPlaces(large);
+const differences = large.design.nets.map(({ id, sinks }) => {
+  const { x1, y1, x2, y2 } = boxOf(large, places, id);
+  const drawn = large.routes[id].wires.reduce(
+    (sum, { from, to }) => sum + Math.abs(to.x - from.x) + Math.abs(to.y - from.y),
+    0,
+  );
+  return { ends: 1 + sinks.length, more: drawn - (x2 - x1) - (y2 - y1) };
+});
+const wide = differences.filter(({ ends }) => ends > 3);
+const sumOf = (list: typeof differences) => list.reduce((sum, { more }) => sum + more, 0) / 1000;
+const [more, less] = [sumOf(wide), -sumOf(differences.filter(({ ends }) => ends <= 3))];
+const example = 5; // micrometers
+---
+
+<Page
+  title="Placement"
+  description="How SiliconLoom finds a place for every gate of a chip: a replay of the real algorithm, the idea, the math, the code and what was measured."
+  path="algorithms/placement/"
+>
+  <div class="text">
+    <h1>Placement</h1>
+    <p class="problem">
+      Give every gate a place in the rows, so that the wires between them can be short.
+    </p>
+  </div>
+
+  {/* Shown after a moment, unless the script has started. */}
+  <p id="problem" role="alert">
+    The replay needs JavaScript, but its script did not start.
+  </p>
+  <p id="stopped" role="alert" hidden></p>
+
+  <section id="player" class="demo" aria-label="Replay of the placement">
+    <canvas id="picture" role="img" aria-label="Picture of the chip"></canvas>
+    <div class="live">
+      <p>
+        The thin threads are the connections that still need a wire. Watch them shorten, first
+        wildly and then in ever smaller steps.
+      </p>
+      <dl>
+        <dt>Wire estimate</dt>
+        <dd id="estimate"></dd>
+        <dt>Temperature</dt>
+        <dd id="temperature"></dd>
+        <dt>Chance that a move stays although it adds {example} µm of wire</dt>
+        <dd id="chance" data-longer={example * 1000}></dd>
+        <dt>Moves kept</dt>
+        <dd id="moves"></dd>
+      </dl>
+    </div>
+    <Timeline label="Step of the placement" max={1} describedBy="about-cloth" />
+    <p class="note" id="about-cloth"></p>
+    <Controls run="Place">
+      <div class="now">
+        <b id="step"></b>
+        <span id="there"></span>
+      </div>
+    </Controls>
+  </section>
+
+  <article class="text">
+    <h2 id="idea">The idea</h2>
+    <p>
+      The best arrangement cannot be found by trying them all. Even in a single line, {gates.length}{" "}
+      gates can stand in {orders.toLocaleString("en-US")} different orders. So the placer starts at
+      random and improves the chip in small moves. One gate goes into free space, or two gates of
+      the same width swap places.
+    </p>
+    <p>
+      After each move it needs to know whether the wires would get shorter. Drawing them every time
+      would take far too long, so it estimates. It takes the box around all ends of a net and counts
+      half the way around it. No wire that joins all the ends could be much shorter.
+    </p>
+    <div class="boxes">
+      {pictures.map(({ moment, when, half }, i) => (
+        <figure>
+          <Fragment
+            set:html={boxPicture(
+              layout,
+              moment,
+              net.id,
+              `box${i}`,
+              `${when}. A box surrounds the ${net.sinks.length + 1} ends of net ${net.name}.`,
+            )}
+          />
+          <figcaption class="note">
+            {when}: for net {net.name}, half the way around the box is {half}.
+          </figcaption>
+        </figure>
+      ))}
+    </div>
+    <p>
+      Keeping only the moves that help sounds right, but it gets stuck. Sometimes two gates have to
+      move before the wires get shorter, and the first move alone makes them longer. So the placer
+      also keeps some bad moves: many at first, and fewer and fewer later. The method is called{" "}
+      <em>simulated annealing</em>, after the slow cooling of hot metal [1].
+    </p>
+
+    <h2 id="math">The math</h2>
+    <p>
+      The placer looks for the smallest <var>E</var>, the wire estimate of the whole chip:
+    </p>
+    <p class="formula">
+      <var>E</var> = sum over all nets of (<var>w</var> + <var>h</var>)
+    </p>
+    <p>
+      Here <var>w</var> is the width of the box around a net's ends, and <var>h</var> is its height.
+      A move changes <var>E</var> by <var>d</var>. If <var>d</var> is zero or less, the move stays.
+      If the wires get longer, it stays with this probability:
+    </p>
+    <p class="formula">
+      <var>p</var> = e
+      <sup>
+        −<var>d</var> / <var>T</var>
+      </sup>
+    </p>
+    <p>
+      <var>T</var> is the temperature. It is a length, like <var>d</var>, and it falls in {steps}{" "}
+      steps, numbered from <var>k</var> = 0:
+    </p>
+    <p class="formula">
+      <var>T</var>
+      <sub>k</sub> = {hottest} µm · {coldest}
+      <sup>
+        <var>k</var> / {steps - 1}
+      </sup>
+    </p>
+    <p>
+      So it starts at {hottest} µm and ends at {number(hottest * coldest * 1000)} nm. A move that
+      adds {example} µm stays with {percent(Math.exp(-example / hottest))} probability at the start,
+      and practically never at the end. The placer tries {number(moves)} moves for each gate.
+    </p>
+
+    <h2 id="code">The code</h2>
+    <p>
+      These lines are the real ones. They are copied from{" "}
+      <a href={`${REPO}/blob/main/engine/src/place/place.ts`}>engine/src/place/place.ts</a> each
+      time this site is built. First the loop that cools down, then the move of a single gate, and
+      then the decision:
+    </p>
+    <Code code={parts.join("\n\n")} lang="ts" theme="css-variables" />
+
+    <h2 id="work">How much work it is</h2>
+    <p>
+      The number of tries grows in step with the number of gates. One try only looks at the nets of
+      the gates that move. Every gate here has three pins, so that is at most six nets, however
+      large the chip is. In the measurement, the multiplier has{" "}
+      {number(multiplier.gates / adder.gates)} times as many gates as the adder, and placing it took{" "}
+      {number(slower)} times as long: {number(multiplier.runtime_ms.place.median)} instead of{" "}
+      {number(adder.runtime_ms.place.median)} ms.
+    </p>
+
+    <h2 id="wrong">What goes wrong</h2>
+    <ul>
+      <li>
+        <strong>It depends on luck.</strong> For {adder.seeds.last} seeds, the estimate for the
+        adder ends between {number(adder.seeds.wire_estimate_um.low)} and{" "}
+        {number(adder.seeds.wire_estimate_um.high, "µm")}.
+      </li>
+      <li>
+        <strong>The estimate is not the wire.</strong> For a net with two or three ends, half the
+        way around the box is about enough. With more ends it is usually too little, and wires in
+        the way are not counted at all. {wide.length} of the {differences.length} nets of the
+        multiplier have four ends or more. They come out {number(more, "µm")} longer than estimated.
+        All others together come out {number(less, "µm")} shorter, because a wire may stop before
+        the middle of a pin. In total, the wires are {percent(longer)} longer.
+      </li>
+      <li>
+        <strong>Cooling too fast gets stuck,</strong> and cooling slowly takes longer. The numbers
+        above were chosen for two small designs, and others may need different ones.
+      </li>
+      <li>
+        <strong>It is slow for large chips.</strong> A million gates would need{" "}
+        {number((moves * 1e6) / 1e9)} billion tries, one after the other.
+      </li>
+    </ul>
+
+    <h2 id="tools">How professional tools do it</h2>
+    <p>
+      In the 1980s, placement programs such as TimberWolf used simulated annealing too [2]. Newer
+      placers for large chips move all gates at once. They turn the wire length into a smooth
+      function and follow it downhill, and the gates push each other apart like electric charges, so
+      that they spread over the chip [3, 4]. The open-source tool OpenROAD works this way. A second
+      step then moves every gate to a legal place in a row, as near as possible. OpenROAD can also
+      take into account how fast the signals have to arrive, which SiliconLoom does not do yet.
+    </p>
+
+    <h2 id="results">Results</h2>
+    <table>
+      <thead>
+        <tr>
+          <th scope="col">Wire estimate, median of all seeds</th>
+          {results.designs.map(({ name }) => (
+            <th scope="col">{NAMES[name]}</th>
+          ))}
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <th scope="row">Seeds</th>
+          {results.designs.map(({ seeds }) => (
+            <td>{seeds.last - seeds.first + 1}</td>
+          ))}
+        </tr>
+        <tr>
+          <th scope="row">Gates at random places</th>
+          {results.designs.map(({ seeds }) => (
+            <td>{number(seeds.wire_estimate_at_start_um.median, "µm")}</td>
+          ))}
+        </tr>
+        <tr>
+          <th scope="row">Gates placed</th>
+          {results.designs.map(({ seeds }) => (
+            <td>{number(seeds.wire_estimate_um.median, "µm")}</td>
+          ))}
+        </tr>
+        <tr>
+          <th scope="row">Saved</th>
+          {results.designs.map(({ seeds }) => (
+            <td>
+              {percent(1 - seeds.wire_estimate_um.median / seeds.wire_estimate_at_start_um.median)}
+            </td>
+          ))}
+        </tr>
+        <tr>
+          <th scope="row">The same design, placed by OpenROAD</th>
+          {results.designs.map(({ tools }) => (
+            <td>{number(tools.openroad)}</td>
+          ))}
+        </tr>
+      </tbody>
+    </table>
+    <p class="note">
+      <a href={address("results/")}>All results</a>, with the machine and the version they were
+      measured with.
+    </p>
+
+    <h2 id="references">References</h2>
+    <ol class="references">
+      <li>
+        S. Kirkpatrick, C. D. Gelatt and M. P. Vecchi,{" "}
+        <a href="https://doi.org/10.1126/science.220.4598.671">
+          "Optimization by Simulated Annealing"
+        </a>
+        , Science 220 (1983).
+      </li>
+      <li>
+        C. Sechen and A. Sangiovanni-Vincentelli,{" "}
+        <a href="https://doi.org/10.1109/JSSC.1985.1052337">
+          "The TimberWolf Placement and Routing Package"
+        </a>
+        , IEEE Journal of Solid-State Circuits 20 (1985).
+      </li>
+      <li>
+        J. Lu and others,{" "}
+        <a href="https://doi.org/10.1145/2699873">
+          "ePlace: Electrostatics-Based Placement Using Fast Fourier Transform and Nesterov's
+          Method"
+        </a>
+        , ACM Transactions on Design Automation of Electronic Systems 20 (2015).
+      </li>
+      <li>
+        C.-K. Cheng, A. B. Kahng, I. Kang and L. Wang,{" "}
+        <a href="https://doi.org/10.1109/TCAD.2018.2859220">
+          "RePlAce: Advancing Solution Quality and Routability Validation in Global Placement"
+        </a>
+        , IEEE Transactions on Computer-Aided Design of Integrated Circuits and Systems 38 (2019).
+      </li>
+    </ol>
+  </article>
+  <div class="details keys">
+    <Keys bigStep={100} />
+  </div>
+</Page>
+
+<script>
+  import "../../../algorithms/placement.ts";
+</script>

@@ -1,0 +1,42 @@
+{
+  "about": "Adds a and b, 4 bits each, and a carry (cin). Written only by pnpm designs:make.",
+  "name": "adder4",
+  "ports": [
+    { "name": "a0", "direction": "in", "net": "a0" },
+    { "name": "a1", "direction": "in", "net": "a1" },
+    { "name": "a2", "direction": "in", "net": "a2" },
+    { "name": "a3", "direction": "in", "net": "a3" },
+    { "name": "b0", "direction": "in", "net": "b0" },
+    { "name": "b1", "direction": "in", "net": "b1" },
+    { "name": "b2", "direction": "in", "net": "b2" },
+    { "name": "b3", "direction": "in", "net": "b3" },
+    { "name": "cin", "direction": "in", "net": "cin" },
+    { "name": "s0", "direction": "out", "net": "s0" },
+    { "name": "s1", "direction": "out", "net": "s1" },
+    { "name": "s2", "direction": "out", "net": "s2" },
+    { "name": "s3", "direction": "out", "net": "s3" },
+    { "name": "cout", "direction": "out", "net": "cout" }
+  ],
+  "gates": [
+    { "name": "one0", "cell": "xor2_1", "pins": { "A": "a0", "B": "b0", "X": "one0" } },
+    { "name": "s0", "cell": "xor2_1", "pins": { "A": "one0", "B": "cin", "X": "s0" } },
+    { "name": "both0", "cell": "and2_1", "pins": { "A": "a0", "B": "b0", "X": "both0" } },
+    { "name": "pass0", "cell": "and2_1", "pins": { "A": "one0", "B": "cin", "X": "pass0" } },
+    { "name": "c1", "cell": "or2_1", "pins": { "A": "both0", "B": "pass0", "X": "c1" } },
+    { "name": "one1", "cell": "xor2_1", "pins": { "A": "a1", "B": "b1", "X": "one1" } },
+    { "name": "s1", "cell": "xor2_1", "pins": { "A": "one1", "B": "c1", "X": "s1" } },
+    { "name": "both1", "cell": "and2_1", "pins": { "A": "a1", "B": "b1", "X": "both1" } },
+    { "name": "pass1", "cell": "and2_1", "pins": { "A": "one1", "B": "c1", "X": "pass1" } },
+    { "name": "c2", "cell": "or2_1", "pins": { "A": "both1", "B": "pass1", "X": "c2" } },
+    { "name": "one2", "cell": "xor2_1", "pins": { "A": "a2", "B": "b2", "X": "one2" } },
+    { "name": "s2", "cell": "xor2_1", "pins": { "A": "one2", "B": "c2", "X": "s2" } },
+    { "name": "both2", "cell": "and2_1", "pins": { "A": "a2", "B": "b2", "X": "both2" } },
+    { "name": "pass2", "cell": "and2_1", "pins": { "A": "one2", "B": "c2", "X": "pass2" } },
+    { "name": "c3", "cell": "or2_1", "pins": { "A": "both2", "B": "pass2", "X": "c3" } },
+    { "name": "one3", "cell": "xor2_1", "pins": { "A": "a3", "B": "b3", "X": "one3" } },
+    { "name": "s3", "cell": "xor2_1", "pins": { "A": "one3", "B": "c3", "X": "s3" } },
+    { "name": "both3", "cell": "and2_1", "pins": { "A": "a3", "B": "b3", "X": "both3" } },
+    { "name": "pass3", "cell": "and2_1", "pins": { "A": "one3", "B": "c3", "X": "pass3" } },
+    { "name": "cout", "cell": "or2_1", "pins": { "A": "both3", "B": "pass3", "X": "cout" } }
+  ]
+}

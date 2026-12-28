@@ -9,3 +9,7 @@ web/.astro/
 engine/test/core/math-reference.json
 engine/test/core/math-switches.json
 *.md
+
+# Folders of local tools. Only .github belongs to the project.
+.*/
+!.github/

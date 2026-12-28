@@ -3,10 +3,7 @@
   "builtInMath": {
     "about": "How many inputs do not give the same result in all of these places, for the built-in Math functions. Written only by pnpm math:compare.",
     "date": "2026-12-25",
-    "machine": {
-      "os": "darwin",
-      "processor": "arm64"
-    },
+    "machine": { "os": "darwin", "processor": "arm64" },
     "versions": {
       "node": "26.15.1",
       "chromium": "161.0.8219.4",
@@ -16,22 +13,146 @@
     "inputs": 43851,
     "different": 2226,
     "functions": {
-      "exp": {
-        "inputs": 10895,
-        "different": 715
-      },
-      "log": {
-        "inputs": 10904,
-        "different": 494
-      },
-      "sin": {
-        "inputs": 11026,
-        "different": 500
-      },
-      "cos": {
-        "inputs": 11026,
-        "different": 517
-      }
+      "exp": { "inputs": 10895, "different": 715 },
+      "log": { "inputs": 10904, "different": 494 },
+      "sin": { "inputs": 11026, "different": 500 },
+      "cos": { "inputs": 11026, "different": 517 }
     }
+  },
+  "about": "Numbers about the chips, written only by pnpm chips:measure. null means not measured yet.",
+  "commit": "9a8c88e",
+  "date": "2026-12-27",
+  "machine": { "cpu": "Apple M4", "node": "26.15.1", "os": "darwin arm64" },
+  "designs": [
+    {
+      "name": "adder4",
+      "seed": 1,
+      "hash": "2e8a1830e9c74e8347b602ff36c4ea3782e19a3cf1b2359d4df0d5d0d32bdf51",
+      "gates": 20,
+      "nets": 29,
+      "rows": 6,
+      "area_um2": 270.2592,
+      "wire_estimate_at_start_um": 476.27,
+      "wire_estimate_um": 203.89,
+      "wire_um": 195.86,
+      "vias": 64,
+      "contacts": 60,
+      "routing_rounds": 4,
+      "critical_path_ns": null,
+      "checks": {
+        "equivalence": "not run",
+        "same-gates": "passed",
+        "gate-position": "passed",
+        "gate-overlap": "passed",
+        "illegal-wire": "passed",
+        "short": "passed",
+        "open": "passed",
+        "spacing": "not run",
+        "drc": "not run",
+        "lvs": "not run"
+      },
+      "runtime_runs": 25,
+      "runtime_ms": {
+        "read": { "low": 0.0931, "median": 0.0965, "high": 0.172 },
+        "floorplan": { "low": 0.00417, "median": 0.00475, "high": 0.0124 },
+        "place": { "low": 28.6, "median": 28.7, "high": 29.3 },
+        "route": { "low": 1.19, "median": 1.22, "high": 1.37 },
+        "check": { "low": 0.427, "median": 0.44, "high": 0.56 },
+        "total": { "low": 30.6, "median": 30.7, "high": 31.4 }
+      },
+      "seeds": {
+        "first": 1,
+        "last": 100,
+        "with_a_failed_check": 0,
+        "wire_estimate_at_start_um": { "low": 360.45, "median": 430.75, "high": 498.96 },
+        "wire_estimate_um": { "low": 195.86, "median": 203.6, "high": 215.73 },
+        "wire_um": { "low": 181.6, "median": 192.96, "high": 210.1 },
+        "vias": { "low": 54, "median": 63, "high": 78 },
+        "routing_rounds": { "low": 2, "median": 3, "high": 5 }
+      },
+      "tools": { "klayout": null, "magic": null, "netgen": null, "opensta": null, "openroad": null }
+    },
+    {
+      "name": "mult8",
+      "seed": 3,
+      "hash": "689204729d95c847ab516b3b5d9cea821a99f1f1ec7add7499abde4666bf363f",
+      "gates": 320,
+      "nets": 336,
+      "rows": 24,
+      "area_um2": 4113.9456,
+      "wire_estimate_at_start_um": 20050.55,
+      "wire_estimate_um": 3566.6,
+      "wire_um": 3890.3,
+      "vias": 1045,
+      "contacts": 960,
+      "routing_rounds": 5,
+      "critical_path_ns": null,
+      "checks": {
+        "equivalence": "not run",
+        "same-gates": "passed",
+        "gate-position": "passed",
+        "gate-overlap": "passed",
+        "illegal-wire": "passed",
+        "short": "passed",
+        "open": "passed",
+        "spacing": "not run",
+        "drc": "not run",
+        "lvs": "not run"
+      },
+      "runtime_runs": 9,
+      "runtime_ms": {
+        "read": { "low": 0.594, "median": 0.708, "high": 0.966 },
+        "floorplan": { "low": 0.02, "median": 0.021, "high": 0.0234 },
+        "place": { "low": 547, "median": 548, "high": 550 },
+        "route": { "low": 44.1, "median": 44.5, "high": 46.8 },
+        "check": { "low": 12.2, "median": 12.4, "high": 14 },
+        "total": { "low": 607, "median": 610, "high": 619 }
+      },
+      "seeds": {
+        "first": 1,
+        "last": 20,
+        "with_a_failed_check": 0,
+        "wire_estimate_at_start_um": { "low": 19129.48, "median": 19808.915, "high": 20804.2 },
+        "wire_estimate_um": { "low": 3270.16, "median": 3577.825, "high": 3857.25 },
+        "wire_um": { "low": 3540.5, "median": 3907.05, "high": 4267.5 },
+        "vias": { "low": 994, "median": 1052, "high": 1080 },
+        "routing_rounds": { "low": 4, "median": 5, "high": 7 }
+      },
+      "tools": { "klayout": null, "magic": null, "netgen": null, "opensta": null, "openroad": null }
+    }
+  ],
+  "openingShot": {
+    "about": "The time from one picture of the opening shot to the next while it plays, in milliseconds. A screen with 60 pictures per second shows one every 16.7. Written only by pnpm shot:measure.",
+    "commit": "6d87c99",
+    "date": "2026-12-28",
+    "machine": { "cpu": "Apple M4", "os": "darwin arm64" },
+    "width": 1778,
+    "height": 1484,
+    "browsers": [
+      {
+        "name": "chromium",
+        "version": "161.0.8219.4",
+        "graphics": "ANGLE (Apple, ANGLE Metal Renderer: Apple M4, Unspecified Version)",
+        "pictures": 798,
+        "median_ms": 16.7,
+        "nineteen_of_twenty_ms": 18
+      },
+      {
+        "name": "firefox",
+        "version": "162.0.1",
+        "graphics": "ANGLE (Apple, ANGLE Metal Renderer: Apple M1), or similar",
+        "pictures": 801,
+        "median_ms": 17,
+        "nineteen_of_twenty_ms": 18
+      },
+      {
+        "name": "webkit",
+        "version": "27.2",
+        "graphics": "Apple GPU",
+        "pictures": 798,
+        "median_ms": 17,
+        "nineteen_of_twenty_ms": 18
+      }
+    ]
   }
 }
