@@ -1,15 +1,14 @@
 /** TOY PAGE: connects the replay to the controls. No chip stage is involved. */
 import { TOY_DOTS, TOY_STEPS } from "@siliconloom/engine";
 import saved from "../../../engine/test/expected/toy-results.json";
+import { type Now, Player } from "../player/player.ts";
+import { parseSeed } from "../player/seed.ts";
+import { EvenTrack } from "../player/track.ts";
 import { Cloth, type Colors, drawHash, Picture } from "./draw.ts";
-import { Playback } from "./playback.ts";
 import { count, GROUPS, Replay } from "./replay.ts";
-import { parseSeed } from "./seed.ts";
 
-/** Page Up and Page Down on the timeline. */
-const BIG_STEP = 100;
-/** A finger must move this far sideways before it drags the timeline. */
-const SLOP = 8;
+/** At normal speed the whole run takes 8 seconds. */
+const TRACK = new EvenTrack(TOY_STEPS, 8000);
 
 const find = <T extends Element = HTMLElement>(selector: string): T => {
   const element = document.querySelector<T>(selector);
@@ -18,11 +17,8 @@ const find = <T extends Element = HTMLElement>(selector: string): T => {
 };
 const write = (number: number) => number.toLocaleString("en-US");
 
-const player = find("#player");
+const root = find("#player");
 const timeline = find("#timeline");
-const handle = find("#handle");
-const playButton = find<HTMLButtonElement>("#play");
-const speedMenu = find<HTMLSelectElement>("#speed");
 const seedBox = find<HTMLInputElement>("#seed");
 const seedProblem = find("#seed-problem");
 const [picture, cloth, square] = ["#picture", "#cloth", "#square"].map((id) =>
@@ -42,29 +38,20 @@ const colors: Colors = {
 const thePicture = new Picture(picture, colors);
 const theCloth = new Cloth(cloth, colors);
 
-const lessMotion = matchMedia("(prefers-reduced-motion: reduce)");
-const playback = new Playback(TOY_STEPS);
 let replay: Replay;
+
+// --- Showing the current step
 
 /** How far the first and the last step are from the ends of the timeline. */
 const edge = () => parseFloat(getComputedStyle(timeline).getPropertyValue("--edge"));
 
-// --- Showing the current step
-
-let frame = 0;
-let before = 0;
-let spokenAt = 0;
-
-function show(now = performance.now()): void {
-  const { time, playing } = playback;
+function show({ step: time, playing, spoken }: Now): string {
   const state = replay.stateAt(time);
   const counts = count(replay.groupsIn(state));
   const turn = replay.lastTurn(time);
   const marked = playing || time === TOY_STEPS ? undefined : turn;
   find("#pink").hidden = !thePicture.draw(replay, state, marked).pink;
   const size = theCloth.draw(replay, time, edge());
-  const x = edge() + (time / TOY_STEPS) * (timeline.clientWidth - 2 * edge());
-  handle.style.transform = `translateX(${x}px)`;
 
   counters.forEach((counter, group) => (counter.textContent = String(counts[group])));
   const step = `Step ${write(time)} of ${write(TOY_STEPS)}`;
@@ -77,54 +64,16 @@ function show(now = performance.now()): void {
       : `Dot ${turn + 1} had the last turn${marked === undefined ? "." : " (white circle)."}`;
   find("#stitch").textContent =
     `One stitch is about ${size.dotsPerRow} dots, and one column is ${size.stepsPerStitch} steps.`;
-
-  player.dataset.playing = String(playing);
-  find("#play-label").textContent = playing ? "Pause" : time === TOY_STEPS ? "Replay" : "Play";
-  // Screen readers get a calm version: at most one update per second while playing.
-  if (!playing || now - spokenAt > 1000) {
-    spokenAt = now;
-    timeline.setAttribute("aria-valuenow", String(time));
-    timeline.setAttribute("aria-valuetext", `${step}. ${there}`);
+  if (spoken) {
     picture.setAttribute(
       "aria-label",
       `${step}. Far from the ring: ${counts[0]} dots. Near: ${counts[1]}. Close: ${counts[2]}. At the ring: ${counts[3]}.`,
     );
   }
+  return `${step}. ${there}`;
 }
 
-function run(now: number): void {
-  const passed = now - before;
-  before = now;
-  const { time } = playback;
-  playback.advance(passed);
-  if (playback.time !== time || !playback.playing) show(now);
-  frame = playback.playing ? requestAnimationFrame(run) : 0;
-}
-
-function play(options?: { wait: boolean }): void {
-  playback.stills = lessMotion.matches;
-  playback.speed = Number(speedMenu.value);
-  playback.play(options);
-  before = performance.now();
-  spokenAt = -Infinity; // a new start is worth telling at once
-  if (frame === 0) frame = requestAnimationFrame(run);
-  show();
-}
-
-function pause(): void {
-  playback.pause();
-  show();
-}
-
-function jump(time: number): void {
-  playback.jump(time);
-  show();
-}
-
-function toggle(): void {
-  if (playback.playing) pause();
-  else play();
-}
+const player = new Player(TRACK, { root, bigStep: 100, show });
 
 // --- Runs and their hashes
 
@@ -152,7 +101,6 @@ function verdict({ seed, result }: Replay): { text: string; state: "same" | "dif
 }
 
 function load(seed: number, options?: { wait: boolean }): void {
-  playback.jump(0);
   replay = new Replay(seed);
   seedBox.value = String(seed);
   seedProblem.textContent = "";
@@ -170,18 +118,10 @@ function load(seed: number, options?: { wait: boolean }): void {
   find("#verdict").textContent = text;
   find("#verdict").dataset.state = state;
   drawHash(square, positionsHash, colors);
-
-  // Someone who asked for less motion sees the finished run, and starts it only by choice.
-  if (lessMotion.matches) jump(TOY_STEPS);
-  else play(options);
+  player.load(TRACK, options);
 }
 
 // --- Controls
-
-playButton.addEventListener("click", toggle);
-find("#back").addEventListener("click", () => jump(playback.time - 1));
-find("#next").addEventListener("click", () => jump(playback.time + 1));
-speedMenu.addEventListener("change", () => (playback.speed = Number(speedMenu.value)));
 
 find("#controls").addEventListener("submit", (event) => {
   event.preventDefault();
@@ -205,88 +145,17 @@ find("#saved-seeds").append(
   }),
 );
 
-// Safari does not focus a button that is clicked, but the keys below need the focus. The browser
-// also sends a click, with detail 0, when someone presses Enter in the seed box. That one must
-// leave the focus where it is.
-player.addEventListener("click", (event) => {
-  if (event.detail === 0) return;
-  (event.target as Element).closest("button")?.focus({ preventScroll: true });
-});
-
-// Keys work while something in the player has the focus. Everywhere else they scroll the page.
-player.addEventListener("keydown", (event) => {
-  if (event.altKey || event.ctrlKey || event.metaKey) return;
-  const target = event.target as Element;
-  if (target.matches("input, select")) return;
-  const onTimeline = target === timeline;
-  const { time } = playback;
-  const actions: Record<string, (() => unknown) | false> = {
-    ArrowLeft: () => jump(time - 1),
-    ArrowRight: () => jump(time + 1),
-    // On a button, Space presses the button. Holding it down must not switch back and forth.
-    " ": onTimeline && (() => event.repeat || toggle()),
-    ArrowDown: onTimeline && (() => jump(time - 1)),
-    ArrowUp: onTimeline && (() => jump(time + 1)),
-    PageDown: onTimeline && (() => jump(time - BIG_STEP)),
-    PageUp: onTimeline && (() => jump(time + BIG_STEP)),
-    Home: onTimeline && (() => jump(0)),
-    End: onTimeline && (() => jump(TOY_STEPS)),
-  };
-  const action = actions[event.key];
-  if (!action) return;
-  event.preventDefault();
-  action();
-});
-
-// --- Dragging the timeline
-
-/** The pointer that is down, and whether it drags already. A finger may still want to scroll. */
-let pointer: { id: number; startX: number; drags: boolean } | undefined;
-
-function seek(event: PointerEvent): void {
-  const { left, width } = timeline.getBoundingClientRect();
-  jump(((event.clientX - left - edge()) / (width - 2 * edge())) * TOY_STEPS);
-}
-
-timeline.addEventListener("pointerdown", (event) => {
-  if (!event.isPrimary || event.button !== 0 || event.ctrlKey) return; // Ctrl opens a menu
-  const drags = event.pointerType !== "touch";
-  pointer = { id: event.pointerId, startX: event.clientX, drags };
-  if (drags) {
-    timeline.setPointerCapture(event.pointerId); // a finger is captured by itself
-    seek(event);
-  }
-});
-timeline.addEventListener("pointermove", (event) => {
-  if (event.pointerId !== pointer?.id) return;
-  pointer.drags ||= Math.abs(event.clientX - pointer.startX) > SLOP;
-  if (pointer.drags) seek(event);
-});
-timeline.addEventListener("pointerup", (event) => {
-  if (event.pointerId !== pointer?.id) return;
-  seek(event); // also a tap without any movement
-  pointer = undefined;
-});
-// The browser took the finger over to scroll the page.
-timeline.addEventListener("pointercancel", () => (pointer = undefined));
-
 // --- Start
 
 function redraw(): void {
   drawHash(square, replay.result.positionsHash, colors);
-  show();
+  player.redraw();
 }
 
 try {
   load(1, { wait: true });
-  new ResizeObserver(redraw).observe(player);
+  new ResizeObserver(redraw).observe(root);
   addEventListener("resize", redraw); // also when the page is zoomed or moves to another screen
-  // After "back", a browser may restore the menu without telling the page.
-  addEventListener("pageshow", () => (playback.speed = Number(speedMenu.value)));
-  lessMotion.addEventListener("change", () => {
-    playback.stills = lessMotion.matches;
-    if (lessMotion.matches) pause();
-  });
   document.documentElement.dataset.ready = "true";
 } catch (error) {
   find("#problem").textContent =

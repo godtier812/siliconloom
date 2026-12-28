@@ -1,7 +1,6 @@
 /** Moves the time of a replay forward. The page passes in how much time went by on the clock. */
+import type { Track } from "./track.ts";
 
-/** At normal speed the whole run takes 8 seconds. */
-export const STEPS_PER_SECOND = 625;
 /** How long the first run stays at the start, in milliseconds. */
 export const WAIT = 700;
 /** For people who asked for less motion: how long each still picture stays, in milliseconds. */
@@ -10,22 +9,29 @@ export const STILL_TIME = 500;
 const LONGEST_FRAME = 100;
 
 export class Playback {
-  readonly length: number;
+  readonly track: Track;
   speed = 1;
   /** True shows a few still pictures instead of smooth motion. */
   stills = false;
-  #exact = 0;
+  /** The current step, and the place on the timeline in milliseconds of normal speed. */
+  #time = 0;
+  #passed = 0;
   #playing = false;
   #wait = 0;
   #still = 0;
 
-  constructor(length: number) {
-    this.length = length;
+  constructor(track: Track) {
+    this.track = track;
   }
 
-  /** The current step, from 0 to `length`. */
+  /** The current step, from 0 to the length of the track. */
   get time(): number {
-    return Math.floor(this.#exact);
+    return this.#time;
+  }
+
+  /** The place on the timeline, from 0 to 1. */
+  get share(): number {
+    return this.#passed / this.track.duration;
   }
 
   get playing(): boolean {
@@ -33,7 +39,7 @@ export class Playback {
   }
 
   play({ wait = false } = {}): void {
-    if (this.time === this.length) this.#exact = 0;
+    if (this.#time === this.track.length) this.jump(0);
     this.#wait = wait ? WAIT : 0;
     this.#still = 0;
     this.#playing = true;
@@ -41,13 +47,20 @@ export class Playback {
 
   pause(): void {
     this.#playing = false;
-    this.#exact = this.time;
   }
 
   /** Goes to a step and stops there. */
   jump(time: number): void {
     this.#playing = false;
-    this.#exact = Math.min(this.length, Math.max(0, Math.round(time)));
+    this.#time = Math.min(this.track.length, Math.max(0, Math.round(time)));
+    this.#passed = this.track.shareOf(this.#time) * this.track.duration;
+  }
+
+  /** Goes to a place on the timeline and stops there. */
+  seek(share: number): void {
+    const place = Math.min(1, Math.max(0, share));
+    this.jump(this.track.stepAt(place));
+    this.#passed = place * this.track.duration;
   }
 
   advance(milliseconds: number): void {
@@ -62,10 +75,12 @@ export class Playback {
       passed = this.#still;
       this.#still = 0;
     }
-    this.#exact += (passed / 1000) * STEPS_PER_SECOND * this.speed;
-    if (this.#exact >= this.length) {
-      this.#exact = this.length;
-      this.#playing = false;
+    this.#passed += passed * this.speed;
+    if (this.#passed >= this.track.duration) {
+      this.jump(this.track.length);
+      return;
     }
+    // Rounding may put a step a hair behind its own place on the timeline. Time never goes back.
+    this.#time = Math.max(this.#time, this.track.stepAt(this.share));
   }
 }

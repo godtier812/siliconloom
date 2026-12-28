@@ -4,9 +4,11 @@ The website. So far it is one page, which shows a toy and no chip stage. The web
 
 - `src/pages/index.astro`: the page's text and layout
 - `src/toy/replay.ts`: works out what to show from the toy's recording and result
-- `src/toy/playback.ts`: moves the time forward, without a clock of its own
 - `src/toy/draw.ts`: draws the dots, the cloth and the woven hash
-- `src/toy/page.ts`: connects all of this to the buttons, keys and pointer
+- `src/toy/page.ts`: the toy's page
+- `src/player/player.ts`: connects any replay to buttons, keys, mouse, fingers and screen readers
+- `src/player/playback.ts`: moves the time forward, without a clock of its own
+- `src/player/track.ts`: spreads the steps of a recording over the timeline
 - `src/fonts/`: two fonts with their licenses
 - `test/`: `*.test.ts` files test single parts, and `page.spec.ts` drives the built page
 
