@@ -16,6 +16,8 @@ const NOTE = /<!--=([^>]+?)-->\s*([\d,]+(?:\.\d+)?)/g;
 /** Every other number that a document may contain, because it is a name, a definition or simple math. */
 const ALLOWED: Record<string, string[]> = {
   "docs/HOW_IT_WORKS.md": ["4", "8", "0", "1", "130", "256"],
+  // The sizes of the designs, the version of Node, and that of the license.
+  "README.md": ["4", "8", "26.15.1", "26", "2.0"],
 };
 
 function valueOf(source: string): number {
@@ -52,7 +54,7 @@ describe.each(Object.keys(ALLOWED))("%s", (path) => {
   test("every other number is on the short list of exceptions", () => {
     const rest = text
       .replaceAll(NOTE, "")
-      .replaceAll(/\]\([^)]*\)/g, "]") // addresses of links
+      .replaceAll(/\]\([^)]*\)|<http[^>]*>/g, "]") // addresses of links
       .replaceAll(/`[^`]*`/g, "") // code
       .replaceAll(/\b(SKY130|met[1-5]|li1|SHA-256|M\d)\b/g, ""); // names
     const numbers = rest.match(/\d[\d,.]*\d|\d/g) ?? [];
