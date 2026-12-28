@@ -34,11 +34,11 @@ To check the project, run `pnpm install --frozen-lockfile`, then `pnpm check`, t
 
 ## What is broken
 
-GitHub's last run of the checks failed for three reasons. The linter needed a file that only exists after a build. The browser tests ran into the time limit, mostly because Firefox cannot draw in 3D there. And one test of the studio's picture failed, probably because Linux smooths letters differently. All three have been changed, but no run on GitHub has confirmed it yet. The saved chips did match there in all three browsers. The tests in Node did not start, because the linter comes first.
+Nothing that is known. What has not been tested, and what is simplified, is in [LIMITS.md](LIMITS.md).
 
 ## Next step
 
-Publishing: the repo and the website are still private.
+The website. It is built and tested, but not online yet.
 
 ## M1 tasks
 
@@ -63,7 +63,7 @@ Publishing: the repo and the website are still private.
 - [x] Seeds 1 to 100 give zero overlaps, shorts and opens, judged by the independent checker from the metal shapes.
 - [x] Node, Chromium, Firefox and WebKit give the same hash, with the recording on or off.
 - [ ] The site is live, and the README has a GIF, the link and a table of what is real and what is simplified.
-- [ ] An audit of the site and the repo has no open finding ranked Critical or High.
+- [x] An audit of the site and the repo has no open finding ranked Critical or High.
 - [x] `docs/HOW_IT_WORKS.md` exists.
 - [x] Nothing public claims more than what works. An audit looked for such claims, and those that it found are corrected.
 
