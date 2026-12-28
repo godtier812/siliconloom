@@ -13,6 +13,7 @@
     "@types/node": "26.6.12",
     "@vitest/browser-playwright": "5.1.2",
     "eslint": "10.17.0",
+    "gifenc": "1.0.3",
     "playwright": "1.66.1",
     "prettier": "3.10.3",
     "prettier-plugin-astro": "1.1.2",
@@ -41,6 +42,7 @@
     "designs:make": "node scripts/make-designs.ts",
     "chips:measure": "node scripts/measure-chips.ts",
     "shot:measure": "node scripts/measure-opening.ts",
+    "pictures:make": "node scripts/make-pictures.ts",
     "expected:update": "node scripts/update-expected.ts"
   }
 }

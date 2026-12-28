@@ -1,0 +1,22 @@
+{
+  "about": "Which chip the pictures show, and their fingerprints. Written only by pnpm pictures:make.",
+  "chip": {
+    "design": "mult8",
+    "seed": 3,
+    "hash": "689204729d95c847ab516b3b5d9cea821a99f1f1ec7add7499abde4666bf363f"
+  },
+  "files": [
+    {
+      "path": "docs/pictures/opening.gif",
+      "width": 640,
+      "height": 400,
+      "sha256": "2a878dbad59b07099d993ec3306264039c1ad2676ca9860543ea6c201989785b"
+    },
+    {
+      "path": "web/public/preview.png",
+      "width": 1280,
+      "height": 640,
+      "sha256": "05589ca9fcac401905d725fd2469aab5afd0adb36b84066940cd1dbe5588d9e5"
+    }
+  ]
+}

@@ -2,7 +2,11 @@
 
 A chip compiler for the browser, in early development: it places and wires a small chip on your own device, and shows every step.
 
-Twenty logic gates find their places, wires grow between them, and separate code checks the result. Then the finished chip adds two numbers. Everything is recorded, so you can drag to any moment. The same seed gives the same chip in Node, Chromium, Firefox and WebKit, down to the last byte.
+![Loose threads tie hundreds of gates together while the gates find their places. Then blue and red wires grow between them, and the camera rises until the whole chip is in view.](docs/pictures/opening.gif)
+
+*Replay of a real build: an 8 x 8 multiplier. The layers are pulled apart so that you can see them.*
+
+In the studio, you build a smaller chip yourself. Twenty logic gates find their places, wires grow between them, and separate code checks the result. Then the finished chip adds two numbers. Everything is recorded, so you can drag to any moment. The same seed gives the same chip in Node, Chromium, Firefox and WebKit, down to the last byte.
 
 **A chip from SiliconLoom cannot be manufactured yet.** The table says why.
 

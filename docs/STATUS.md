@@ -23,6 +23,7 @@ Updated December 27, 2026. Current milestone: **M1, first chip**.
 - The studio page works, at `/studio/`. It builds the adder on the visitor's device and replays how it came about: play, pause, step, drag to any moment, jump to a stage, change the speed and the seed, all with the keyboard too. It shows live numbers, the result of every check, the time of each stage and the hash. If the engine crashes, it names the stage and offers a report to copy. Tests drive the page in three browsers. They compare playing to a random step with jumping there, pixel by pixel, and the drawn metal with a second reading of the recording.
 - The other pages work. `/learn/what-a-chip-is/` is the first lesson: take a chip apart, watch its wires grow, and take out a via to see what stops working. `/algorithms/placement/` explains the placer with a replay, the math and its real code. `/results/` shows everything in `bench/results.json`, `/limits/` shows [LIMITS.md](LIMITS.md), and `/about/` shows [CREDITS.md](CREDITS.md). Tests open every page in three browsers, follow every link under the final address, and compare what a page shows with where it comes from.
 - The start page shows the multiplier building itself in 3D, from its recording: gates find their places, wires grow, conflicts clear, and a signal runs to the outputs. It can be skipped, replayed and turned. Where 3D is missing, a still picture of the same chip shows. Tests compare the drawn pixels with a second reading of the recording, block 3D, take the graphics context away, and keep the size budgets. `pnpm shot:measure` measures how smoothly it plays.
+- `pnpm pictures:make` makes a moving picture for the README and a still one for link previews from the real start page. A test fails if they show another chip than the website.
 - A toy algorithm works, in `engine/src/toy/`: settling dots. It is not a chip stage. It uses the random streams, all four math functions, the hash and the event log together. Its hashes are saved too. Run `pnpm toy:show` to see its results.
 - A page shows the toy, at `/toy/`: play, pause, step, drag to any step, change the speed and the seed, all with the keyboard too. It shows the run's hash and says whether it matches the saved one. Tests drive the built page in Chromium, Firefox and WebKit, and compare playing to a random step with jumping there, pixel by pixel. They also check at several steps that the picture shows what the recording says and nothing else. To open it, run `pnpm build`, then `pnpm preview`.
 - The same engine tests pass in Node, Chromium, Firefox and WebKit, against the same saved results. Only the tests that need Node itself stay out of the browsers. [LIMITS.md](LIMITS.md) says what this does not cover, such as Safari itself. `pnpm math:compare` counts how often the built-in math functions, which the engine avoids, differ between the four. It saves the counts in `bench/results.json`, and the page reads them from there.
@@ -38,7 +39,7 @@ Nothing known.
 
 ## Next step
 
-**M1 task 14:** the GIF and the still image.
+**M1 task 15:** proof, explanation and audit.
 
 ## M1 tasks
 
@@ -55,7 +56,7 @@ Nothing known.
 - [x] 11. The other pages
 - [x] 12. Documents
 - [x] 13. The 3D opening shot
-- [ ] 14. GIF and still image
+- [x] 14. GIF and still image
 - [ ] 15. Proof, explanation, audit
 
 **M1 is finished when** all of these are true:

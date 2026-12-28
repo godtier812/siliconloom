@@ -35,6 +35,11 @@ for (const path of PATHS) {
     await expect(page).toHaveTitle(/^(SiliconLoom|.+ \| SiliconLoom)$/);
     const description = page.locator('meta[name="description"]');
     expect((await description.getAttribute("content"))!.length).toBeGreaterThan(50);
+    // The picture for link previews needs its full final address, and it has to exist.
+    const preview = await page.locator('meta[property="og:image"]').getAttribute("content");
+    expect(preview).toBe("https://godtier812.github.io/siliconloom/preview.png");
+    const answer = await page.request.get(new URL(new URL(preview!).pathname, page.url()).href);
+    expect(answer.headers()["content-type"]).toBe("image/png");
     const current = page.locator('header [aria-current="page"]');
     await expect(current).toHaveCount(PAGES.some((entry) => entry.path === path) ? 1 : 0);
     // One main title, and no level of titles left out.
