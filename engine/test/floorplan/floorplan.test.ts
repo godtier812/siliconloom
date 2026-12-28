@@ -70,11 +70,24 @@ describe.each<[string, Design]>([
   });
 });
 
-test("a chip with more ports than its gates need gets wider", () => {
-  // Reuses one gate, because only the number of ports matters here.
-  const [first] = chain(2).ports;
-  const design = { ...chain(2), ports: Array.from({ length: 40 }, () => first) };
-  const { sitesPerRow, ports } = makeFloorplan(design, factory);
-  expect(sitesPerRow).toBe(40);
-  expect(ports.map(({ at }) => (at.x - 230) / 460)).toEqual(ports.map((_, i) => i));
+test.each(["in", "out"] as const)(
+  "a chip with more ports than its gates need gets wider: 40 ports that go %s",
+  (direction) => {
+    // Reuses one port, because only the number of ports matters here.
+    const [first] = chain(2).ports;
+    const design = {
+      ...chain(2),
+      ports: Array.from({ length: 40 }, () => ({ ...first, direction })),
+    };
+    const { sitesPerRow, ports } = makeFloorplan(design, factory);
+    expect(sitesPerRow).toBe(40);
+    expect(ports.map(({ at }) => (at.x - 230) / 460)).toEqual(ports.map((_, i) => i));
+  },
+);
+
+test("a chip with one very wide gate has rows that are long enough for it", () => {
+  // None of the three real gates is this wide, so this one is made up.
+  const wide = { ...factory.cells["or2_1"], width: 20 * 460 };
+  const cells = { ...factory.cells, or2_1: wide };
+  expect(makeFloorplan(chain(2), { ...factory, cells }).sitesPerRow).toBe(20);
 });
