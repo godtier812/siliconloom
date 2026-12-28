@@ -1,11 +1,12 @@
 /** TOY PAGE: connects the replay to the controls. No chip stage is involved. */
 import { TOY_DOTS, TOY_STEPS } from "@siliconloom/engine";
 import saved from "../../../engine/test/expected/toy-results.json";
+import { drawHash } from "../player/canvas.ts";
 import { type Now, Player } from "../player/player.ts";
 import { parseSeed } from "../player/seed.ts";
 import { styled } from "../player/styled.ts";
 import { EvenTrack } from "../player/track.ts";
-import { Cloth, type Colors, drawHash, Picture } from "./draw.ts";
+import { Cloth, type Colors, Picture } from "./draw.ts";
 import { count, GROUPS, Replay } from "./replay.ts";
 
 await styled();

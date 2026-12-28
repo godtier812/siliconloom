@@ -7,6 +7,8 @@ export const WAIT = 700;
 export const STILL_TIME = 500;
 /** After a longer break, such as a hidden tab, it goes on from here instead of skipping ahead. */
 const LONGEST_FRAME = 100;
+/** A step whose slice of the timeline is smaller than this has one fixed place. */
+const SMALL_SLICE = 0.01;
 
 export class Playback {
   readonly track: Track;
@@ -47,6 +49,7 @@ export class Playback {
 
   pause(): void {
     this.#playing = false;
+    this.#settle();
   }
 
   /** Goes to a step and stops there. */
@@ -61,6 +64,17 @@ export class Playback {
     const place = Math.min(1, Math.max(0, share));
     this.jump(this.track.stepAt(place));
     this.#passed = place * this.track.duration;
+    this.#settle();
+  }
+
+  /**
+   * Puts a stopped replay on the place of its step, so that a step looks the same however it was
+   * reached. Only a step with a long part of the timeline to itself stays where it is, because a
+   * jump of the handle would be seen there.
+   */
+  #settle(): void {
+    const own = this.track.shareOf(this.#time);
+    if (Math.abs(own - this.share) < SMALL_SLICE) this.#passed = own * this.track.duration;
   }
 
   advance(milliseconds: number): void {

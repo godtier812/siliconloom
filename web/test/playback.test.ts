@@ -59,12 +59,12 @@ test("a jump lands on a whole step inside the run, and pauses", () => {
   expect(playback.time).toBe(LENGTH);
 });
 
-test("going to a place on the timeline shows the step there, and keeps the place", () => {
+test("going to a place on the timeline shows the step there", () => {
   const playback = new Playback(track);
   playback.play();
   playback.seek(0.50008); // 2500.4 steps
   expect([playback.time, playback.playing]).toEqual([2500, false]);
-  expect(playback.share).toBeCloseTo(0.50008, 12);
+  expect(playback.share).toBeCloseTo(0.5, 12); // exactly where a jump to this step would be
   playback.seek(-3);
   expect([playback.time, playback.share]).toEqual([0, 0]);
   playback.seek(3);
@@ -90,6 +90,25 @@ test("every step can be reached one by one, also where many share one moment", (
     playback.advance(1);
     expect(playback.time).toBeGreaterThanOrEqual(time);
   }
+});
+
+test("a step has the same place whether it was played, dragged or jumped to", () => {
+  const stages = [
+    { start: 0, end: 300, seconds: 5 },
+    { start: 300, end: 301, seconds: 5 },
+  ];
+  const playback = new Playback(new StageTrack(stages));
+  playback.play();
+  for (let i = 0; i < 100; i++) playback.advance(7.3);
+  playback.pause();
+  const { time, share } = playback;
+  playback.jump(time);
+  expect(playback.share).toBe(share);
+  playback.seek(share + 1e-4);
+  expect([playback.time, playback.share]).toEqual([time, share]);
+  // The second stage is one step that fills half of the timeline. There the handle stays put.
+  playback.seek(0.9);
+  expect([playback.time, playback.share]).toEqual([301, 0.9]);
 });
 
 test("after a pause it goes on from the same step", () => {

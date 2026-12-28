@@ -26,6 +26,8 @@ export interface PlayerOptions {
   readonly bigStep: number;
   /** Shows a step, and returns it in words for screen readers. */
   readonly show: (now: Now) => string;
+  /** The step for each of the keys 1 to 9, if they do anything on this page. */
+  readonly steps?: () => readonly number[];
 }
 
 export class Player {
@@ -182,7 +184,10 @@ export class Player {
         Home: onTimeline && go(0),
         End: onTimeline && go(this.#playback.track.length),
       };
-      const action = actions[event.key];
+      const numbered = /^[1-9]$/.test(event.key)
+        ? this.#options.steps?.()[Number(event.key) - 1]
+        : undefined;
+      const action = numbered === undefined ? actions[event.key] : go(numbered);
       if (!action) return;
       event.preventDefault();
       action();

@@ -114,6 +114,7 @@ html:not([data-ready]) :is(#player, .hash) {
 
 .hash {
   display: grid;
+  align-content: start;
   grid-template-columns: 144px 1fr;
   gap: 0 24px;
 }
