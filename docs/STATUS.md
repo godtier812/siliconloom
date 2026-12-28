@@ -32,11 +32,11 @@ No page shows a chip yet. To check the project, run `pnpm install --frozen-lockf
 
 ## What is broken
 
-Nothing known. One test fails on purpose until the owner saves the hashes of the new chips with `pnpm expected:update`.
+Nothing known.
 
 ## Next step
 
-**The owner decides** how the pages and the 3D scene should look, and saves the hashes of the first chips. After that, **M1 task 10:** the studio page.
+**M1 task 10:** the studio page.
 
 ## M1 tasks
 

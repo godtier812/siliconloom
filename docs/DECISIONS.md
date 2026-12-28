@@ -161,7 +161,7 @@ One entry per decision: the options, the choice and the reason. "OPEN" numbers r
 - **Options:** look A, "Thread", where the timeline is a cloth that gets woven as time passes, or look B, "Layers", where four counters show how far the dots still have to go.
 - **Choice:** look A with B's four counters. Short captions explain the cloth, the woven hash and the pink thread. Phones get thinner threads and large buttons.
 - **Reason:** the cloth fits the name, and the counters say in plain numbers what is happening. Someone new should understand the page within 10 seconds.
-- **Still open:** the colors of chip layers, which first matter in M1.
+- **Decided later:** the colors of chip layers, see D-44.
 
 ### D-25 How the page is built (OPEN-07, for the toy page only)
 
@@ -307,6 +307,18 @@ One entry per decision: the options, the choice and the reason. "OPEN" numbers r
 - **Choice:** unknown. A gate still gives 0 or 1 if its output is the same whatever its unknown inputs are. Otherwise its output is unknown too.
 - **Reason:** such a pin could read either value. An invented 0 would look like a real result.
 - **Limit:** if one unknown value reaches a gate on two ways that cancel out, the result still counts as unknown. That is careful rather than exact.
+
+### D-44 Look of the chip pages and the opening shot (OPEN-17, decided)
+
+The owner chose from still pictures of real builds on December 27, 2026.
+
+- **Options for the pages:** "Thread", where wires are threads that pass over and under each other, gates are stitched patches, and the timeline is a cloth woven from the run. Or "Plan", with exact see-through rectangles, rulers and curves, like the tools of chip designers.
+- **Choice:** Thread. It goes on from the toy page (D-24).
+- **Options for the opening shot:** "Loom", with the metal layers pulled apart and the whole chip in view. Or "City", a low flight over the chip with its layers close together.
+- **Choice:** Loom, starting low like City and then pulling back.
+- **Options for the layer colors:** blue, red, green and gold from the plan. Or blue, vermilion, gold and ice.
+- **Choice:** the second set. People with red-green color blindness can hardly tell the green and the gold of the first set apart, and its red is almost the pink of the toy page.
+- **Asked for as well:** little glow in the opening shot, so that its colors match the studio. Text and chip never overlap, also on phones. No wire covers the name of a gate.
 
 ## How unclear parts of the plan are read
 
