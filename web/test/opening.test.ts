@@ -160,6 +160,8 @@ describe("the data for the opening shot, compared with the recording", () => {
 
   test("the words name the stage, the round and the conflicts of the recording", () => {
     const say = (step: number) => model.describe(model.timeOf(step));
+    expect(model.describe(0)).toBe("An empty chip with 24 rows.");
+    expect(model.describe(-0.01)).toBe("An empty chip with 24 rows.");
     const stage = (name: string) => run.replay.stages.find((one) => one.stage === name)!;
     expect(say(stage("place").start + 200)).toBe("Every gate starts at a random place.");
     expect(say(stage("place").end - 1000)).toBe("Gates find their places.");
@@ -170,9 +172,19 @@ describe("the data for the opening shot, compared with the recording", () => {
       if (name !== "round" || values[0] === 1) continue;
       const { conflicts } = run.replay.momentAt(step);
       const left = conflicts === 1 ? "1 conflict" : `${conflicts} conflicts`;
-      expect(say(step + 40)).toBe(`Round ${values[0]} settles ${left}.`);
+      expect(say(step + 40)).toBe(`Round ${values[0]} starts with ${left}.`);
     }
-    expect(say(run.replay.length)).toBe("The finished chip: 255 × 255 = 65,025.");
+    expect(say(run.replay.length)).toBe("Finished. A simulation gives 255 × 255 = 65,025.");
+    // Every sentence stays long enough to be read, except for the short last rounds.
+    const shown = new Map<string, number>();
+    for (let time = 0; time < model.duration; time += 0.01) {
+      const words = model.describe(time);
+      shown.set(words, (shown.get(words) ?? 0) + 0.01);
+    }
+    expect([...shown.keys()]).toContain("Separate code checks the metal and finds no fault.");
+    for (const [words, seconds] of shown) {
+      if (!/^Round [345]/.test(words)) expect(seconds, words).toBeGreaterThan(0.75);
+    }
   });
 });
 

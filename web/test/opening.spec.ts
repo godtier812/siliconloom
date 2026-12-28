@@ -11,10 +11,13 @@ import { expect, type Page, test } from "playwright/test";
 import mult8 from "../../designs/mult8.json" with { type: "json" };
 import shown from "../../designs/shown.json" with { type: "json" };
 import sky130 from "../../pdk/sky130/sky130.json" with { type: "json" };
+import { endPlace } from "../src/chip/places.ts";
 import { type CameraView, project } from "../src/opening/camera.ts";
 import type { OpeningElement } from "../src/opening/show.ts";
 import { NO_3D, problems, scriptsOf } from "./open.ts";
 
+/** The end of the shot, when nothing moves any more. */
+const END = 13.4;
 const COLORS = { met1: "#2f9bff", met2: "#f4512c", met3: "#ffc24a", met4: "#c9f7ff" };
 const picture = (page: Page) => page.locator("#shot canvas");
 const stateOf = (page: Page) => page.locator("#shot");
@@ -81,8 +84,11 @@ function readTo(steps: number) {
   const { kinds, starts, values } = recording().log!;
   let metal: Metal[] = [];
   const signals = new Map<number, number>();
+  const gates: { site: number; row: number }[] = [];
   for (let i = 0; i < steps; i++) {
     const v = [...values.slice(starts[i], starts[i + 1])];
+    if (kinds[i] === 1 || kinds[i] === 3) gates[v[0]] = { site: v[1], row: v[2] };
+    if (kinds[i] === 4) [gates[v[0]], gates[v[1]]] = [gates[v[1]], gates[v[0]]];
     if (kinds[i] === 6) metal = metal.filter(({ net }) => net !== v[0]);
     if (kinds[i] === 7 || kinds[i] === 8) {
       const [net, , layer, x1, y1] = v;
@@ -107,8 +113,19 @@ function readTo(steps: number) {
     }
   }
   const conflicts = [...users].filter(([, nets]) => nets.size > 1).map(([key]) => key);
-  return { metal, conflicts, signals };
+  return { metal, conflicts, signals, gates };
 }
+
+/** The last step of a stage, read from the raw numbers of the recording. */
+function recordedEnd(stage: "place" | "route"): number {
+  const { kinds, starts, values } = recording().log!;
+  const next = { place: 3, route: 4 }[stage];
+  return [...kinds.keys()].find((i) => kinds[i] === 0 && values[starts[i]] === next)!;
+}
+const smooth = (share: number) => {
+  const s = Math.min(1, Math.max(0, share));
+  return s * s * (3 - 2 * s);
+};
 
 /** Draws the scene at a time, and gives back the color of some points, the camera and the heights. */
 async function look(page: Page, time: number, points: (view: Seen) => [number, number][]) {
@@ -180,7 +197,7 @@ test.describe("the drawing", () => {
   test.use({ viewport: { width: 1440, height: 900 }, deviceScaleFactor: 2 });
 
   // While wires are drawn, in a later round, and at the end.
-  for (const time of [5.6, 7.4, 12.5]) {
+  for (const time of [5.6, 7.4, END]) {
     test(`after ${time} seconds, it shows the metal of the recording in its color`, async ({
       page,
     }) => {
@@ -257,8 +274,192 @@ test.describe("the drawing", () => {
     });
   }
 
+  /** How bright a color is, from 0 to 255. */
+  const bright = (color: readonly number[]) => (color[0] + color[1] + color[2]) / 3;
+  /** The points around a place in the picture, a few pixels apart, so that a thin line cannot be missed. */
+  const around = ([x, y]: readonly number[], reach: number): [number, number][] =>
+    [-reach, 0, reach].flatMap((dx) =>
+      [-reach, 0, reach].map((dy): [number, number] => [x + dx, y + dy]),
+    );
+  const isInside = ([x, y, depth]: readonly number[]) =>
+    Math.abs(x) < 0.93 && Math.abs(y) < 0.93 && depth > 1;
+
+  test("before the first wire, it shows every gate at its place, and free sites are empty", async ({
+    page,
+  }) => {
+    await open(page);
+    // The exact moment at which placing ends. The gates stand still, and no wire covers them.
+    const { layout } = recording();
+    const kinds: (boolean | undefined)[] = [];
+    const { step, colors } = await look(page, 4.5, (seen) => {
+      const { gates } = readTo(seen.step);
+      const covered = new Set<string>();
+      const spots: { x: number; y: number; isGate: boolean }[] = [];
+      gates.forEach(({ site, row }, id) => {
+        const { cell } = layout.design.gates[id];
+        const wide = cell === "xor2_1" ? 7 : 5;
+        for (let k = 0; k < wide; k++) covered.add(`${row} ${site + k}`);
+        spots.push({ x: (site + wide / 2) * 460, y: (row + 0.5) * 2720, isGate: true });
+      });
+      const { rows, sitesPerRow } = layout.floorplan;
+      for (let row = 0; row < rows.length; row++) {
+        for (let site = 1; site < sitesPerRow - 1; site++) {
+          const isFree = [-1, 0, 1].every((k) => !covered.has(`${row} ${site + k}`));
+          if (isFree) spots.push({ x: (site + 0.5) * 460, y: (row + 0.5) * 2720, isGate: false });
+        }
+      }
+      // Nine points for each spot: threads cross some of them, but never all.
+      return spots.flatMap(({ x, y, isGate }) => {
+        const height = isGate ? 1.1 : 0;
+        const middle = placeIn(seen, x, y, height);
+        // Farther away, everything fades into the background.
+        if (!isInside(middle) || middle[2] > 48) return [];
+        kinds.push(isGate);
+        return [-300, 0, 300].flatMap((dx) =>
+          [-500, 0, 500].map((dy): [number, number] => {
+            const [px, py] = placeIn(seen, x + (isGate ? dx : dx / 4), y + dy, height);
+            return [px, py];
+          }),
+        );
+      });
+    });
+    expect(step).toBe(recordedEnd("place"));
+    const middles = kinds.map((_, i) => {
+      const own = colors.slice(9 * i, 9 * i + 9).map(bright);
+      return own.sort((a, b) => a - b)[3]; // not the brightest ones, which may be threads
+    });
+    const of = (isGate: boolean) => middles.filter((_, i) => kinds[i] === isGate);
+    expect(of(true).length).toBeGreaterThan(50);
+    expect(of(false).length).toBeGreaterThan(50);
+    // The top of a gate is clearly lighter than the floor. A few free sites hide behind a gate.
+    expect(of(true).filter((light) => light > 31).length / of(true).length).toBeGreaterThan(0.97);
+    expect(of(false).filter((light) => light < 31).length / of(false).length).toBeGreaterThan(0.75);
+  });
+
+  test("before the first wire, a loose thread joins the pins of every connection", async ({
+    page,
+  }) => {
+    await open(page);
+    const { layout } = recording();
+    const { design, floorplan } = layout;
+    let count = 0;
+    const { colors } = await look(page, 4.5, (seen) => {
+      const { gates } = readTo(seen.step);
+      const moment = {
+        site: Int32Array.from(gates, ({ site }) => site),
+        row: Int32Array.from(gates, ({ row }) => row),
+      };
+      const tops = design.nets.flatMap(({ driver, sinks }) =>
+        sinks.flatMap((sink) => {
+          const [a, b] = [driver, sink].map((end) => endPlace(layout, moment, end)!);
+          // The highest point of the arc, as the shader has it.
+          const long = Math.hypot(a.x - b.x, a.y - b.y) / 1000;
+          const height = 1.1 + Math.min(7, 0.5 + 0.13 * long);
+          const top = placeIn(seen, (a.x + b.x) / 2, (a.y + b.y) / 2, height);
+          return isInside(top) ? [top] : [];
+        }),
+      );
+      count = tops.length;
+      return tops.flatMap((top) => around(top, 0.0011));
+    });
+    expect(floorplan.rows).toHaveLength(24);
+    expect(count).toBeGreaterThan(250);
+    const lit = Array.from({ length: count }, (_, i) =>
+      Math.max(...colors.slice(9 * i, 9 * i + 9).map(bright)),
+    );
+    expect(lit.filter((light) => light > 62).length / count).toBeGreaterThan(0.93);
+  });
+
+  test("at the end, it shows the vias, the ports and nothing loose", async ({ page }) => {
+    await open(page);
+    const { ports } = recording().layout.floorplan;
+    let vias = 0;
+    const { colors } = await look(page, END, (seen) => {
+      const { metal } = readTo(seen.step);
+      const wires = metal.filter(({ isVia }) => !isVia);
+      /** Whether a wire above lies close to the line of sight. */
+      const isCovered = (at: readonly number[], layer: number) =>
+        wires.some((wire) => {
+          if (wire.layer < layer) return false;
+          const height = seen.heights[wire.layer] + 0.07;
+          const [a, b] = [
+            placeIn(seen, wire.x1, wire.y1, height),
+            placeIn(seen, wire.x2, wire.y2, height),
+          ];
+          const [dx, dy] = [b[0] - a[0], b[1] - a[1]];
+          const long = dx * dx + dy * dy;
+          const share = long === 0 ? 0 : ((at[0] - a[0]) * dx + (at[1] - a[1]) * dy) / long;
+          const on = Math.min(1, Math.max(0, share));
+          return Math.hypot(at[0] - a[0] - on * dx, at[1] - a[1] - on * dy) < 0.012;
+        });
+      // The middle of every via between met1 and met2 that nothing covers.
+      const posts = metal
+        .filter(({ isVia, layer }) => isVia && layer === 1)
+        .map(({ x1, y1 }) => placeIn(seen, x1, y1, (seen.heights[1] + seen.heights[2]) / 2))
+        .filter((at) => isInside(at) && !isCovered(at, 1));
+      vias = posts.length;
+      return [
+        ...posts.flatMap((at) => around(at, 0.0011)),
+        ...ports.flatMap(({ at }) => {
+          const [x, y] = placeIn(seen, at.x, at.y, seen.heights[2] + 0.21);
+          return around([x, y], 0.0011);
+        }),
+      ];
+    });
+    const light = Array.from({ length: vias + ports.length }, (_, i) =>
+      Math.max(...colors.slice(9 * i, 9 * i + 9).map(bright)),
+    );
+    expect(vias).toBeGreaterThan(80);
+    // Vias are gray threads. Without them, one would see the dark floor and the gates.
+    const seen = light.slice(0, vias).filter((one) => one > 66).length;
+    expect(seen / vias).toBeGreaterThan(0.9);
+    // The ports are the lightest things in the picture.
+    expect(light.slice(vias).filter((one) => one > 190)).toHaveLength(ports.length);
+  });
+
+  test("while nets share places, a white diamond marks every one of them", async ({ page }) => {
+    await open(page);
+    let layers: number[] = [];
+    // Just before the end of the first round, when there are the most conflicts.
+    const { colors } = await look(page, 6.5, (seen) => {
+      // Those that are a moment old. New ones are still larger.
+      const older = new Set(readTo(seen.step - 500).conflicts);
+      const places = readTo(seen.step)
+        .conflicts.filter((key) => older.has(key))
+        .map((key) => key.split(" ").map(Number));
+      const { view } = seen;
+      const closeness = 1 - smooth((view.position[1] - 14) / 26);
+      const size = 0.55 + closeness * (0.3 - 0.55);
+      const edges = places.flatMap(([layer, x, y]) => {
+        const height = seen.heights[layer] + 0.3;
+        const corners = [
+          [1, 1],
+          [1, -1],
+          [-1, 1],
+          [-1, -1],
+        ].map(([dx, dy]) => placeIn(seen, x + dx * 405 * size, y + dy * 405 * size, height));
+        return corners.every(isInside) ? [{ layer, corners }] : [];
+      });
+      layers = edges.map(({ layer }) => layer);
+      return edges.flatMap(({ corners }) => corners.flatMap(([x, y]) => around([x, y], 0.0008)));
+    });
+    const marked = layers.map((_, i) => {
+      const edges = [0, 1, 2, 3].map((k) => {
+        const own = colors.slice(36 * i + 9 * k, 36 * i + 9 * k + 9);
+        return Math.max(...own.map((color) => Math.min(...color)));
+      });
+      return edges.filter((white) => white > 175).length >= 2;
+    });
+    // On each layer. Wires of a higher one may hide a part of a diamond.
+    for (const layer of [1, 2]) {
+      const own = marked.filter((_, i) => layers[i] === layer);
+      expect(own.length, `met${layer}`).toBeGreaterThan(8);
+      expect(own.filter(Boolean).length / own.length, `met${layer}`).toBeGreaterThan(0.6);
+    }
+  });
+
   // In a later round, when many wires have been ripped up, and at the end.
-  for (const time of [6.1, 7.9, 12.5]) {
+  for (const time of [6.1, 7.9, END]) {
     test(`after ${time} seconds, it shows no metal that the recording does not have`, async ({
       page,
     }) => {
@@ -355,7 +556,7 @@ test.describe("the drawing", () => {
     const places = long.flatMap((wire) =>
       Array.from({ length: 60 }, (_, k) => ({ wire, share: (k + 0.5) / 60 })),
     );
-    const { colors } = await look(page, 12.5, (seen) =>
+    const { colors } = await look(page, END, (seen) =>
       places.map(({ wire: { x1, y1, x2, y2, layer }, share }) => {
         const [x, y] = placeIn(
           seen,
@@ -387,7 +588,7 @@ test.describe("the drawing", () => {
       return !isVia && layer === 2 && Math.abs(y2 - y1) > 4000;
     });
     // After the last change, and before the lights go out.
-    const { colors, step } = await look(page, 11.5, (seen) =>
+    const { colors, step } = await look(page, 12.4, (seen) =>
       top.map(({ x1, y1, y2 }) => {
         const [x, y] = placeIn(seen, x1, (y1 + y2) / 2, seen.heights[2] + 0.07);
         return [x, y];
@@ -422,7 +623,7 @@ test("it plays by itself, says what happens, and can be skipped and replayed", a
   await expect.poll(() => timeNow(page)).toBeGreaterThan(first + 0.3);
   await page.getByRole("button", { name: "Skip" }).click();
   await expect(stateOf(page)).toHaveAttribute("data-state", "done");
-  await expect(page.locator("#now")).toHaveText("The finished chip: 255 × 255 = 65,025.");
+  await expect(page.locator("#now")).toHaveText("Finished. A simulation gives 255 × 255 = 65,025.");
   const end = await timeNow(page);
   await page.waitForTimeout(200);
   expect(await timeNow(page)).toBe(end); // nothing moves any more
@@ -493,7 +694,7 @@ test("the words and the chip never overlap, on any screen", async ({ page }) => 
     [340, 600],
   ]) {
     await page.setViewportSize({ width, height });
-    for (const time of [2, 6, 12.5]) {
+    for (const time of [2, 6, END]) {
       await seek(page, time);
       const chipBox = (await picture(page).boundingBox())!;
       for (const words of [
@@ -522,7 +723,7 @@ test.describe("with reduced motion", () => {
   test("it shows the finished chip, and plays only by choice", async ({ page }) => {
     await open(page);
     await expect(stateOf(page)).toHaveAttribute("data-state", "done");
-    await expect(page.locator("#now")).toContainText("The finished chip");
+    await expect(page.locator("#now")).toContainText("Finished.");
     await page.waitForTimeout(300);
     await expect(stateOf(page)).toHaveAttribute("data-state", "done");
     await page.getByRole("button", { name: "Replay" }).click();
@@ -610,6 +811,38 @@ test("the published script keeps the notice of Three.js, and its license can be 
   const link = page.locator("footer a", { hasText: "Three.js license" });
   const answer = await page.request.get((await link.getAttribute("href"))!);
   expect(await answer.text()).toContain("The MIT License");
+});
+
+test("if the graphics card drops the picture while it plays, no empty picture comes back", async ({
+  page,
+}) => {
+  await page.clock.install();
+  await open(page);
+  await page.clock.runFor(500);
+  await page.evaluate(() => {
+    const gl = document.querySelector<HTMLCanvasElement>("#shot canvas")!.getContext("webgl2")!;
+    const tool = gl.getExtension("WEBGL_lose_context")!;
+    (window as unknown as { tool: typeof tool }).tool = tool;
+    tool.loseContext();
+  });
+  await expect(stateOf(page)).toHaveAttribute("data-state", "flat");
+  // Longer than the whole shot takes. The still picture has to stay.
+  await page.clock.runFor(20_000);
+  await expect(stateOf(page)).toHaveAttribute("data-state", "flat");
+  // Nor may anything else bring the dead picture back.
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.waitForTimeout(200); // the page hears about it with its next picture
+  await page.emulateMedia({ reducedMotion: "no-preference" });
+  await expect(stateOf(page)).toHaveAttribute("data-state", "flat");
+  await expect(page.locator("#shot .still")).toBeVisible();
+  await expect(picture(page)).toBeHidden();
+  await page.evaluate(() => {
+    (window as unknown as { tool: { restoreContext(): void } }).tool.restoreContext();
+  });
+  // Less motion was asked for in between, so it shows the finished chip now.
+  await expect(stateOf(page)).toHaveAttribute("data-state", "done");
+  await expect(picture(page)).toBeVisible();
+  problems.set(page, []); // a browser may write the loss into its console
 });
 
 // --- Budgets, in bytes after compression

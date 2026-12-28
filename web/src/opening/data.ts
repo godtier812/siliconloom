@@ -66,6 +66,8 @@ export interface OpeningData {
   readonly conflicts: readonly Conflict[];
   /** The step in which each routing round starts, and how many conflicts it has to settle. */
   readonly rounds: readonly { readonly step: number; readonly conflicts: number }[];
+  /** How many checks of the finished metal failed. */
+  readonly failed: number;
   readonly signals: readonly Signal[];
   /** The steps in which numbers arrive at the inputs, and those numbers. */
   readonly inputs: readonly { readonly step: number; readonly numbers: Numbers }[];
@@ -181,6 +183,7 @@ export function openingData(run: ChipRun, seed: number, inputs: readonly Numbers
     pieces,
     conflicts: conflicts.spans,
     rounds,
+    failed: chip.checks.filter(({ status }) => status === "failed").length,
     signals,
     inputs: arrivals,
     outputs: design.ports.filter(({ direction }) => direction === "out").map(({ net }) => net),

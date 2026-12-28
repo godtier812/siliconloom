@@ -11,7 +11,8 @@ const SECONDS = {
   puts: 0.9,
   place: 2.7,
   route: 4.2,
-  check: 0.2,
+  /** Nothing moves while the metal is checked, but there has to be time to read about it. */
+  check: 1.1,
   /** The first numbers arrive, then one bit changes. */
   signals: [0.9, 1.4],
   /** The camera comes to rest. */
@@ -230,8 +231,9 @@ export class OpeningModel {
   /** One sentence about what is happening. */
   describe(time: number): string {
     const step = this.stepAt(time);
-    const { stages, rows, samples, rounds, inputs } = this.data;
-    const { stage } = stages.findLast(({ start }) => start < step) ?? stages[0];
+    const { stages, rows, samples, rounds, inputs, failed } = this.data;
+    // A stage begins when the one before it is over, also if its own first change comes later.
+    const { stage } = stages.findLast(({ start }) => this.timeOf(start) <= time) ?? stages[0];
     switch (stage) {
       case "place":
         return step <= samples[0].step
@@ -244,10 +246,10 @@ export class OpeningModel {
         );
         if (round === 0) return "Wires grow, net by net. Round 1.";
         const { conflicts } = rounds[round];
-        return `Round ${round + 1} settles ${conflicts} ${conflicts === 1 ? "conflict" : "conflicts"}.`;
+        return `Round ${round + 1} starts with ${conflicts} ${conflicts === 1 ? "conflict" : "conflicts"}.`;
       }
       case "check":
-        return "Separate code checks the metal.";
+        return `Separate code checks the metal and finds ${failed === 0 ? "no fault" : "faults"}.`;
       case "signals": {
         const set = Math.max(
           0,
@@ -255,7 +257,7 @@ export class OpeningModel {
         );
         const sum = product(inputs[set].numbers);
         if (step === stages.at(-1)!.end) {
-          return `The finished chip: ${sum} = ${this.readsAt(time)!.toLocaleString("en-US")}.`;
+          return `Finished. A simulation gives ${sum} = ${this.readsAt(time)!.toLocaleString("en-US")}.`;
         }
         return set === 0 ? `Two numbers arrive: ${sum}.` : `One bit changes: ${sum}.`;
       }

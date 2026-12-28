@@ -84,7 +84,7 @@ export async function startShow(
   }
 
   const run = (at: number) => {
-    const took = at - before;
+    const took = Math.max(0, at - before); // the first picture may carry a time before the start
     before = at;
     time = Math.min(model.duration, time + Math.min(took / 1000, LONGEST_FRAME));
     times.push(took);
@@ -102,7 +102,7 @@ export async function startShow(
   };
   /** Only draws while something moves and somebody can see it. */
   function wake(): void {
-    if (frame !== 0 || !isPlaying || !isSeen) return;
+    if (frame !== 0 || !isPlaying || !isSeen || isLost) return;
     before = performance.now();
     times = [];
     frame = requestAnimationFrame(run);
@@ -120,6 +120,7 @@ export async function startShow(
   }
   /** The state of the page around the picture. */
   function show(): void {
+    if (isLost) return; // the still picture stays until the graphics card is back
     root.dataset["state"] = time < model.duration ? "playing" : "done";
     button.hidden = false;
     button.textContent = isPlaying ? "Skip" : "Replay";
@@ -177,12 +178,15 @@ export async function startShow(
   canvas.addEventListener("webglcontextlost", (event) => {
     event.preventDefault(); // or the browser would never give it back
     isLost = true;
+    cancelAnimationFrame(frame);
+    frame = 0;
     root.dataset["state"] = "flat";
   });
   canvas.addEventListener("webglcontextrestored", () => {
     isLost = false;
     show();
     resize();
+    wake(); // it goes on from where it stopped
   });
   lessMotion.addEventListener("change", () => {
     if (lessMotion.matches && isPlaying) stop();
