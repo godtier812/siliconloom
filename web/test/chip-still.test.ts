@@ -69,6 +69,21 @@ test.each([
   },
 );
 
+test("every layer is drawn, from the lowest to the highest", () => {
+  const chip = buildChip({ design: adder4, factory: sky130, seed: 4 });
+  const svg = stillOf(chip, "t", "");
+  const drawn = [...svg.matchAll(/<g class="(met\d)">(.*?)<\/g>/g)];
+  expect(drawn.map(([, layer]) => layer)).toEqual([...LAYERS]);
+  for (const [, layer, uses] of drawn) {
+    for (const look of ["edge", "thread", "twist"]) {
+      expect(uses).toContain(`<use href="#t-${layer}" class="${look}"/>`);
+    }
+    for (const look of ["knot-edge", "knot", "knot-core"]) {
+      expect(uses).toContain(`<use href="#t-${layer}-knots" class="${look}"/>`);
+    }
+  }
+});
+
 test("two pictures on one page do not share names, and the label is safe to write into a page", () => {
   const chip = buildChip({ design: adder4, factory: sky130, seed: 1 });
   const [one, other] = [stillOf(chip, "one", 'a "b" <c>'), stillOf(chip, "other", "")];

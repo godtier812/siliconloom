@@ -2,10 +2,10 @@
 import { inputBits } from "@siliconloom/engine";
 import { expect, type Page, test } from "playwright/test";
 import { frameFor } from "../src/chip/draw.ts";
-import { plugsOf, withoutPlug } from "../src/learn/lesson.ts";
-import { chipFor, playedTo, stageOf } from "./chip-played.ts";
+import { crossings, plugsOf, withoutPlug } from "../src/learn/lesson.ts";
+import { chipFor, playedTo, stageOf, wireSteps } from "./chip-played.ts";
 import { openPage, problems } from "./open.ts";
-import { countColor } from "./pixels.ts";
+import { colorsAt, countColor } from "./pixels.ts";
 
 const PATH = "learn/what-a-chip-is/";
 const { layout } = chipFor(1);
@@ -21,6 +21,9 @@ test("1. guess: the layers have one color until someone guesses", async ({ page 
   await openPage(page, PATH);
   expect(await seen(page, "--met1")).toBe(0);
   expect(await seen(page, "--met2")).toBe(0);
+  await expect(page.locator("#guess")).toContainText(
+    `In ${crossings(layout)} places, two wires cross.`,
+  );
   for (const [guess, answer] of [
     ["1", "One layer would not do"],
     ["2", "Right, two."],
@@ -30,12 +33,10 @@ test("1. guess: the layers have one color until someone guesses", async ({ page 
     const button = page.getByRole("button", { name: guess, exact: true });
     await button.click();
     await expect(button).toHaveAttribute("aria-pressed", "true");
-    await expect(page.locator('#guess [role="status"]')).toContainText(answer);
-    const visible = await page
-      .locator('#guess [role="status"] p')
-      .filter({ visible: true })
-      .count();
-    expect(visible).toBe(1);
+    // Only the answer to this guess shows.
+    const shown = page.locator('#guess [role="status"] p').filter({ visible: true });
+    await expect(shown).toHaveCount(1);
+    await expect(shown).toContainText(answer);
   }
   expect(await seen(page, "--met1")).toBeGreaterThan(500);
   expect(await seen(page, "--met2")).toBeGreaterThan(500);
@@ -100,6 +101,20 @@ test("3. watch: it replays the real routing, up to the finished chip", async ({ 
   await expect(page.locator("#routing")).toHaveText(
     /^Routing round \d is over, without a conflict\.$/,
   );
+  // The picture keeps up with the words: a wire shows from the very step that draws it.
+  const { width, height } = (await page.locator("#picture").boundingBox())!;
+  const { left, bottom, scale } = frameFor(layout.floorplan.core, width, height);
+  for (const wire of wireSteps(1).slice(0, 4)) {
+    const place = [left + scale * wire.x, bottom - scale * wire.y] as const;
+    const at = wire.step - (first - 1);
+    await slider.fill(String(at - 1));
+    const [before] = await colorsAt(page, "#picture", [place]);
+    await slider.fill(String(at));
+    const [after] = await colorsAt(page, "#picture", [place]);
+    expect(after, `step ${wire.step}`).not.toEqual(before);
+    expect(after[0]).toBeGreaterThan(after[2]); // more red than blue: a wire on met2
+  }
+  await slider.fill(String(last - first + 1));
   // Play starts again from the empty chip and runs to the end by itself.
   await page.getByRole("button", { name: "Watch again" }).click();
   await expect(page.getByRole("button", { name: "Pause" })).toBeVisible();
@@ -205,6 +220,46 @@ for (const [name, size] of [
     await expect(page.locator("#reads")).toHaveText("The outputs read 16.");
   });
 }
+
+test("5. break it: a click takes the closest via, and one far from all of them does nothing", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await openPage(page, `${PATH}#break`);
+  const picture = page.locator("#picture");
+  const { width, height } = (await picture.boundingBox())!;
+  const { left, bottom, scale } = frameFor(layout.floorplan.core, width, height);
+  const place = ({ x, y }: { x: number; y: number }) => ({
+    x: left + scale * x,
+    y: bottom - scale * y,
+  });
+  const apart = (a: { x: number; y: number }, b: { x: number; y: number }) =>
+    Math.hypot(place(a).x - place(b).x, place(a).y - place(b).y);
+  // Two vias of different nets, so close that both could be meant.
+  const [one, other] = plugs
+    .flatMap((a) => plugs.map((b) => [a, b] as const))
+    .find(([a, b]) => a.net !== b.net && apart(a.at, b.at) > 5 && apart(a.at, b.at) < 15.5)!;
+  for (const plug of [one, other]) {
+    await picture.click({ position: place(plug.at) });
+    const { name } = layout.design.nets[plug.net];
+    await expect(page.locator("#cut")).toContainText(`net ${name}`);
+  }
+  await page.getByRole("button", { name: "Put it back" }).click();
+  // A place that is just too far away from all vias.
+  const { x2, y2 } = layout.floorplan.core;
+  const spots = Array.from({ length: 900 }, (_, k) => ({
+    x: ((k % 30) + 0.5) * (x2 / 30),
+    y: (Math.floor(k / 30) + 0.5) * (y2 / 30),
+  }));
+  const far = (spot: { x: number; y: number }) =>
+    Math.min(...plugs.map(({ at }) => apart(at, spot)));
+  const empty = spots
+    .filter((spot) => far(spot) > 22)
+    .reduce((best, spot) => (far(spot) < far(best) ? spot : best));
+  expect(far(empty)).toBeLessThan(30);
+  await picture.click({ position: place(empty) });
+  await expect(page.locator("#cut")).toHaveText("The chip is whole.");
+});
 
 test("5. break it: other numbers give other sums", async ({ page }) => {
   await openPage(page, `${PATH}#break`);

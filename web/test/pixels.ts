@@ -18,3 +18,22 @@ export function countColor(page: Page, selector: string, name: string): Promise<
     [selector, name] as const,
   );
 }
+
+/** The colors of some points of a canvas, as red, green and blue. Places are in units of the layout. */
+export function colorsAt(
+  page: Page,
+  selector: string,
+  places: readonly (readonly [x: number, y: number])[],
+): Promise<number[][]> {
+  return page.evaluate(
+    ([selector, places]) => {
+      const canvas = document.querySelector<HTMLCanvasElement>(selector)!;
+      const context = canvas.getContext("2d")!;
+      const density = canvas.width / canvas.clientWidth;
+      return places.map(([x, y]) => [
+        ...context.getImageData(Math.floor(x * density), Math.floor(y * density), 1, 1).data,
+      ]);
+    },
+    [selector, places] as const,
+  );
+}

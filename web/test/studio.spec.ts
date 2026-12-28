@@ -4,8 +4,17 @@ import saved from "../../engine/test/expected/chip-results.json" with { type: "j
 import { frameFor, nameBoxes } from "../src/chip/draw.ts";
 import { nameSpots } from "../src/chip/names.ts";
 import { ChipRun } from "../src/chip/run.ts";
-import { chipFor, conflictsOf, lengthsOf, playedTo, type Played, stageOf } from "./chip-played.ts";
+import {
+  chipFor,
+  conflictsOf,
+  lengthsOf,
+  playedTo,
+  type Played,
+  stageOf,
+  wireSteps,
+} from "./chip-played.ts";
 import { openPage, problems } from "./open.ts";
+import { colorsAt } from "./pixels.ts";
 
 const write = (number: number) => number.toLocaleString("en-US");
 const um = (nm: number) => (nm / 1000).toFixed(1);
@@ -15,6 +24,12 @@ const lastStep = (seed: number) => chipFor(seed).log!.eventCount;
 const random = (from: number, to: number) => from + Math.floor(Math.random() * (to - from + 1));
 
 const open = (page: Page) => openPage(page, "studio/");
+
+/** The place in the picture of a point on the chip, with the page's own scale. */
+async function placeOf(page: Page, seed: number, at: { x: number; y: number }) {
+  const { x, y } = await frameOf(page, seed);
+  return [x(at.x), y(at.y)] as const;
+}
 
 /** Opens the page and stops the first replay, which starts by itself. */
 async function openPaused(page: Page): Promise<void> {
@@ -250,6 +265,64 @@ async function frameOf(page: Page, seed: number) {
   const y = (nm: number) => frame.bottom - frame.scale * nm;
   return { frame, x, y };
 }
+
+test("a wire shows from the very step that draws it", async ({ page }) => {
+  await openPaused(page);
+  const steps = wireSteps(1).slice(0, 8);
+  expect(steps).toHaveLength(8);
+  // Red as met2, or light as the core of the newest wire.
+  const isWire = ([red, , blue]: number[]) => red > 110 && (red - blue > 50 || blue > 150);
+  let atOnce = 0;
+  for (const wire of steps) {
+    const place = await placeOf(page, 1, wire);
+    await jumpTo(page, 1, wire.step - 1);
+    const [before] = await colorsAt(page, "#picture", [place]);
+    expect(isWire(before), `step ${wire.step - 1}`).toBe(false);
+    await page.keyboard.press("ArrowRight");
+    const [after] = await colorsAt(page, "#picture", [place]);
+    if (isWire(after)) atOnce++;
+  }
+  // The name of a gate may cover one or two of them.
+  expect(atOnce).toBeGreaterThanOrEqual(6);
+});
+
+test("a white diamond surrounds every place that several nets want, and nothing else", async ({
+  page,
+}) => {
+  await openPaused(page);
+  const { first, last } = stageOf(1, "route");
+  const steps = Array.from({ length: last - first + 1 }, (_, i) => first + i);
+  const count = (step: number) => conflictsOf(playedTo(1, step)).length;
+  const most = steps.reduce((best, step) => (count(step) > count(best) ? step : best));
+  await jumpTo(page, 1, most);
+  const conflicts = conflictsOf(playedTo(1, most)).map((key) => key.split(" ").map(Number));
+  expect(conflicts.length).toBeGreaterThan(3);
+  const { frame, x, y } = await frameOf(page, 1);
+  const reach = Math.max(6, frame.scale * 520);
+  const corners = conflicts.map(([, cx, cy]) =>
+    [-1, 1].flatMap((way) => [
+      [x(cx) + (way * reach) / 2, y(cy) + reach / 2] as const,
+      [x(cx) + (way * reach) / 2, y(cy) - reach / 2] as const,
+    ]),
+  );
+  let whites = 0;
+  for (const edges of corners) {
+    const colors = await colorsAt(page, "#picture", edges);
+    // The name of a gate may cover half of a diamond, but never all of it.
+    const white = colors.filter((color) => Math.min(...color.slice(0, 3)) > 200).length;
+    expect(white).toBeGreaterThanOrEqual(2);
+    whites += white;
+  }
+  expect(whites).toBeGreaterThan(3.2 * conflicts.length);
+  // Without a conflict, there is no white inside the chip at all.
+  await jumpTo(page, 1, last);
+  expect(count(last)).toBe(0);
+  const { map, width, density } = await colorMap(page);
+  const [top, bottom] = [y(chipFor(1).layout.floorplan.core.y2), y(0)].map((at) =>
+    Math.round(at * density),
+  );
+  expect(map.slice(top * width, bottom * width).includes("w")).toBe(false);
+});
 
 /** The drawn width of a wire on met1 to met4, and the radius of a knot, in pixels. */
 const widthOf = (layer: number, scale: number) => scale * (layer <= 2 ? 140 : 300);

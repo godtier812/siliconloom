@@ -244,6 +244,94 @@ test.describe("the drawing", () => {
     });
   }
 
+  // In a later round, when many wires have been ripped up, and at the end.
+  for (const time of [6.1, 7.9, 12.5]) {
+    test(`after ${time} seconds, it shows no metal that the recording does not have`, async ({
+      page,
+    }) => {
+      test.slow();
+      await open(page);
+      const { width, height, map, ...seen } = await page.evaluate((to) => {
+        const root = document.querySelector<OpeningElement>("#shot")!;
+        const { scene, model } = root.opening!;
+        root.opening!.seek(to);
+        const source = root.querySelector("canvas")!;
+        const copy = document.createElement("canvas");
+        [copy.width, copy.height] = [source.width, source.height];
+        const context = copy.getContext("2d", { willReadFrequently: true })!;
+        context.drawImage(source, 0, 0);
+        const { data } = context.getImageData(0, 0, copy.width, copy.height);
+        // Only pixels with a strong color matter. The others stay dots, which keeps the text short to read.
+        let colors = "";
+        for (let i = 0; i < data.length; i += 4) {
+          const [r, g, b] = [data[i], data[i + 1], data[i + 2]];
+          const [low, high] = [Math.min(r, g, b), Math.max(r, g, b)];
+          const isStrong = high > 60 && (high - low) / high > 0.6;
+          colors += !isStrong ? "." : b === high ? "1" : (g - low) / (high - low) > 0.4 ? "3" : "2";
+        }
+        return {
+          width: copy.width,
+          height: copy.height,
+          map: colors,
+          view: scene.viewAt(to),
+          heights: [0, ...scene.heightsAt(to)],
+          aspect: scene.aspect,
+          step: model.stepAt(to),
+        };
+      }, time);
+
+      // Where metal may be, on a fine grid for each layer. Wires that were just ripped up fade for a moment.
+      const CELL = 100;
+      const [columns, rows] = [Math.ceil(63_020 / CELL) + 20, Math.ceil(HEIGHT / CELL) + 20];
+      const allowed = Array.from({ length: 5 }, () => new Uint8Array(columns * rows));
+      const recent = [seen.step, seen.step - 100, seen.step - 200].flatMap((s) => readTo(s).metal);
+      for (const { layer, isVia, x1, y1, x2, y2 } of recent) {
+        if (isVia) continue;
+        const reach = 520;
+        for (let x = Math.min(x1, x2) - reach; x <= Math.max(x1, x2) + reach; x += CELL) {
+          for (let y = Math.min(y1, y2) - reach; y <= Math.max(y1, y2) + reach; y += CELL) {
+            const [column, row] = [Math.floor(x / CELL) + 10, Math.floor(y / CELL) + 10];
+            if (column >= 0 && column < columns && row >= 0 && row < rows) {
+              allowed[layer][row * columns + column] = 1;
+            }
+          }
+        }
+      }
+      /** Follows the line of sight of a pixel down to a layer. This is `project` the other way round. */
+      const { position, target, angle } = seen.view;
+      const way = target.map((part, k) => part - position[k]);
+      const long = Math.hypot(...way);
+      const forward = way.map((part) => part / long);
+      const flat = Math.hypot(forward[0], forward[2]);
+      const right = [-forward[2] / flat, 0, forward[0] / flat];
+      const up = [
+        -right[2] * forward[1],
+        right[2] * forward[0] - right[0] * forward[2],
+        right[0] * forward[1],
+      ];
+      const half = Math.tan((angle * Math.PI) / 360);
+      let [strong, extra] = [0, 0];
+      for (let i = 0; i < map.length; i++) {
+        const layer = Number(map[i]);
+        if (!(layer >= 1)) continue;
+        strong++;
+        const across = (((i % width) + 0.5) / width) * 2 - 1;
+        const above = 1 - ((Math.floor(i / width) + 0.5) / height) * 2;
+        const ray = forward.map(
+          (part, k) => part + right[k] * across * half * seen.aspect + up[k] * above * half,
+        );
+        const far = (seen.heights[layer] - position[1]) / ray[1];
+        const [x, z] = [position[0] + far * ray[0], position[2] + far * ray[2]];
+        const column = Math.floor((x * 1000) / CELL) + 10;
+        const row = Math.floor((HEIGHT - z * 1000) / CELL) + 10;
+        const isInside = column >= 0 && column < columns && row >= 0 && row < rows;
+        if (!isInside || allowed[layer][row * columns + column] === 0) extra++;
+      }
+      expect(strong).toBeGreaterThan(20_000);
+      expect(extra / strong, `${extra} of ${strong} pixels`).toBeLessThan(0.002);
+    });
+  }
+
   test("at the end, the upper side of a wire has exactly the color of the style sheet", async ({
     page,
   }) => {

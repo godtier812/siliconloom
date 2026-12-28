@@ -121,6 +121,36 @@ export function conflictsOf({ pieces }: Played): string[] {
   return [...users].filter(([, nets]) => nets.size > 1).map(([key]) => key);
 }
 
+/**
+ * Some steps that draw a long upright wire on met2, with the middle of that wire. In this chip nothing lies
+ * above met2, so the wire has to show there from that step on, and not before.
+ */
+export function wireSteps(seed: number): { step: number; x: number; y: number }[] {
+  const { kinds, starts, values } = chipFor(seed).log!;
+  return [...kinds.keys()].flatMap((i) => {
+    if (kinds[i] !== 7) return [];
+    const [, , layer, x1, y1, x2, y2] = values.slice(starts[i], starts[i + 1]);
+    if (layer !== 2 || Math.abs(y2 - y1) < 3000) return [];
+    const at = { x: (x1 + x2) / 2, y: (y1 + y2) / 2 };
+    // Not where another wire of met2 lies already, or a via, or the sign for a conflict.
+    const state = playedTo(seed, i);
+    const isNear = (x: number, low: number, high: number) =>
+      Math.abs(x - at.x) < 800 && low - 900 < at.y && high + 900 > at.y;
+    const isTaken =
+      state.pieces.some(
+        (piece) =>
+          (piece.isVia ? piece.layer === 1 : piece.layer === 2) &&
+          Math.abs(piece.x1 - at.x) < 300 &&
+          isNear(piece.x1, Math.min(piece.y1, piece.y2), Math.max(piece.y1, piece.y2)),
+      ) ||
+      [...conflictsOf(state), ...conflictsOf(playedTo(seed, i + 1))].some((key) => {
+        const [, x, y] = key.split(" ").map(Number);
+        return isNear(x, y, y);
+      });
+    return isTaken ? [] : [{ step: i + 1, ...at }];
+  });
+}
+
 /** The first step of a stage, which announces it, and its last step. */
 export function stageOf(seed: number, stage: Played["stage"]): { first: number; last: number } {
   const { kinds, starts, values } = chipFor(seed).log!;
