@@ -361,7 +361,6 @@ function start(chip: ChipResult): void {
 }
 
 new Builder().build(1, {
-  onStage: () => undefined,
   onDone: ({ chip }) => {
     start(chip);
   },

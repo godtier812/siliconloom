@@ -3,6 +3,7 @@ import { expect, type Page, test } from "playwright/test";
 import saved from "../../engine/test/expected/chip-results.json" with { type: "json" };
 import { frameFor, nameBoxes } from "../src/chip/draw.ts";
 import { nameSpots } from "../src/chip/names.ts";
+import { endPlace } from "../src/chip/places.ts";
 import { ChipRun } from "../src/chip/run.ts";
 import {
   chipFor,
@@ -313,6 +314,141 @@ async function frameOf(page: Page, seed: number) {
   const y = (nm: number) => frame.bottom - frame.scale * nm;
   return { frame, x, y };
 }
+
+test("before the first wire, gates lie at their places and loose threads join their pins", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 1600, height: 1200 });
+  await openPaused(page);
+  const { layout } = chipFor(1);
+  const { design, floorplan } = layout;
+  const { frame, x, y } = await frameOf(page, 1);
+  const { last } = stageOf(1, "place");
+  await jumpTo(page, 1, last);
+  const { gates } = playedTo(1, last);
+  const bright = (color: number[]) => (color[0] + color[1] + color[2]) / 3;
+
+  // Nine points inside each gate, and on free sites. Threads cross some of them, but never most.
+  const covered = new Set<string>();
+  const spots: { x: number; y: number; isGate: boolean }[] = [];
+  gates.forEach(({ site, row }, id) => {
+    const wide = design.gates[id].cell === "xor2_1" ? 7 : 5;
+    for (let k = 0; k < wide; k++) covered.add(`${row} ${site + k}`);
+    spots.push({ x: (site + wide / 2) * 460, y: (row + 0.5) * 2720, isGate: true });
+  });
+  for (let row = 0; row < floorplan.rows.length; row++) {
+    for (let site = 1; site < floorplan.sitesPerRow - 1; site++) {
+      if ([-1, 0, 1].some((k) => covered.has(`${row} ${site + k}`))) continue;
+      spots.push({ x: (site + 0.5) * 460, y: (row + 0.5) * 2720, isGate: false });
+    }
+  }
+  const points = spots.flatMap((spot) =>
+    [-1, 0, 1].flatMap((dx) =>
+      [-1, 0, 1].map((dy) => {
+        const across = dx * (spot.isGate ? 700 : 150);
+        return [x(spot.x + across), y(spot.y + dy * 500)] as const;
+      }),
+    ),
+  );
+  const colors = await colorsAt(page, "#picture", points);
+  const middle = spots.map(
+    (_, i) =>
+      colors
+        .slice(9 * i, 9 * i + 9)
+        .map(bright)
+        .sort((a, b) => a - b)[4],
+  );
+  // The patch of a gate is a little lighter than the empty chip.
+  const wrong = spots.filter(({ isGate }, i) => middle[i] > 23 !== isGate);
+  expect(spots.filter(({ isGate }) => !isGate).length).toBeGreaterThan(20);
+  expect(wrong).toEqual([]);
+
+  // The lowest point of each thread, which sags a little.
+  const moment = {
+    site: Int32Array.from(gates, ({ site }) => site),
+    row: Int32Array.from(gates, ({ row }) => row),
+  };
+  const threads = design.nets.flatMap(({ driver, sinks }) =>
+    sinks.map((sink) => {
+      const [a, b] = [driver, sink].map((end) => endPlace(layout, moment, end)!);
+      const long = frame.scale * Math.hypot(a.x - b.x, a.y - b.y);
+      const sag = Math.min(26, 0.09 * long);
+      return [(x(a.x) + x(b.x)) / 2, (y(a.y) + y(b.y)) / 2 + sag / 2] as const;
+    }),
+  );
+  const around = threads.flatMap(([px, py]) =>
+    [-1, 0, 1].flatMap((dx) => [-1, 0, 1].map((dy) => [px + dx, py + dy] as const)),
+  );
+  const lit = await colorsAt(page, "#picture", around);
+  const seen = threads.filter(
+    (_, i) => Math.max(...lit.slice(9 * i, 9 * i + 9).map(bright)) > 60,
+  ).length;
+  // The name of a gate may cover one or two.
+  expect(seen).toBeGreaterThanOrEqual(threads.length - 2);
+});
+
+test("every port has its own name and the value of its net, and wires at 0 are darker", async ({
+  page,
+}) => {
+  // Remembers what is written into the picture since it was last cleared.
+  await page.addInitScript(() => {
+    const own = CanvasRenderingContext2D.prototype;
+    const texts: [string, number][] = [];
+    (window as unknown as { texts: typeof texts }).texts = texts;
+    const wrap = (
+      name: "fillText" | "clearRect",
+      note: (canvas: Element, words: unknown[]) => void,
+    ) => {
+      const real = Reflect.get(own, name) as (...words: unknown[]) => unknown;
+      Object.defineProperty(own, name, {
+        value: new Proxy(real, {
+          apply(method, context: CanvasRenderingContext2D, words: unknown[]) {
+            if (context.canvas.id === "picture") note(context.canvas, words);
+            return Reflect.apply(method, context, words);
+          },
+        }),
+      });
+    };
+    wrap("clearRect", () => (texts.length = 0));
+    wrap("fillText", (_, words) => texts.push([words[0] as string, words[1] as number]));
+  });
+  await openPaused(page);
+  const { ports } = chipFor(1).layout.design;
+  const places = new Map(chipFor(1).layout.floorplan.ports.map(({ port, at }) => [port, at]));
+  const { x, y } = await frameOf(page, 1);
+  for (const step of [stageOf(1, "check").last, lastStep(1)]) {
+    await jumpTo(page, 1, step);
+    const { values, pieces } = playedTo(1, step);
+    const texts = await page.evaluate(
+      () => (window as unknown as { texts: [string, number][] }).texts,
+    );
+    for (const { name, net } of ports) {
+      const text = values[net] === -1 ? name : `${name}=${values[net]}`;
+      const found = texts.filter(([written]) => written === text);
+      expect(found, text).toHaveLength(1);
+      expect(found[0][1]).toBeCloseTo(x(places.get(name)!.x), 0);
+    }
+    if (values.includes(-1)) continue;
+    // Beside the light core of a 1, a wire keeps its full color. A 0 has less than half of it.
+    const upper = pieces.filter(({ isVia, layer, y1, y2 }) => {
+      return !isVia && layer === 2 && Math.abs(y2 - y1) > 2000;
+    });
+    const colors = await colorsAt(
+      page,
+      "#picture",
+      upper.map(({ x1, y1, y2 }) => [x(x1), y((y1 + y2) / 2)] as const),
+    );
+    const reds = (value: number) =>
+      upper
+        .flatMap(({ net }, i) => (values[net] === value ? [colors[i][0]] : []))
+        .sort((a, b) => a - b);
+    const [dark, light] = [reds(0), reds(1)];
+    expect(dark.length).toBeGreaterThan(3);
+    expect(light.length).toBeGreaterThan(3);
+    expect(dark[Math.floor(dark.length / 2)]).toBeLessThan(125);
+    expect(light[Math.floor(light.length / 2)]).toBeGreaterThan(190);
+  }
+});
 
 test("a wire shows from the very step that draws it", async ({ page }) => {
   await openPaused(page);

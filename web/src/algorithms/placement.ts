@@ -82,7 +82,6 @@ const builder = new Builder();
 function build(seed: number, options?: { wait: boolean }): void {
   seedBox.show(seed);
   builder.build(seed, {
-    onStage: () => undefined,
     onDone: (built) => {
       showBuilt(built, options);
     },

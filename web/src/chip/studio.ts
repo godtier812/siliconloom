@@ -219,18 +219,11 @@ function showFailure(failure: Failure): void {
 const builder = new Builder();
 function build(seed: number, options?: { wait: boolean }): void {
   seedBox.show(seed);
-  page.dataset["building"] = "true";
-  const end = () => delete page.dataset["building"];
   builder.build(seed, {
-    onStage: () => undefined,
     onDone: (now) => {
-      end();
       showBuilt(now, options);
     },
-    onFailed: (failure) => {
-      end();
-      showFailure(failure);
-    },
+    onFailed: showFailure,
   });
 }
 

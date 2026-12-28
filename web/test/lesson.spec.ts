@@ -143,6 +143,11 @@ test("4. explain: the side view is to scale", async ({ page }) => {
   drawn.forEach((width, i) => {
     expect(width / scale).toBeCloseTo(lengths[i], 1);
   });
+  // Up to met1, on to met2, back to met1 and down again, each in the color of its layer.
+  const looks = (selector: string) =>
+    view.locator(selector).evaluateAll((all) => all.map((one) => one.getAttribute("class")));
+  expect(await looks(".wire")).toEqual(["wire met1", "wire met2", "wire met1"]);
+  expect(await looks(".plug")).toEqual(["plug met1", "plug met2", "plug met2", "plug met1"]);
   // The picture shows the same net: some bright metal, and most of it dark.
   await expect(page.locator("#picture")).toHaveAttribute("aria-label", /Net one0 is bright/);
 });

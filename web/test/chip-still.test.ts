@@ -69,6 +69,15 @@ test.each([
   },
 );
 
+test("each kind of gate has its own weave: across, upright or slanted", () => {
+  const svg = stillOf(buildChip({ design: adder4, factory: sky130, seed: 4 }), "t", "");
+  const weave = (cell: string) =>
+    new RegExp(`<g id="t-${cell}">.*?class="still-weave" d="([^"]+)"`).exec(svg)![1];
+  expect(weave("and2_1")).toMatch(/^(M\d+ \d+h\d+)+$/);
+  expect(weave("or2_1")).toMatch(/^(M\d+ \d+v\d+)+$/);
+  expect(weave("xor2_1")).toMatch(/^(M\d+ \d+L\d+ \d+)+$/);
+});
+
 test("every layer is drawn, from the lowest to the highest", () => {
   const chip = buildChip({ design: adder4, factory: sky130, seed: 4 });
   const svg = stillOf(chip, "t", "");

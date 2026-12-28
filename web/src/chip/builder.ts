@@ -18,7 +18,6 @@ export interface Failure {
 }
 
 export interface BuildListener {
-  onStage(finished: Stage): void;
   onDone(built: Built): void;
   onFailed(failure: Failure): void;
 }
@@ -49,7 +48,6 @@ export class Builder {
     worker.onmessage = ({ data }: MessageEvent<BuildNews>) => {
       if (data.kind === "stage") {
         times[data.stage] = data.milliseconds;
-        listener.onStage(data.stage);
       } else if (data.kind === "done") {
         this.#isBusy = false;
         listener.onDone({ seed, chip: data.chip, times, total: data.milliseconds });

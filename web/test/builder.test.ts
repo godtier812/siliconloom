@@ -83,7 +83,6 @@ describe("what the page sees", () => {
       return worker as unknown as Worker;
     });
     const listener = {
-      onStage: (stage: string) => heard.push(stage),
       onDone: (built: Built) => {
         heard.push(`done ${built.seed}`);
         results.built = built;
@@ -102,14 +101,14 @@ describe("what the page sees", () => {
     milliseconds,
   });
 
-  test("stages, then the chip with the time of each stage", () => {
+  test("the chip, with the time of each stage", () => {
     const { workers, heard, results, builder, listener } = setUp();
     builder.build(7, listener);
     expect(workers[0].orders).toEqual([{ seed: 7 }]);
     workers[0].say(stage("read", 2));
     workers[0].say(stage("floorplan", 3));
     workers[0].say({ kind: "done", chip, milliseconds: 6 });
-    expect(heard).toEqual(["read", "floorplan", "done 7"]);
+    expect(heard).toEqual(["done 7"]);
     expect(results.built).toEqual({ seed: 7, chip, times: { read: 2, floorplan: 3 }, total: 6 });
   });
 
@@ -132,7 +131,7 @@ describe("what the page sees", () => {
     workers[0].say({ kind: "done", chip, milliseconds: 1 });
     workers[0].onerror?.({ message: "late", preventDefault: () => undefined });
     workers[1].say({ kind: "done", chip, milliseconds: 1 });
-    expect(heard).toEqual(["read", "done 2"]);
+    expect(heard).toEqual(["done 2"]);
   });
 
   test("a crash is reported with the stage that was running, and the next run gets a new worker", () => {
@@ -190,7 +189,6 @@ test.skipIf(typeof Worker === "undefined")(
     const builder = new Builder();
     const built = await new Promise<Built>((resolve, reject) => {
       builder.build(1, {
-        onStage: () => undefined,
         onDone: resolve,
         onFailed: (failure) => {
           reject(new Error(bugReport(failure, "")));
