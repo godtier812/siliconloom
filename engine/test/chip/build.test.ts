@@ -199,6 +199,22 @@ describe("the recording", () => {
     }
   });
 
+  test("a step that draws metal gives exactly that piece, and any other step none", () => {
+    const [, place, route] = replay.stages;
+    expect(replay.pieceAt(place.start + 100)).toBeUndefined();
+    let drawn = 0;
+    for (let time = route.start + 1; time <= route.end; time++) {
+      const piece = replay.pieceAt(time);
+      const { name, values } = replay.eventAt(time);
+      expect(piece !== undefined).toBe(name === "wire" || name === "via");
+      if (piece === undefined) continue;
+      expect(piece).toMatchObject({ event: time - 1, net: values[0] });
+      expect(replay.piecesOf(replay.momentAt(time), piece.net).at(-1)).toEqual(piece);
+      drawn++;
+    }
+    expect(drawn).toBeGreaterThan(200);
+  });
+
   test("a net in conflict loses all its metal at once, and later gets new metal", () => {
     const { log } = chip;
     const [, , route] = replay.stages;

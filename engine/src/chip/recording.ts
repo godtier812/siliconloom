@@ -295,22 +295,24 @@ export class ChipReplay {
     return { index, name: NAMES[kinds[index]], values: own };
   }
 
+  /** The piece of metal that was drawn in the step that led to `time`, if there was one. */
+  pieceAt(time: number): Piece | undefined {
+    const { index: event, name, values } = this.eventAt(time);
+    if (name !== "wire" && name !== "via") return undefined;
+    const net = values[0] as NetId;
+    const layer = LAYERS[values[2]];
+    const from = { x: values[3], y: values[4] };
+    if (name === "via") return { event, net, via: { lower: layer as Via["lower"], at: from } };
+    const to = { x: values[5], y: values[6] };
+    return { event, net, wire: { layer: layer as Wire["layer"], from, to } };
+  }
+
   /** The metal of a net at some moment, in the order in which it was drawn. */
   piecesOf({ path }: Moment, net: NetId): Piece[] {
     const pieces: Piece[] = [];
-    for (let event = path[net]; event !== -1;) {
-      const { name, values } = this.eventAt(event + 1);
-      const [, before, layer, ...ends] = values;
-      const [from, to] = [
-        { x: ends[0], y: ends[1] },
-        { x: ends[2], y: ends[3] },
-      ];
-      pieces.push(
-        name === "wire"
-          ? { event, net, wire: { layer: LAYERS[layer] as Wire["layer"], from, to } }
-          : { event, net, via: { lower: LAYERS[layer] as Via["lower"], at: from } },
-      );
-      event = before;
+    // Each piece names the event of the one before it, and the first one names -1.
+    for (let event = path[net]; event !== -1; event = this.eventAt(event + 1).values[1]) {
+      pieces.push(this.pieceAt(event + 1)!);
     }
     return pieces.reverse();
   }
