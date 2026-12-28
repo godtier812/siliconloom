@@ -7,4 +7,5 @@
 - `GLOSSARY.md`: plain meanings of all terms
 - `CREDITS.md`: work of others that this project uses
 - `IDEAS.md`: ideas for later
+- `licenses/`: full license texts that belong to entries in `CREDITS.md`
 - `pictures/`: the moving picture for the README, and a file that says which chip the pictures show
