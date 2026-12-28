@@ -65,6 +65,8 @@ export class OpeningScene {
   readonly #shared;
   readonly #gates: { corner: InstancedBufferAttribute; motion: InstancedBufferAttribute };
   readonly #threads: { ends: InstancedBufferAttribute; lifts: InstancedBufferAttribute };
+  /** The wires and the vias, with the times at which their pieces are born, in order. */
+  readonly #metal: readonly { geometry: InstancedBufferGeometry; births: readonly number[] }[];
   #aspect = 1;
 
   constructor(context: WebGL2RenderingContext, model: OpeningModel, colors: SceneColors) {
@@ -119,7 +121,7 @@ export class OpeningScene {
     this.#add(plane.translate(width / 2, 0, depth / 2), shaders.floor);
     this.#gates = this.#addGates();
     this.#threads = this.#addThreads();
-    this.#addMetal();
+    this.#metal = this.#addMetal();
     const cube = this.#many({
       aFrom: [2, data.ports.flatMap(({ x, y }) => this.#flat(x, y))],
     });
@@ -227,14 +229,14 @@ export class OpeningScene {
     return { ends, lifts };
   }
 
-  #addMetal(): void {
+  #addMetal() {
     const { pieces } = this.#model;
     /** The times and values of a net's two changes. A net without a change keeps NEVER. */
     const signalOf = (net: number) => {
       const [first, second] = this.#model.changesOf(net);
       return [first?.time ?? NEVER, first?.value ?? 0, second?.time ?? NEVER, second?.value ?? 0];
     };
-    for (const isVia of [false, true]) {
+    return [false, true].map((isVia) => {
       const own = pieces.filter((piece) => piece.isVia === isVia);
       const lists: Record<string, readonly [number, number[]]> = {
         aFrom: [2, own.flatMap(({ x1, y1 }) => this.#flat(x1, y1))],
@@ -245,8 +247,10 @@ export class OpeningScene {
       if (!isVia) {
         lists["aWay"] = [2, own.flatMap(({ x1, y1, x2, y2 }) => [(x2 - x1) * UM, (y1 - y2) * UM])];
       }
-      this.#add(this.#many(lists), isVia ? shaders.via : shaders.wire);
-    }
+      const geometry = this.#many(lists);
+      this.#add(geometry, isVia ? shaders.via : shaders.wire);
+      return { geometry, births: own.map(({ born }) => born) };
+    });
   }
 
   /** `density` says how many pixels of the picture one unit of the layout gets. */
@@ -302,6 +306,11 @@ export class OpeningScene {
       lifts.setXY(i, thread.motion1, thread.motion2);
     });
     ends.needsUpdate = lifts.needsUpdate = true;
+
+    // Pieces that do not exist yet are not even sent to the graphics card.
+    for (const { geometry, births } of this.#metal) {
+      geometry.instanceCount = births.findLastIndex((born) => born <= time) + 1;
+    }
 
     this.#camera.fov = view.angle;
     this.#camera.aspect = this.#aspect;
