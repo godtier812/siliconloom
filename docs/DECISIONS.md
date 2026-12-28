@@ -362,6 +362,7 @@ The owner chose from still pictures of real builds on December 27, 2026.
 - **What:** the first job builds the site once. The three browsers test that build, and the last job hands over the same files. It builds nothing itself.
 - **Rights:** this one job may write to GitHub Pages and prove to it where the files come from. Everything else still only reads the repo, and nothing uses a secret. A test checks these rules, and it refuses a second job that publishes.
 - **Price:** the browsers wait until the first job has passed. So if the linter finds something, they do not start.
+- **Address:** <https://godtier812.github.io/siliconloom/>, live since December 28, 2026.
 
 ## How unclear parts of the plan are read
 

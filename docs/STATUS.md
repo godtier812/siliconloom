@@ -19,6 +19,7 @@ Updated December 28, 2026. Current milestone: **M1, first chip**.
 - The placer works, in `engine/src/place/`: it gives every gate a place by simulated annealing. For seeds 1 to 100, the checker finds no overlap and no misplaced gate in the adder, and the wire estimate stays within limits that were set before.
 - The router works, in `engine/src/route/`: it joins the pins of every net on four metal layers. For the adder with seeds 1 to 100 and the multiplier with three seeds, the independent checker finds no short, no open and no illegal wire. It noticed all of 400 faults that a test planted at random in ten finished adders.
 - One function builds a whole chip, in `engine/src/chip/`: it runs all stages and returns the layout, the results of the checks, a hash and, if asked, a recording of every change. Signals run only through a chip whose checks have passed. The recording never changes the result, and its last moment equals the finished chip.
+- The website is live at <https://godtier812.github.io/siliconloom/>. GitHub publishes it from `main`, and only after every check has passed there.
 - The studio page works, at `/studio/`. It builds the adder on the visitor's device and replays how it came about: play, pause, step, drag to any moment, jump to a stage, change the speed and the seed, all with the keyboard too. It shows live numbers, the result of every check, the time of each stage and the hash. If the engine crashes, it names the stage and offers a report to copy. Tests drive the page in three browsers. They compare playing to a random step with jumping there, pixel by pixel, and the drawn metal with a second reading of the recording.
 - The other pages work. `/learn/what-a-chip-is/` is the first lesson: take a chip apart, watch its wires grow, and take out a via to see what stops working. `/algorithms/placement/` explains the placer with a replay, the math and its real code. `/results/` shows everything in `bench/results.json`, `/limits/` shows [LIMITS.md](LIMITS.md), and `/about/` shows [CREDITS.md](CREDITS.md). Tests open every page in three browsers, follow every link under the final address, and compare what a page shows with where it comes from.
 - The start page shows the multiplier building itself in 3D, from its recording: gates find their places, wires grow, conflicts clear, and a signal runs to the outputs. It can be skipped, replayed and turned. Where 3D is missing, a still picture of the same chip shows. Tests compare the drawn pixels with a second reading of the recording, block 3D, take the graphics context away, and keep the size budgets. `pnpm shot:measure` measures how smoothly it plays.
@@ -38,7 +39,7 @@ Nothing that is known. What has not been tested, and what is simplified, is in [
 
 ## Next step
 
-The website. It is built and tested, but not online yet.
+The owner looks at the finished M1 and closes it. After that comes M2, which is planned.
 
 ## M1 tasks
 
@@ -62,7 +63,7 @@ The website. It is built and tested, but not online yet.
 
 - [x] Seeds 1 to 100 give zero overlaps, shorts and opens, judged by the independent checker from the metal shapes.
 - [x] Node, Chromium, Firefox and WebKit give the same hash, with the recording on or off.
-- [ ] The site is live, and the README has a GIF, the link and a table of what is real and what is simplified.
+- [x] The site is live, and the README has a GIF, the link and a table of what is real and what is simplified.
 - [x] An audit of the site and the repo has no open finding ranked Critical or High.
 - [x] `docs/HOW_IT_WORKS.md` exists.
 - [x] Nothing public claims more than what works. An audit looked for such claims, and those that it found are corrected.

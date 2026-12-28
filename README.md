@@ -2,6 +2,8 @@
 
 A chip compiler for the browser, in early development: it places and wires a small chip on your own device, and you can replay every change.
 
+**[Open the website](https://godtier812.github.io/siliconloom/)**, or go straight to [the studio](https://godtier812.github.io/siliconloom/studio/) and build a chip.
+
 ![Loose threads tie hundreds of gates together while the gates find their places. Then blue and red wires grow between them, and the camera rises until the whole chip is in view.](docs/pictures/opening.gif)
 
 *Replay of a real build: an 8 x 8 multiplier. The layers are pulled apart so that you can see them.*
