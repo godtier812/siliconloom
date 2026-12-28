@@ -1,0 +1,10 @@
+cff-version: 1.2.0
+message: If you use SiliconLoom, please cite it as below.
+title: SiliconLoom
+abstract: A chip compiler for the browser, in early development. It places and routes small designs with SKY130 gates.
+type: software
+authors:
+  - family-names: Repaka
+    given-names: Ashrith
+license: Apache-2.0
+repository-code: https://github.com/godtier812/siliconloom
