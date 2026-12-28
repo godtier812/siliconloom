@@ -325,3 +325,4 @@ Still open: the sign of clock skew in the slack formula (settle in M3).
 | --- | --- | --- |
 | 2026-12-25 | exp: 10895 of 10895, log: 10904 of 10904, sin: 11026 of 11026, cos: 11026 of 11026 | First version, saved when the four functions were written (M0 step 4) |
 | 2026-12-25 | toy: 6 of 6 seeds | First version of the settling dots toy (M0 step 6) |
+| 2026-12-27 | adder4: 100 of 100 seeds, mult8: 1 of 1 seeds | First chip: adder4 for seeds 1 to 100, and mult8 for the opening shot |
