@@ -151,6 +151,54 @@ test("it builds seed 1 by itself, replays it, and shows every check", async ({ p
   expect(times).toMatch(/Floorplan\s+(under 1|\d+) ms\s+Place\s+\d+ ms\s+Route\s+(under 1|\d+) ms/);
 });
 
+test("a failed check is shown as failed, and then no signals run", async ({ page }) => {
+  // No real build fails a check, so this changes the worker's answer on its way to the page.
+  const FAULT = "Net a0 does not reach pin A of gate one0.";
+  await page.addInitScript((fault) => {
+    const Real = window.Worker;
+    window.Worker = class extends Real {
+      override set onmessage(listener: ((event: MessageEvent) => void) | null) {
+        super.onmessage = (event: MessageEvent) => {
+          const news = event.data as {
+            kind: string;
+            chip?: { checks: { id: string; status: string; summary: string; faults: object[] }[] };
+          };
+          const check = news.chip?.checks.find(({ id }) => id === "open");
+          if (check)
+            Object.assign(check, {
+              status: "failed",
+              summary: "1 fault.",
+              faults: [{ message: fault }],
+            });
+          listener?.(event);
+        };
+      }
+    };
+  }, FAULT);
+  await openPaused(page);
+  const row = page.locator("#findings tr", { hasText: "Opens" });
+  await expect(row.locator("td")).toHaveText("failed");
+  await expect(row).toContainText(FAULT);
+  await expect(page.locator("#findings td", { hasText: "failed" })).toHaveCount(1);
+  await expect(page.locator("#findings td", { hasText: "passed" })).toHaveCount(5);
+
+  await timeline(page).press("4");
+  await expect(page.locator("#there")).toHaveText("1 check failed, 5 passed and 3 did not run.");
+  const failed = page.locator('#checks li[data-status="failed"]');
+  await expect(failed).toHaveText("Opens");
+  await expect(page.locator('#checks li[data-status="passed"]')).toHaveCount(5);
+  // A cross and a color of its own, and no tick as for the others.
+  const sign = await failed.evaluate((item) => getComputedStyle(item, "::before").content);
+  expect(sign).toContain("×");
+
+  await timeline(page).press("End");
+  await expect(page.locator("#there")).toHaveText(
+    "The check found a fault, so no signals run through this chip.",
+  );
+  await expect(page.locator("#goes-in")).toHaveText("– + – + –");
+  await expect(page.locator("#reads")).toHaveText("–");
+});
+
 test("stages that do not exist say so", async ({ page }) => {
   await openPaused(page);
   await expect(page.locator("#later")).toHaveText(
