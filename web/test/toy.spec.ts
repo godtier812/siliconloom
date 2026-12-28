@@ -4,7 +4,7 @@ import { expect, type Page, test } from "playwright/test";
 import results from "../../bench/results.json" with { type: "json" };
 import saved from "../../engine/test/expected/toy-results.json" with { type: "json" };
 import { clothSize, fit } from "../src/toy/draw.ts";
-import { openPage, problems, scriptsOf } from "./open.ts";
+import { EXACT_DRAWINGS, openPage, problems, scriptsOf } from "./open.ts";
 import { countersAt, playedTo, turnAt } from "./played.ts";
 import { shapesAt } from "./shapes.ts";
 
@@ -135,6 +135,7 @@ test("jumping to a random time shows exactly the same as playing to that time", 
   browser,
 }, info) => {
   test.slow();
+  await page.addInitScript(EXACT_DRAWINGS);
   await open(page);
   const target = 300 + Math.floor(Math.random() * 3700);
   // The page clicks its own button in the frame that passes the target. On a busy computer, a click from
@@ -164,6 +165,7 @@ test("jumping to a random time shows exactly the same as playing to that time", 
   const played = await everythingShown(page);
 
   const other = await browser.newPage();
+  await other.addInitScript(EXACT_DRAWINGS);
   await openPaused(other);
   await jumpTo(other, time);
   expect(await everythingShown(other)).toEqual(played);

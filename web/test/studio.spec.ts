@@ -14,7 +14,7 @@ import {
   stageOf,
   wireSteps,
 } from "./chip-played.ts";
-import { openPage, problems } from "./open.ts";
+import { EXACT_DRAWINGS, openPage, problems } from "./open.ts";
 import { colorsAt } from "./pixels.ts";
 
 const write = (number: number) => number.toLocaleString("en-US");
@@ -213,6 +213,7 @@ test("jumping to a random step shows exactly the same as playing to that step", 
   browser,
 }, info) => {
   test.slow();
+  await page.addInitScript(EXACT_DRAWINGS);
   await open(page);
   // Anywhere from the middle of placing to the last signals.
   const target = random(3000, lastStep(1) - 200);
@@ -243,6 +244,7 @@ test("jumping to a random step shows exactly the same as playing to that step", 
   const played = await everythingShown(page);
 
   const other = await browser.newPage();
+  await other.addInitScript(EXACT_DRAWINGS);
   await openPaused(other);
   await jumpTo(other, 1, step);
   expect(await everythingShown(other)).toEqual(played);

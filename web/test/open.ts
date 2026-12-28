@@ -32,6 +32,25 @@ export async function scriptsOf(page: Page): Promise<string[]> {
   return Promise.all(addresses.map(async (name) => (await page.request.get(name)).text()));
 }
 
+/**
+ * Runs in the page before its own scripts, for tests that compare drawings pixel by pixel. Then the browser makes
+ * them for reading, without the graphics card. On GitHub's computers, WebKit only imitates such a card, and it
+ * smooths an edge a little differently when it draws the same shape again.
+ */
+export const EXACT_DRAWINGS = () => {
+  const own = HTMLCanvasElement.prototype;
+  const real = Reflect.get(own, "getContext") as (kind: string, options?: object) => unknown;
+  Object.defineProperty(own, "getContext", {
+    value: new Proxy(real, {
+      apply: (method, canvas, [kind, options]: [string, object?]) =>
+        Reflect.apply(method, canvas, [
+          kind,
+          kind === "2d" ? { ...options, willReadFrequently: true } : options,
+        ]),
+    }),
+  });
+};
+
 /** Runs in the page before its own scripts. Then no canvas can draw in 3D. */
 export const NO_3D = () => {
   const own = HTMLCanvasElement.prototype;
