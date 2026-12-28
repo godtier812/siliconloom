@@ -96,6 +96,8 @@ export class ChipPicture {
 
   show(run: ChipRun, view: View): void {
     const { context: c, width, height } = prepare(this.#canvas);
+    // For every line below. After a change of the canvas size, the browser has forgotten it.
+    c.lineCap = c.lineJoin = "round";
     const frame = frameFor(run.chip.layout.floorplan.core, width, height);
     const style = width < 560 ? SMALL : LARGE;
     const { moment } = view;
@@ -294,7 +296,6 @@ export class ChipPicture {
       { shows: (now: number) => now === UNKNOWN, alpha: 1, isBroken: true },
       { shows: (now: number) => now === 1 || now === -1, alpha: 1, isBroken: false },
     ];
-    c.lineCap = "round";
     LAYERS.forEach((layer, l) => {
       const width = Math.max(1.4, scale * factory.layers[layer].width);
       for (const { shows, alpha, isBroken } of looks) {
@@ -386,7 +387,6 @@ export class ChipPicture {
       diamonds.lineTo(x, y + reach);
       diamonds.closePath();
     }
-    c.lineJoin = "round";
     c.strokeStyle = this.#colors.background;
     c.lineWidth = 5;
     c.stroke(diamonds);
