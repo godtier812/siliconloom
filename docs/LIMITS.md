@@ -1,26 +1,34 @@
 # Limits
 
-No chip stage exists yet, so there is nothing to claim. This page lists what is confirmed, what is simplified and what is left out.
+What is real, what is simplified, and what is left out.
+
+**A chip from SiliconLoom cannot be manufactured yet.** Some metal is closer together than the factory allows, nothing brings power to the gates, and no DRC or LVS has run. DRC asks whether the factory can make the drawing, and LVS asks whether the drawing matches the design.
 
 ## Real
 
-Only results that an outside tool has confirmed go here. None yet.
+Only results that an outside tool has confirmed go here. There are none yet.
+
+What comes straight from the official SKY130 files, without being checked by such a tool: the size and function of three gates, the exact shapes of their pins, the width of the wires on four metal layers, and the pads of the vias.
 
 ## Simplified
 
-Planned simplifications for the first versions:
+- **Spacing.** The router keeps different nets from touching. It does not know how much space the factory wants between them, and in nearly every chip some metal is too close. Very small pieces of metal can also be smaller than allowed. The checker lists spacing as "not run". Planned for M4.
+- **Power.** Space for the power rails is kept free along every row. Nothing connects the rails to a supply, and they have gaps where no gate stands. Planned for M4.
+- **Lines of met3 and met4.** The factory suggests lines that run halfway between those of the lower layers. SiliconLoom moves them, so that vias on all layers line up.
+- **Speed.** Nobody has measured how fast a chip would be. No gate gets stronger when it has to drive a long wire. Planned for M3.
+- **Signals.** Changes are shown level by level, as if every gate took equally long and wires took no time. Real chips have delays, and brief wrong values on the way to the right one.
+- **Two values.** Logic is 0 or 1. Only a pin that no wire reaches has an unknown value.
+- **Three kinds of gates,** each in one size: AND, OR and XOR with two inputs.
+- **Two small designs,** with 20 and 320 gates. Larger ones have not been tried.
+- **Ports.** They sit at fixed places along the top and bottom edge, in the order of the design.
+- **Clock.** The two designs have none. When designs with a clock come, it will be routed as one ordinary wire until M6.
+- **One set of factory conditions** for timing, no crosstalk between wires, and no antenna check. This stays so for a while.
 
-- Logic has two values, 0 and 1. There is no "unknown" value.
-- The clock is routed as one ordinary wire until M6.
-- Timing uses one set of factory conditions.
-- No crosstalk between wires, and no antenna check.
-- Small designs only.
-
-Already true today: the engine's `sin` and `cos` accept angles from -524288 to 524288 only, and `exp` accepts inputs up to about 709.78. The event log stores 32-bit whole numbers only.
+The engine's `sin` and `cos` accept angles from -524288 to 524288 only, and `exp` accepts inputs up to about 709.78. The event log stores 32-bit whole numbers only.
 
 ## Where results are tested
 
-The same tests run in Node, Chromium, Firefox and WebKit. That is less than "every browser":
+The same tests run in Node, Chromium, Firefox and WebKit, and every chip has to come out the same in all four. That is less than "every browser":
 
 - **Playwright's WebKit is not exactly Safari.** Its makers [build it from the newest WebKit source code](https://playwright.dev/docs/browsers), often before those changes reach Safari, and add their own patches. A pass there makes the same result in Safari likely, but does not show it.
 - Playwright's Firefox is also a patched build. Its Chromium is a small build without a window, not the Chrome that people install.
