@@ -3,7 +3,7 @@ export const PAGES = [
   {
     path: "studio/",
     name: "Studio",
-    about: "Build a 4-bit adder and replay every step, from the empty chip to the finished sum.",
+    about: "Build a 4-bit adder and replay every change, from the empty chip to the finished sum.",
   },
   {
     path: "learn/what-a-chip-is/",

@@ -108,7 +108,9 @@ describe("every moment in words", () => {
 
   test("the checks and the signals", () => {
     expect(say(part("check").end)).toBe("6 checks passed and 3 did not run.");
-    expect(say(part("signals").start + 1)).toBe("The finished chip gets its first input values.");
+    expect(say(part("signals").start + 1)).toBe(
+      "A simulation gives the chip its first input values.",
+    );
     const change = find("signal", part("signals").start + 40);
     const [net, value] = replay.eventAt(change).values;
     expect(say(change)).toBe(

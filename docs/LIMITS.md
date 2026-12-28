@@ -16,7 +16,8 @@ What comes straight from the official SKY130 files, without being checked by suc
 - **Power.** Space for the power rails is kept free along every row. Nothing connects the rails to a supply, and they have gaps where no gate stands. Planned for M4.
 - **Lines of met3 and met4.** The factory suggests lines that run halfway between those of the lower layers. SiliconLoom moves them, so that vias on all layers line up.
 - **Speed.** Nobody has measured how fast a chip would be. No gate gets stronger when it has to drive a long wire. Planned for M3.
-- **Signals.** Changes are shown level by level, as if every gate took equally long and wires took no time. Real chips have delays, and brief wrong values on the way to the right one.
+- **Signals** are simulated with the gates and nets of the design. They run only if the checker has found that the finished metal joins exactly these. Changes are shown level by level, as if every gate took equally long and wires took no time. Real chips have delays, and brief wrong values on the way to the right one.
+- **The recording** holds every change, but not every try. Moves that the placer turned down do not appear in it.
 - **Two values.** Logic is 0 or 1. Only a pin that no wire reaches has an unknown value.
 - **Three kinds of gates,** each in one size: AND, OR and XOR with two inputs.
 - **Two small designs,** with 20 and 320 gates. Larger ones have not been tried.
@@ -58,7 +59,7 @@ The page has its own limits:
 - **The gates make far more moves than the shot shows.** It takes their places at some temperatures, and between them the gates glide in a low bow.
 - **Heights are stretched,** and while the wires grow, the layers move apart. On a real chip they lie close together.
 - **Thin wires are drawn wider than they are,** or they would vanish on most screens.
-- **The arcs** are loose threads, not wires. They join the pins that still have to be connected.
+- **The arcs** are loose threads, not wires. They join the pins that still have to be connected. An arc goes once its net gets its first metal, and does not return when the router takes that metal out again.
 - **Smoothness** was measured on one computer only, see `bench/results.json`. Nobody has measured it on a phone.
 
 ## What the toy page simplifies

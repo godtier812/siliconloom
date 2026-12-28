@@ -2,7 +2,7 @@
 
 A chip design starts as a list of logic gates and of the connections between them. Someone has to decide where on the chip every gate goes, and draw metal wires for every connection without letting two of them touch. SiliconLoom does this in the browser. This page explains how, for readers who know algorithms and not chips.
 
-The website shows the same things with real chips. The studio replays a whole build step by step, a lesson takes a finished chip apart, and a page about placement goes deeper than this one, with the real code.
+The website shows the same things with real chips. The studio replays every change of a whole build, a lesson takes a finished chip apart, and a page about placement goes deeper than this one, with the real code.
 
 ## What goes in
 
@@ -39,6 +39,8 @@ A bug in the router could hide itself if the router checked its own work. So a s
 - The checker also looks for missing, misplaced and overlapping gates, and for wires off the grid.
 
 To find out whether the checker itself can be trusted, tests plant hundreds of random faults in finished chips. It has to report each one, with the right net or gate.
+
+Only then do signals run. A simulation gives the inputs some values and works out the rest, gate by gate, from the design. That stands for the finished chip, because the checker has just found that its metal joins the same pins. If any check fails, no signals run.
 
 ## Why every browser builds the same chip
 

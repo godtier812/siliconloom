@@ -70,6 +70,11 @@ export class ChipRun {
     );
   }
 
+  /** Whether no check failed. Only then does a simulation of the design say something about the chip. */
+  get isSound(): boolean {
+    return this.chip.checks.every(({ status }) => status !== "failed");
+  }
+
   metalAt(step: number): Metal {
     const moment = this.replay.momentAt(step);
     const pieces: Piece[] = [];
@@ -125,7 +130,8 @@ export class ChipRun {
       case "check":
         return this.#describeChecks();
       case "signals": {
-        if (moment.step === 0) return "The finished chip gets its first input values.";
+        if (!this.isSound) return "The check found a fault, so no signals run through this chip.";
+        if (moment.step === 0) return "A simulation gives the chip its first input values.";
         const start = `Input values ${moment.step} of ${this.#inputSets()}`;
         return name === "signal"
           ? `${start}. Net ${design.nets[values[0]].name} turns to ${values[1]}.`

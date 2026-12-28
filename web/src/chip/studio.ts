@@ -97,7 +97,9 @@ function sumAt(value: Int32Array): { goesIn: string; reads: string } {
   /** The number on all ports with this letter, lowest bit first. */
   const number = (name: RegExp) => {
     const bits = ports.filter((port) => name.test(port.name)).map(({ net }) => value[net]);
-    return bits.includes(-1) ? undefined : bits.reduce((sum, bit, i) => sum + bit * 2 ** i, 0);
+    return bits.includes(-1) || !run.isSound
+      ? undefined
+      : bits.reduce((sum, bit, i) => sum + bit * 2 ** i, 0);
   };
   const terms = [/^a\d/, /^b\d/, /^cin$/].map(number);
   const sum = number(/^(s\d|cout)$/);
