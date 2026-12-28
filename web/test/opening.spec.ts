@@ -1048,8 +1048,16 @@ test("if the graphics card drops the picture while it plays, no empty picture co
   await page.clock.runFor(20_000);
   await expect(stateOf(page)).toHaveAttribute("data-state", "flat");
   // Nor may anything else bring the dead picture back.
+  await page.evaluate(() => {
+    // The page listens as well, and for longer. So once this one has heard the wish, the page has heard it too.
+    const less = matchMedia("(prefers-reduced-motion: reduce)");
+    const heard = new Promise<void>((resolve) => {
+      less.addEventListener("change", () => resolve(), { once: true });
+    });
+    Object.assign(window, { heard });
+  });
   await page.emulateMedia({ reducedMotion: "reduce" });
-  await page.waitForTimeout(200); // the page hears about it with its next picture
+  await page.evaluate(() => (window as unknown as { heard: Promise<void> }).heard);
   await page.emulateMedia({ reducedMotion: "no-preference" });
   await expect(stateOf(page)).toHaveAttribute("data-state", "flat");
   await expect(page.locator("#shot .still")).toBeVisible();
