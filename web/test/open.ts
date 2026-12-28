@@ -15,3 +15,14 @@ export async function openPage(page: Page, path: string): Promise<void> {
   await page.locator("html[data-ready]").waitFor();
   await page.evaluate(() => document.fonts.ready);
 }
+
+/** The texts of all script files that the page has loaded. */
+export async function scriptsOf(page: Page): Promise<string[]> {
+  const addresses = await page.evaluate(() =>
+    performance
+      .getEntriesByType("resource")
+      .map(({ name }) => name)
+      .filter((name) => name.endsWith(".js")),
+  );
+  return Promise.all(addresses.map(async (name) => (await page.request.get(name)).text()));
+}

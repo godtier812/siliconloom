@@ -1,0 +1,255 @@
+---
+/** The studio: builds a chip on the visitor's device and replays how it came about. */
+import adder4 from "../../../../designs/adder4.json";
+import Controls from "../../components/Controls.astro";
+import Keys from "../../components/Keys.astro";
+import Timeline from "../../components/Timeline.astro";
+import Page from "../../layouts/Page.astro";
+import "../../styles/player.css";
+import "../../styles/studio.css";
+
+const layers = ["met1", "met2", "met3", "met4"];
+const stages = [
+  { stage: "floorplan", name: "Floorplan" },
+  { stage: "place", name: "Place" },
+  { stage: "route", name: "Route" },
+  { stage: "check", name: "Check" },
+  { stage: "signals", name: "Signals" },
+];
+const later = ["read Verilog", "simplify the logic", "clock", "timing", "chip file"];
+const gates = adder4.gates.length;
+---
+
+<Page
+  title="Studio: a 4-bit adder"
+  description={`Watch a 4-bit adder with ${gates} gates being placed and routed on your own device, step by step, and read what an independent check finds. SiliconLoom is in early development, and no chip can be manufactured yet.`}
+  path="studio/"
+>
+  {/* Shown after a moment, unless the script has started. */}
+  <p id="problem" role="alert">
+    The studio builds the chip in your browser with JavaScript, but its script did not start.
+  </p>
+
+  <section id="failure" role="alert" hidden>
+    <h2>The build stopped</h2>
+    <p id="failure-text"></p>
+    <p>
+      The same seed gives the same chip everywhere, so this text is enough to repeat the problem:
+    </p>
+    <textarea id="report" readonly rows="6" aria-label="Bug report"></textarea>
+    <p>
+      <button id="copy" type="button">
+        Copy the bug report
+      </button>
+      <button id="again" type="button">
+        Try again
+      </button>
+      <span id="copied" role="status"></span>
+    </p>
+  </section>
+
+  <section id="player" class="studio" aria-label="Replay of the build">
+    <div class="intro">
+      <h1>A 4-bit adder</h1>
+      <p id="built" aria-live="polite"></p>
+    </div>
+
+    <canvas id="picture" role="img" aria-label="The chip"></canvas>
+
+    <div class="say">
+      <div data-panel="floorplan">
+        <h2>An empty chip</h2>
+        <p>
+          The gates will stand in rows. The inputs lie along the top edge, and the outputs along the
+          bottom.
+        </p>
+      </div>
+      <div data-panel="place">
+        <h2>Finding places</h2>
+        <p>
+          Gates move and swap places at random. A move that shortens the loose threads stays. Early
+          on, many bad moves stay too, so that the search does not get stuck.
+        </p>
+      </div>
+      <div data-panel="route">
+        <h2>Drawing the wires</h2>
+        <p>
+          Each net takes the cheapest way. Where several nets want the same place, a white diamond
+          appears, and in the next round that place costs more.
+        </p>
+      </div>
+      <div data-panel="check">
+        <h2>Checking the metal</h2>
+        <p>
+          A separate part of the engine looks at the finished metal only. It does not trust the
+          stages before it.
+        </p>
+      </div>
+      <div data-panel="signals">
+        <h2>Adding two numbers</h2>
+        <p>
+          A thread with a light core carries a 1, and a dark one a 0. The last carry has to pass
+          through every bit before the sum is right.
+        </p>
+      </div>
+    </div>
+
+    <div class="numbers">
+      <dl data-panel="floorplan">
+        <div>
+          <dt>Rows</dt>
+          <dd id="rows"></dd>
+        </div>
+        <div>
+          <dt>Size</dt>
+          <dd id="size"></dd>
+        </div>
+      </dl>
+      <dl data-panel="place">
+        <div>
+          <dt>Wire estimate</dt>
+          <dd>
+            <b id="estimate"></b> µm
+          </dd>
+        </div>
+        <div>
+          <dt>Temperature</dt>
+          <dd>
+            <b id="temperature"></b> µm
+          </dd>
+        </div>
+        <div>
+          <dt>Moves kept</dt>
+          <dd>
+            <b id="moves"></b>
+          </dd>
+        </div>
+      </dl>
+      <dl data-panel="route" class="layers">
+        {layers.map((layer) => (
+          <div style={`--layer: var(--${layer})`}>
+            <dt>{layer}</dt>
+            <dd id={layer}>
+              <span class="value"></span>
+              <span class="unit"></span>
+            </dd>
+          </div>
+        ))}
+        <div class="conflicts">
+          <dt>Conflicts</dt>
+          <dd id="conflicts"></dd>
+        </div>
+      </dl>
+      <div data-panel="check">
+        <ul id="checks"></ul>
+      </div>
+      <dl data-panel="signals">
+        <div>
+          <dt>Goes in</dt>
+          <dd id="goes-in"></dd>
+        </div>
+        <div>
+          <dt>The outputs read</dt>
+          <dd>
+            <b id="reads"></b>
+          </dd>
+        </div>
+      </dl>
+    </div>
+
+    <div id="stages" role="group" aria-label="Stages">
+      {stages.map(({ stage, name }) => (
+        <button type="button" data-stage={stage}>
+          {name}
+        </button>
+      ))}
+    </div>
+    <Timeline label="Step of the build" max={1} describedBy="about-cloth" />
+    <p class="note" id="about-cloth"></p>
+
+    <Controls run="Build">
+      <div class="now">
+        <b id="step"></b>
+        <span id="there"></span>
+      </div>
+    </Controls>
+    <p class="note" id="later">
+      Not built yet:{" "}
+      {later.map((name, i) => (
+        <>
+          <span>{name}</span>
+          {i < later.length - 1 ? ", " : "."}
+        </>
+      ))}
+    </p>
+  </section>
+
+  <div class="details">
+    <section class="hash" aria-labelledby="about-hash">
+      <h2 id="about-hash">Hash of the finished chip</h2>
+      <canvas id="square" aria-hidden="true"></canvas>
+      <div>
+        <p id="verdict" aria-live="polite">
+          Not checked yet.
+        </p>
+        <p id="hash"></p>
+      </div>
+      <p class="note">
+        A hash is a fingerprint of the whole chip: every place, every piece of metal and every
+        check. The same seed must give the same one on every device. The woven square shows it as a
+        picture: an upright stitch is a 1, a flat one is a 0.
+      </p>
+    </section>
+
+    <section aria-labelledby="about-checks">
+      <h2 id="about-checks">What the check found</h2>
+      <table id="findings">
+        <thead class="hidden">
+          <tr>
+            <th scope="col">Check</th>
+            <th scope="col">Result</th>
+          </tr>
+        </thead>
+        <tbody></tbody>
+      </table>
+      <h2 class="second">Time on this device</h2>
+      <dl class="note" id="times"></dl>
+    </section>
+
+    <div>
+      <section aria-labelledby="about-picture">
+        <h2 id="about-picture">How to read the picture</h2>
+        <ul class="legend note">
+          <li>
+            <i class="patch"></i>A stitched patch is a gate. Each kind has its own weave.
+          </li>
+          <li>
+            <i class="threads"></i>Threads are wires. The color is the layer, and higher layers pass
+            over lower ones.
+          </li>
+          <li>
+            <i class="knot"></i>A knot joins two layers, or a wire and a gate.
+          </li>
+          <li>
+            <i class="loose"></i>A loose thread is a connection that has no wire yet.
+          </li>
+          <li>
+            <i class="diamond"></i>A diamond is a place that several nets want.
+          </li>
+        </ul>
+      </section>
+      <Keys bigStep={100}>
+        <dt>1 to 5</dt>
+        <dd>start of a stage</dd>
+      </Keys>
+    </div>
+  </div>
+
+  <p slot="footer">
+    This chip cannot be manufactured yet. Some metal is closer together than the factory allows, and
+    nothing brings power to the gates.
+  </p>
+  <script>
+    import "../../chip/studio.ts";
+  </script>
+</Page>

@@ -4,7 +4,7 @@ import { expect, type Page, test } from "playwright/test";
 import results from "../../bench/results.json" with { type: "json" };
 import saved from "../../engine/test/expected/toy-results.json" with { type: "json" };
 import { clothSize, fit } from "../src/toy/draw.ts";
-import { openPage, problems } from "./open.ts";
+import { openPage, problems, scriptsOf } from "./open.ts";
 import { countersAt, playedTo, turnAt } from "./played.ts";
 import { shapesAt } from "./shapes.ts";
 
@@ -422,14 +422,16 @@ test("a wrong saved result is reported, not hidden", async ({ page }) => {
     [positions, "the final positions"],
     [exact, "the exact values before rounding"],
   ]) {
+    let changed = 0;
     await page.route("**/*.js", async (route) => {
       const response = await route.fetch();
       const body = await response.text();
-      expect(body).toContain(hash);
+      if (body.includes(hash)) changed++;
       const wrong = (hash.startsWith("0") ? "1" : "0") + hash.slice(1);
       await route.fulfill({ response, body: body.replace(hash, wrong) });
     });
     await openPaused(page);
+    expect(changed).toBe(1);
     await page.getByRole("button", { name: "Run seed 2" }).click();
     await expect(page.locator("#verdict")).toHaveText(
       `Different from the saved result for seed 2: ${name}!`,
@@ -893,10 +895,9 @@ test("the fonts and everything else come from the page's own address", async ({
   expect(outside).toEqual([]);
 });
 
-test("the published script keeps the license notice of the borrowed math", async ({ page }) => {
+test("the published scripts keep the license notice of the borrowed math", async ({ page }) => {
   await openPaused(page);
-  const script = await page.locator('script[type="module"]').getAttribute("src");
-  const text = await (await page.request.get(script!)).text();
+  const text = (await scriptsOf(page)).join("\n");
   expect(text).toContain("Copyright (C) 1993 by Sun Microsystems, Inc.");
   expect(text).toContain("Copyright (C) 2004 by Sun Microsystems, Inc.");
 });

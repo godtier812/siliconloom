@@ -28,6 +28,10 @@
   --met2: #f4512c;
   --met3: #ffc24a;
   --met4: #c9f7ff;
+  /* The empty chip, the strips for its power rails, and the patches of the gates. */
+  --ground: #101117;
+  --rail: #1b1c23;
+  --patch: #1a1b22;
   --side: clamp(18px, 3vw, 48px);
 }
 
@@ -198,7 +202,7 @@ code {
   padding: 16px var(--side);
   animation: appear 0s 2s both;
 }
-[data-ready] #problem {
+:is([data-started], [data-ready]) #problem {
   display: none;
 }
 

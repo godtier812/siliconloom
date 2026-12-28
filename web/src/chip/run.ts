@@ -18,7 +18,7 @@ import { factory } from "./factory.ts";
 /** How long each stage takes at normal speed. The numbers of steps would give very uneven parts. */
 const SECONDS: Record<Stage, number> = {
   read: 0,
-  floorplan: 0.6,
+  floorplan: 1.2,
   place: 6,
   route: 5.5,
   check: 1.2,
