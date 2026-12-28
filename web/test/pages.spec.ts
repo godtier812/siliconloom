@@ -6,7 +6,7 @@ import { readFileSync } from "node:fs";
 import { expect, type Page, test } from "playwright/test";
 import results from "../../bench/results.json" with { type: "json" };
 import { PAGES } from "../src/layouts/pages.ts";
-import { goTo, NO_3D, problems } from "./open.ts";
+import { EXACT_DRAWINGS, goTo, NO_3D, openPage, problems } from "./open.ts";
 
 const read = (path: string) => readFileSync(new URL(`../../${path}`, import.meta.url), "utf8");
 const PATHS = ["", "toy/", ...PAGES.map(({ path }) => path)];
@@ -141,6 +141,42 @@ const simple = (text: string) =>
   text.replaceAll(/[“”]/g, '"').replaceAll(/[‘’]/g, "'").replaceAll(/\s+/g, " ");
 
 // --- Pages made from documents
+
+for (const path of WITH_SCRIPT) {
+  test(`on /${path}, no drawing depends on what was drawn before`, async ({ page }) => {
+    await page.addInitScript(EXACT_DRAWINGS);
+    await openPage(page, path);
+    const timeline = page.locator("#timeline");
+    if ((await timeline.count()) > 0) {
+      await timeline.press("Home");
+      await timeline.press("PageUp");
+    }
+    const changed = await page.evaluate(async () => {
+      const drawings = [...document.querySelectorAll("canvas")].filter(
+        ({ offsetParent, width }) => offsetParent !== null && width > 0,
+      );
+      const read = (canvas: HTMLCanvasElement) =>
+        canvas.getContext("2d")!.getImageData(0, 0, canvas.width, canvas.height).data;
+      const drawAgain = async () => {
+        dispatchEvent(new Event("resize"));
+        await new Promise((resolve) => requestAnimationFrame(resolve));
+      };
+      await drawAgain();
+      await drawAgain();
+      const usual = drawings.map(read);
+      // A new size makes the browser forget all settings of a drawing, such as the shape of line ends.
+      for (const canvas of drawings) canvas.width += 0;
+      await drawAgain();
+      return drawings.map((canvas, k) => {
+        const now = read(canvas);
+        const pixels = usual[k].filter((part, i) => part !== now[i]).length;
+        return `#${canvas.id}: ${pixels}`;
+      });
+    });
+    expect(changed.length).toBeGreaterThan(0);
+    for (const drawing of changed) expect(drawing).toMatch(/: 0$/);
+  });
+}
 
 for (const [path, source] of [
   ["limits/", "docs/LIMITS.md"],

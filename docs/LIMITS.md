@@ -37,6 +37,7 @@ The same tests run in Node, Chromium, Firefox and WebKit, and every chip has to 
 - Playwright's Firefox is also a patched build. Its Chromium is a small build without a window, not the Chrome that people install.
 - All four run on two kinds of computer only: macOS with an ARM processor, and Ubuntu 24.04 with an x64 processor, on GitHub. Both match the same saved results. Nothing has run on Windows.
 - GitHub's computers have no graphics card. A browser that cannot draw in 3D there leaves out the tests of the opening shot, as Firefox does. Chromium has to run them.
+- The tests that compare two flat drawings pixel by pixel ask the browser to draw without a graphics card. WebKit on GitHub's computers only imitates one, and then it smooths some edges a little differently from one drawing to the next.
 
 **Checked by hand in Safari and Chrome.** On December 25, 2026, the owner opened the toy page in Safari 26.5 and Chrome 159.0.8154.112, on macOS 26.5.1 with an ARM processor. Both said that seed 1 matches the saved result, which covers the final positions and the exact values before rounding. This was one seed in one version of each browser. The full tests have not run in either.
 
