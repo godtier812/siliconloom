@@ -33,6 +33,7 @@
   --rail: #1b1c23;
   --patch: #1a1b22;
   --side: clamp(18px, 3vw, 48px);
+  --code: ui-monospace, SFMono-Regular, Menlo, Consolas, "Liberation Mono", monospace;
 }
 
 * {
@@ -81,23 +82,26 @@ header .home {
   font-weight: 500;
   font-size: 21px;
 }
-nav ul {
+header nav {
+  margin-left: auto;
+}
+header nav ul {
   display: flex;
   flex-wrap: wrap;
   gap: 2px 26px;
   padding: 0;
   list-style: none;
 }
-nav a {
+header nav a {
   display: inline-block;
   padding: 3px 0;
   color: var(--dim);
   border-bottom: 2px solid transparent;
 }
-nav a:hover {
+header nav a:hover {
   color: var(--text);
 }
-nav a[aria-current="page"] {
+header nav a[aria-current="page"] {
   color: var(--text);
   font-weight: 500;
   border-color: var(--text);
@@ -190,11 +194,10 @@ footer {
 a {
   color: inherit;
 }
+/* The device's own font. In B612 Mono, a dot stands so far left that file names seem to have gaps. */
 code {
-  font:
-    0.86em "B612 Mono",
-    ui-monospace,
-    monospace;
+  font-family: var(--code);
+  font-size: 0.86em;
 }
 
 /* Shown after a moment, unless the page's script has started. */
@@ -220,8 +223,16 @@ code {
   header .home {
     font-size: 19px;
   }
-  nav ul {
-    gap: 0 18px;
+  header {
+    gap: 0;
+  }
+  header nav {
+    flex: 0 1 390px;
+    margin-left: 0;
+  }
+  header nav ul {
+    justify-content: space-between;
+    gap: 0 9px;
   }
   h1 {
     font-size: 32px;

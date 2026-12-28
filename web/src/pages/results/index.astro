@@ -1,0 +1,284 @@
+---
+/** Everything in bench/results.json. No number on this page is typed in: a script writes that file. */
+import results from "../../../../bench/results.json";
+import { shownChip } from "../../chip/shown.ts";
+import { stillOf } from "../../chip/still.ts";
+import Page from "../../layouts/Page.astro";
+import { address, REPO } from "../../layouts/pages.ts";
+import { inWords, number, range } from "../../results/format.ts";
+import "../../styles/results.css";
+import "../../styles/still.css";
+import "../../styles/text.css";
+
+const { designs, builtInMath: math, machine } = results;
+const NAMES: Record<string, string> = { adder4: "4-bit adder", mult8: "8 × 8 multiplier" };
+const names = designs.map(({ name }) => NAMES[name]);
+type Entry = (typeof designs)[number];
+
+const chips: [string, (entry: Entry) => string][] = [
+  ["Seed", ({ seed }) => number(seed)],
+  ["Gates", ({ gates }) => number(gates)],
+  ["Nets", ({ nets }) => number(nets)],
+  ["Rows", ({ rows }) => number(rows)],
+  ["Area", ({ area_um2 }) => number(area_um2, "µm²")],
+  [
+    "Wire estimate, gates at random places",
+    (entry) => number(entry.wire_estimate_at_start_um, "µm"),
+  ],
+  ["Wire estimate, gates placed", (entry) => number(entry.wire_estimate_um, "µm")],
+  ["Wire, as drawn", ({ wire_um }) => number(wire_um, "µm")],
+  ["Vias between two layers of metal", ({ vias }) => number(vias)],
+  ["Contacts to the gates", ({ contacts }) => number(contacts)],
+  ["Routing rounds", ({ routing_rounds }) => number(routing_rounds)],
+  ["Delay of the slowest path", ({ critical_path_ns }) => number(critical_path_ns, "ns")],
+];
+const seeds: [string, keyof Entry["seeds"]][] = [
+  ["Wire estimate, gates at random places (µm)", "wire_estimate_at_start_um"],
+  ["Wire estimate, gates placed (µm)", "wire_estimate_um"],
+  ["Wire, as drawn (µm)", "wire_um"],
+  ["Vias between two layers of metal", "vias"],
+  ["Routing rounds", "routing_rounds"],
+];
+const spreadOf = ({ seeds: many }: Entry, key: keyof Entry["seeds"]) => {
+  const spread = many[key];
+  if (typeof spread === "number") throw new Error(`${key} has no spread.`);
+  return spread;
+};
+const CHECKS: Record<string, string> = {
+  equivalence: "Same logic as the source code",
+  "same-gates": "Same gates as the design",
+  "gate-position": "Every gate stands in a row",
+  "gate-overlap": "No two gates overlap",
+  "illegal-wire": "Every wire is where wires may be",
+  short: "No two nets touch",
+  open: "Every net reaches all its pins",
+  spacing: "Enough space between wires",
+  drc: "The factory can make the drawing (DRC)",
+  lvs: "The drawing matches the design (LVS)",
+};
+const STAGES = [
+  ["read", "Read the design"],
+  ["floorplan", "Floorplan"],
+  ["place", "Place"],
+  ["route", "Route"],
+  ["check", "Check"],
+  ["total", "All together"],
+] as const;
+const TOOLS: Record<string, string> = {
+  klayout: "KLayout: can the factory make it?",
+  magic: "Magic: can the factory make it?",
+  netgen: "Netgen: does the drawing match the design?",
+  opensta: "OpenSTA: how fast is it?",
+  openroad: "OpenROAD: how much wire does it need for the same design?",
+};
+const nameFor = (table: Record<string, string>, id: string) => {
+  // Something new in the file must not appear without its name, or go missing.
+  if (table[id] === undefined) throw new Error(`The results page has no name for "${id}".`);
+  return table[id];
+};
+const [small, large] = [shownChip("studio"), shownChip("opening")];
+const [widths, total] = [
+  [small, large].map((chip) => chip.layout.floorplan.core.x2 / 1000),
+  number(math.different),
+];
+---
+
+<Page
+  title="Results"
+  description="Every number measured so far for the chips of SiliconLoom, and what nobody has measured yet."
+  path="results/"
+>
+  <article class="text">
+    <h1>Results</h1>
+    <p>
+      All numbers on this page come from one file,{" "}
+      <a href={`${REPO}/blob/main/bench/results.json`}>bench/results.json</a>, which only scripts
+      write. The chips were measured on {inWords(results.date)}, on an {machine.cpu} with Node{" "}
+      {machine.node} and version <code>{results.commit}</code> of the engine.
+    </p>
+
+    <h2 id="chips">Two finished chips</h2>
+    <div class="pair">
+      {[small, large].map((chip, i) => (
+        <figure style={`--wide: ${widths[i] + 4.3}`}>
+          <Fragment set:html={stillOf(chip, `chip${i}`, `The finished ${names[i]}.`)} />
+          <figcaption class="note">{names[i]}</figcaption>
+        </figure>
+      ))}
+    </div>
+    <p class="note">
+      Both at the same scale. The adder is {number(widths[0])} µm wide, about a sixtieth of a
+      millimeter.
+    </p>
+    <table>
+      <thead>
+        <tr>
+          <th scope="col"></th>
+          {names.map((name) => (
+            <th scope="col">{name}</th>
+          ))}
+        </tr>
+      </thead>
+      <tbody>
+        {chips.map(([label, value]) => (
+          <tr>
+            <th scope="row">{label}</th>
+            {designs.map((entry) => (
+              <td>{value(entry)}</td>
+            ))}
+          </tr>
+        ))}
+      </tbody>
+    </table>
+
+    <h2 id="checks">Are they right?</h2>
+    <p>
+      The checks that passed were made by a separate part of the engine, which sees only the
+      finished drawing. No outside tool has looked at these chips yet, so the most important checks
+      are still open.
+    </p>
+    <table>
+      <thead>
+        <tr>
+          <th scope="col"></th>
+          {names.map((name) => (
+            <th scope="col">{name}</th>
+          ))}
+        </tr>
+      </thead>
+      <tbody>
+        {Object.keys(designs[0].checks).map((id) => (
+          <tr>
+            <th scope="row">{nameFor(CHECKS, id)}</th>
+            {designs.map(({ checks }) => (
+              <td data-status={checks[id as keyof typeof checks]}>
+                {checks[id as keyof typeof checks]}
+              </td>
+            ))}
+          </tr>
+        ))}
+      </tbody>
+    </table>
+
+    <h2 id="seeds">One seed could be lucky</h2>
+    <p>
+      The gates start at random places, so every seed gives another chip. This is how much the
+      numbers differ between seeds.
+    </p>
+    {designs.map((entry, i) => (
+      <>
+        <h3>
+          {names[i]}, seeds {entry.seeds.first} to {entry.seeds.last}
+        </h3>
+        <table class="numbers">
+          <thead>
+            <tr>
+              <th scope="col" />
+              <th scope="col">lowest</th>
+              <th scope="col">median</th>
+              <th scope="col">highest</th>
+            </tr>
+          </thead>
+          <tbody>
+            {seeds.map(([label, key]) => {
+              const { low, median, high } = spreadOf(entry, key);
+              return (
+                <tr>
+                  <th scope="row">{label}</th>
+                  <td>{number(low)}</td>
+                  <td>{number(median)}</td>
+                  <td>{number(high)}</td>
+                </tr>
+              );
+            })}
+          </tbody>
+        </table>
+        <p class="note">
+          Chips with a failed check: {number(entry.seeds.with_a_failed_check)} of{" "}
+          {number(entry.seeds.last - entry.seeds.first + 1)}.
+        </p>
+      </>
+    ))}
+
+    <h2 id="time">Time</h2>
+    <p>
+      In milliseconds: the median, and in parentheses the fastest and the slowest of{" "}
+      {designs[0].runtime_runs} runs for the adder and {designs[1].runtime_runs} for the multiplier.
+      Your device will differ. The <a href={address("studio/")}>studio</a> shows its times.
+    </p>
+    <table class="numbers">
+      <thead>
+        <tr>
+          <th scope="col"></th>
+          {names.map((name) => (
+            <th scope="col">{name}</th>
+          ))}
+        </tr>
+      </thead>
+      <tbody>
+        {STAGES.map(([stage, label]) => (
+          <tr>
+            <th scope="row">{label}</th>
+            {designs.map(({ runtime_ms }) => (
+              <td>{range(runtime_ms[stage])}</td>
+            ))}
+          </tr>
+        ))}
+      </tbody>
+    </table>
+
+    <h2 id="tools">Compared with professional tools</h2>
+    <p>
+      Nobody has done this yet. Professional tools will do better in many ways, and this table will
+      say by how much.
+    </p>
+    <table>
+      <thead>
+        <tr>
+          <th scope="col"></th>
+          {names.map((name) => (
+            <th scope="col">{name}</th>
+          ))}
+        </tr>
+      </thead>
+      <tbody>
+        {Object.keys(designs[0].tools).map((id) => (
+          <tr>
+            <th scope="row">{nameFor(TOOLS, id)}</th>
+            {designs.map(({ tools }) => (
+              <td>{number(tools[id as keyof typeof tools])}</td>
+            ))}
+          </tr>
+        ))}
+      </tbody>
+    </table>
+
+    <h2 id="math">Why the engine has its own math functions</h2>
+    <p>
+      JavaScript's own <code>Math.exp</code> and its relatives may differ in their last digit from
+      one browser to the next, and one different digit is enough for a different chip. On{" "}
+      {inWords(math.date)}, {total} of {number(math.inputs)} inputs did not give the same result in
+      Node, Chromium, Firefox and WebKit.
+    </p>
+    <table class="numbers">
+      <thead>
+        <tr>
+          <th scope="col">Function</th>
+          <th scope="col">inputs</th>
+          <th scope="col">different</th>
+        </tr>
+      </thead>
+      <tbody>
+        {Object.entries(math.functions).map(([name, { inputs, different }]) => (
+          <tr>
+            <th scope="row">
+              <code>Math.{name}</code>
+            </th>
+            <td>{number(inputs)}</td>
+            <td>{number(different)}</td>
+          </tr>
+        ))}
+      </tbody>
+    </table>
+  </article>
+</Page>

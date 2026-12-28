@@ -1,0 +1,27 @@
+/* The results page. */
+
+.numbers :is(td, thead th:not(:first-child)) {
+  text-align: right;
+}
+[data-status="not run"] {
+  color: var(--dim);
+}
+[data-status="failed"] {
+  color: var(--pink);
+  font-weight: 700;
+}
+
+/* Both chips at the same scale. */
+.pair {
+  display: flex;
+  align-items: flex-end;
+  gap: 32px;
+  max-width: 760px;
+}
+.pair figure {
+  flex: var(--wide) 1 0;
+}
+.pair figcaption {
+  margin-top: 6px;
+  text-align: center;
+}

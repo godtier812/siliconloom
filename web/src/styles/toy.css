@@ -124,7 +124,7 @@
     margin-top: 6px;
   }
   #picture {
-    height: clamp(220px, calc(100svh - 420px), 480px);
+    height: clamp(190px, calc(100svh - 448px), 480px);
   }
   .counters {
     padding: 2px var(--side) 8px;

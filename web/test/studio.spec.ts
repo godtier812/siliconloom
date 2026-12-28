@@ -742,7 +742,7 @@ test.describe("on a phone", () => {
       [430, 740],
     ]) {
       await page.setViewportSize({ width, height });
-      for (const key of ["2", "3", "4", "5"]) {
+      for (const key of ["1", "2", "3", "4", "5"]) {
         await timeline(page).press(key);
         await page.evaluate(() => scrollTo(0, 0));
         for (const id of ["#picture", ".numbers", "#stages", "#timeline", "#play"]) {

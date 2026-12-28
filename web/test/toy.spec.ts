@@ -564,7 +564,7 @@ test("the keyboard alone can do everything", async ({ page, browserName }) => {
   // On a Mac, Safari and WebKit only reach buttons with Option and Tab, unless a setting is on.
   const next = browserName === "webkit" && process.platform === "darwin" ? "Alt+Tab" : "Tab";
   const reached: string[] = [];
-  for (let i = 0; i < 20 && !reached.includes("footer link"); i++) {
+  for (let i = 0; i < 30 && !reached.includes("footer link"); i++) {
     await page.keyboard.press(next);
     reached.push(
       await page.evaluate(() => {

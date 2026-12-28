@@ -303,10 +303,7 @@
   border: 1.5px solid var(--thread);
   border-radius: 10px;
   resize: vertical;
-  font:
-    14px/1.5 "B612 Mono",
-    ui-monospace,
-    monospace;
+  font: 14px/1.5 var(--code);
 }
 #copied {
   margin-left: 10px;
@@ -345,7 +342,7 @@
     min-height: 0;
   }
   .studio #picture {
-    height: clamp(230px, calc(100svh - 314px), 100vw);
+    height: clamp(230px, calc(100svh - 342px), 100vw);
   }
   .numbers {
     padding: 3px var(--side) 0;
@@ -380,6 +377,10 @@
   #goes-in,
   #conflicts {
     font-size: 22px;
+  }
+  #size {
+    white-space: nowrap;
+    font-size: 19px;
   }
   .layers > div,
   .layers .conflicts {

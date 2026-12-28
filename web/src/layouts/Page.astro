@@ -33,9 +33,12 @@ const fullTitle = title === "SiliconLoom" ? title : `${title} | SiliconLoom`;
   </head>
   <body>
     <header>
-      <a class="home" href={address("")}>
-        SiliconLoom
-      </a>
+      {/* The start page shows the name large, right below. */}
+      {path !== "" && (
+        <a class="home" href={address("")}>
+          SiliconLoom
+        </a>
+      )}
       <nav aria-label="Pages">
         <ul>
           {PAGES.map((page) => (
