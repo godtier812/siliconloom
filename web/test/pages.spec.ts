@@ -1,0 +1,238 @@
+/**
+ * What holds for every page of the site: it loads without problems, its links work, and its texts are whole.
+ * Then the pages that show a document, the results or the finished chip: they have to show all of it.
+ */
+import { readFileSync } from "node:fs";
+import { expect, type Page, test } from "playwright/test";
+import results from "../../bench/results.json" with { type: "json" };
+import { PAGES } from "../src/layouts/pages.ts";
+import { goTo, problems } from "./open.ts";
+
+const read = (path: string) => readFileSync(new URL(`../../${path}`, import.meta.url), "utf8");
+const PATHS = ["", "toy/", ...PAGES.map(({ path }) => path)];
+/** The only other websites that a page may link to. The tests never go there. */
+const OUTSIDE = [
+  "github.com",
+  "doi.org",
+  "netlib.org",
+  "csrc.nist.gov",
+  "www.rfc-editor.org",
+  "mpmath.org",
+  "playwright.dev",
+];
+/** Words that really consist of letters and a digit. */
+const NAMES =
+  /^(met[1-5]|(one|both|pass)\d|adder4|mult8|sky130(_fd_sc_hd)?|Philox4x32|Random123|Math\.\w+|\d+x|x64)$/i;
+
+for (const path of PATHS) {
+  test(`/${path} loads without problems, and says what it is`, async ({ page, baseURL }) => {
+    const outside: string[] = [];
+    page.on("request", (request) => {
+      const address = request.url();
+      if (!address.startsWith(baseURL!) && !/^(data|blob):/.test(address)) outside.push(address);
+    });
+    await goTo(page, path);
+    await expect(page).toHaveTitle(/^(SiliconLoom|.+ \| SiliconLoom)$/);
+    const description = page.locator('meta[name="description"]');
+    expect((await description.getAttribute("content"))!.length).toBeGreaterThan(50);
+    const current = page.locator('header [aria-current="page"]');
+    await expect(current).toHaveCount(PAGES.some((entry) => entry.path === path) ? 1 : 0);
+    // One main title, and no level of titles left out.
+    const levels = await page
+      .locator("h1, h2, h3, h4")
+      .evaluateAll((titles) =>
+        titles
+          .filter((title) => title.checkVisibility())
+          .map((title) => Number(title.tagName.slice(1))),
+      );
+    expect(levels[0]).toBe(1);
+    expect(levels.filter((level) => level === 1)).toHaveLength(1);
+    levels.forEach((level, i) => {
+      if (i > 0) expect(level - levels[i - 1]).toBeLessThanOrEqual(1);
+    });
+    expect(problems.get(page)).toEqual([]);
+    expect(outside).toEqual([]);
+  });
+
+  test(`every link on /${path} works`, async ({ page, baseURL }) => {
+    await goTo(page, path);
+    const links = await page
+      .locator("a[href]")
+      .evaluateAll((all) => all.map((link) => (link as HTMLAnchorElement).href));
+    expect(links.length).toBeGreaterThan(5);
+    for (const link of new Set(links)) {
+      const address = new URL(link);
+      if (!link.startsWith(baseURL!)) {
+        expect(address.protocol, link).toBe("https:");
+        expect(OUTSIDE, link).toContain(address.hostname);
+        continue;
+      }
+      const answer = await page.request.get(link);
+      expect(answer.status(), link).toBe(200);
+      if (address.hash !== "") {
+        expect(await answer.text(), link).toContain(`id="${address.hash.slice(1)}"`);
+      }
+    }
+  });
+
+  test(`no words on /${path} run together`, async ({ page }) => {
+    await goTo(page, path);
+    const found = await page.evaluate(() => {
+      const blockOf = (node: Node): Element => {
+        let element = node.parentElement!;
+        while (getComputedStyle(element).display.startsWith("inline")) {
+          element = element.parentElement!;
+        }
+        return element;
+      };
+      const joints: string[] = [];
+      const words: string[] = [];
+      const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
+      let before: Text | undefined;
+      while (walker.nextNode()) {
+        const now = walker.currentNode as Text;
+        const element = now.parentElement!;
+        if (element.closest("script, style, svg, #hash, pre, button, label, sup, sub")) continue;
+        if (now.data.trim() === "") {
+          before = undefined; // a space between two tags
+          continue;
+        }
+        if (element.closest("code") === null) words.push(...now.data.split(/[\s,;:()/"–-]+/));
+        if (before !== undefined && blockOf(before) === blockOf(now)) {
+          // A link or a bold word may touch a bracket or a full stop, but no other word.
+          const touches = /[\p{L}\d,.;:!?)]$/u.test(before.data) && /^[\p{L}\d(]/u.test(now.data);
+          if (touches) joints.push(`${before.data.slice(-20)}|${now.data.slice(0, 20)}`);
+        }
+        before = now;
+      }
+      return { joints, words };
+    });
+    expect(found.joints).toEqual([]);
+    const mixed = found.words
+      .map((word) => word.replace(/[.!?]+$/, ""))
+      .filter((word) => /\p{L}{3}\d|\d\p{L}{3}/u.test(word) && !NAMES.test(word));
+    expect(mixed).toEqual([]);
+  });
+
+  test(`/${path} is never wider than a small phone`, async ({ page }) => {
+    await page.setViewportSize({ width: 340, height: 600 });
+    await goTo(page, path);
+    const [content, screen] = await page.evaluate(() => [
+      document.documentElement.scrollWidth,
+      innerWidth,
+    ]);
+    expect(content).toBeLessThanOrEqual(screen);
+  });
+}
+
+/** The visible text of a page, with simple quotation marks and single spaces. */
+async function textOf(page: Page, selector: string): Promise<string> {
+  return simple(await page.locator(selector).innerText());
+}
+const simple = (text: string) =>
+  text.replaceAll(/[“”]/g, '"').replaceAll(/[‘’]/g, "'").replaceAll(/\s+/g, " ");
+
+// --- Pages made from documents
+
+for (const [path, source] of [
+  ["limits/", "docs/LIMITS.md"],
+  ["about/", "docs/CREDITS.md"],
+]) {
+  test(`/${path} shows all of ${source}`, async ({ page }) => {
+    await goTo(page, path);
+    const shown = (await textOf(page, "article")).replaceAll(/[ *]/g, "");
+    // Without the marks for titles, lists, bold words, code, links and tables.
+    const pieces = read(source)
+      .split(/\n|(?<!\\)\|/)
+      .map((piece) =>
+        simple(piece)
+          .replace(/^\s*(#+|-|\d+\.)\s/, "")
+          .replaceAll(/\[([^\]]*)\]\([^)]*\)/g, "$1")
+          .replaceAll(/[*`]/g, "")
+          .replaceAll(" ", ""),
+      )
+      .filter((piece) => /\w/.test(piece));
+    expect(pieces.length).toBeGreaterThan(20);
+    expect(pieces.filter((piece) => !shown.includes(piece))).toEqual([]);
+  });
+}
+
+// --- Results
+
+/** All values in a part of the file, with the names that lead to them. */
+const leaves = (value: unknown, name = ""): { name: string; value: unknown }[] =>
+  typeof value === "object" && value !== null
+    ? Object.entries(value).flatMap(([key, inner]) => leaves(inner, `${name}.${key}`))
+    : [{ name, value }];
+
+test("the results page shows every number in the file, and says what nobody has measured", async ({
+  page,
+}) => {
+  await goTo(page, "results/");
+  const text = await textOf(page, "article");
+  const all = [...leaves(results.designs), ...leaves(results.builtInMath.functions)];
+  const numbers = all.filter(({ value }) => typeof value === "number");
+  expect(numbers.length).toBeGreaterThan(80);
+  for (const { name, value } of numbers) {
+    const shown = name.includes("runtime_ms")
+      ? (value as number).toLocaleString("en-US", {
+          minimumSignificantDigits: 3,
+          maximumSignificantDigits: 3,
+        })
+      : (value as number).toLocaleString("en-US", { maximumFractionDigits: 1 });
+    // As a whole number, not as a part of a longer one.
+    const whole = new RegExp(`(?<![\\d.,])${shown.replaceAll(".", "\\.")}(?![\\d]|[.,]\\d)`);
+    expect(text, `${name} = ${shown}`).toMatch(whole);
+  }
+  const missing = all.filter(({ value }) => value === null);
+  expect(missing.length).toBeGreaterThan(5);
+  await expect(page.getByRole("cell", { name: "not measured yet" })).toHaveCount(missing.length);
+  // Every check, with its result, for both chips.
+  const checks = results.designs.flatMap(({ checks: own }) => Object.values(own));
+  await expect(page.locator("[data-status]")).toHaveCount(checks.length);
+  const count = (status: string) => checks.filter((one) => one === status).length;
+  await expect(page.locator('[data-status="passed"]')).toHaveCount(count("passed"));
+  await expect(page.locator('[data-status="not run"]')).toHaveText(
+    Array.from({ length: count("not run") }, () => "not run"),
+  );
+});
+
+// --- The start page
+
+test("the start page leads to the studio and to every other page", async ({ page }) => {
+  await goTo(page, "");
+  for (const { path, name } of PAGES) {
+    await expect(page.locator(`.index a[href$="/${path}"]`)).toHaveText(name);
+  }
+  await page.getByRole("link", { name: "Build a chip" }).click();
+  await expect(page).toHaveURL(/\/studio\/$/);
+  await expect(page.locator("h1")).toHaveText("A 4-bit adder");
+});
+
+for (const javaScriptEnabled of [true, false]) {
+  test.describe(javaScriptEnabled ? "with JavaScript" : "without JavaScript", () => {
+    test.use({ javaScriptEnabled });
+    test("the start page shows the finished multiplier, piece by piece", async ({ page }) => {
+      await page.goto("");
+      const chip = results.designs.find(({ name }) => name === "mult8")!;
+      const picture = page.getByRole("img", { name: /finished layout of a multiplier/ });
+      await expect(picture).toBeVisible();
+      // Counted again from the picture itself: its lines are in steps of 10 nanometers.
+      const paths = await picture
+        .locator("defs > path")
+        .evaluateAll((all) => all.map((one) => [one.id, one.getAttribute("d")!] as const));
+      const drawn = (end: string) =>
+        paths.filter(([id]) => id.endsWith(end)).flatMap(([, d]) => d.match(/[hv]-?\d+/g) ?? []);
+      const length = [1, 2, 3, 4]
+        .flatMap((layer) => drawn(`met${layer}`))
+        .reduce((sum, part) => sum + Math.abs(Number(part.slice(1))), 0);
+      expect(length / 100).toBeCloseTo(chip.wire_um, 2);
+      expect(drawn("-knots")).toHaveLength(chip.vias + chip.contacts);
+      await expect(picture.locator(":scope > use")).toHaveCount(chip.gates);
+      const caption = page.locator("figcaption");
+      await expect(caption).toContainText(
+        `${chip.gates} gates and ${(chip.wire_um / 1000).toFixed(1)} mm of wire, built with seed ${chip.seed}`,
+      );
+    });
+  });
+}

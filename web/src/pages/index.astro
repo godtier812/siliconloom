@@ -1,15 +1,54 @@
 ---
+/** The start page: what this is, the finished layout of a real chip, and the way to all other pages. */
+import shown from "../../../designs/shown.json";
+import { shownChip } from "../chip/shown.ts";
+import { stillOf } from "../chip/still.ts";
 import Page from "../layouts/Page.astro";
-import { address } from "../layouts/pages.ts";
+import { address, PAGES } from "../layouts/pages.ts";
+import "../styles/home.css";
+import "../styles/still.css";
+
+const chip = shownChip("opening");
+const { gates } = chip.layout.design;
+const { rows } = chip.layout.floorplan;
+const millimeters = (chip.stats.wireLength / 1e6).toFixed(1);
+const about = `The finished layout of a multiplier. ${gates.length} gates stand in ${rows.length} rows, and wires in up to four colors cover them like cloth. Each color is one layer of metal.`;
 ---
 
 <Page
   title="SiliconLoom"
-  description="A chip compiler for the browser, in early development. It places and routes a small chip on your own device."
+  description="A chip compiler for the browser, in early development. It places and wires a small chip on your own device and shows every step."
   path=""
 >
-  <h1>SiliconLoom</h1>
-  <p>
-    <a href={address("studio/")}>Build a chip</a>
-  </p>
+  <div class="opening">
+    <div class="words">
+      <h1>SiliconLoom</h1>
+      <p class="lead">
+        A chip compiler for the browser, in early development: it places and wires a small chip on
+        your own device, and shows every step.
+      </p>
+      <p>
+        <a class="button" href={address("studio/")}>
+          Build a chip
+        </a>
+      </p>
+    </div>
+    <figure>
+      <Fragment set:html={stillOf(chip, "opening", about)} />
+      <figcaption class="note">
+        A finished layout: an 8 × 8 multiplier with {gates.length} gates and {millimeters} mm of
+        wire, built with seed {shown.opening.seed}. Each color is one layer of metal.
+      </figcaption>
+    </figure>
+  </div>
+  <nav class="index" aria-label="What is here">
+    <ul>
+      {PAGES.map(({ path, name, about }) => (
+        <li>
+          <a href={address(path)}>{name}</a>
+          <p>{about}</p>
+        </li>
+      ))}
+    </ul>
+  </nav>
 </Page>
