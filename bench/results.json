@@ -123,8 +123,8 @@
   ],
   "openingShot": {
     "about": "The time from one picture of the opening shot to the next while it plays, in milliseconds. A screen with 60 pictures per second shows one every 16.7. Written only by pnpm shot:measure.",
-    "commit": "76f157e",
-    "date": "2026-12-27",
+    "commit": "6d87c99",
+    "date": "2026-12-28",
     "machine": { "cpu": "Apple M4", "os": "darwin arm64" },
     "width": 1778,
     "height": 1484,
@@ -133,15 +133,15 @@
         "name": "chromium",
         "version": "161.0.8219.4",
         "graphics": "ANGLE (Apple, ANGLE Metal Renderer: Apple M4, Unspecified Version)",
-        "pictures": 802,
+        "pictures": 798,
         "median_ms": 16.7,
-        "nineteen_of_twenty_ms": 18.2
+        "nineteen_of_twenty_ms": 18
       },
       {
         "name": "firefox",
         "version": "162.0.1",
         "graphics": "ANGLE (Apple, ANGLE Metal Renderer: Apple M1), or similar",
-        "pictures": 804,
+        "pictures": 801,
         "median_ms": 17,
         "nineteen_of_twenty_ms": 18
       },
@@ -149,7 +149,7 @@
         "name": "webkit",
         "version": "27.2",
         "graphics": "Apple GPU",
-        "pictures": 805,
+        "pictures": 798,
         "median_ms": 17,
         "nineteen_of_twenty_ms": 18
       }
