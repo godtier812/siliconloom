@@ -3,13 +3,11 @@ import { color } from "../player/dom.ts";
 import { styled } from "../player/styled.ts";
 import type { OpeningData } from "./data.ts";
 import { OpeningModel } from "./model.ts";
+import { Pace } from "./pace.ts";
 import { OpeningScene } from "./scene.ts";
 
 /** After a longer break, such as a hidden tab, it goes on from here instead of skipping ahead. */
 const LONGEST_FRAME = 0.1;
-/** If pictures take longer than this on average, in milliseconds, they get fewer pixels. */
-const SLOW = 21;
-const FRAMES_TO_JUDGE = 40;
 /** How far a drag over the whole width turns the chip, and how far it can be tilted. In degrees. */
 const TURN_PER_WIDTH = 220;
 const TILTS = [14, 85] as const;
@@ -64,7 +62,7 @@ export async function startShow(
   let quality = 1;
   let frame = 0;
   let before = 0;
-  let times: number[] = [];
+  const pace = new Pace();
 
   const density = () => {
     const full = Math.min(devicePixelRatio, 2);
@@ -87,14 +85,9 @@ export async function startShow(
     const took = Math.max(0, at - before); // the first picture may carry a time before the start
     before = at;
     time = Math.min(model.duration, time + Math.min(took / 1000, LONGEST_FRAME));
-    times.push(took);
-    if (times.length === FRAMES_TO_JUDGE) {
-      const average = times.slice(1).reduce((sum, one) => sum + one, 0) / (times.length - 1);
-      times = [];
-      if (average > SLOW && quality > 0.4) {
-        quality *= 0.75;
-        resize();
-      }
+    if (pace.isTooSlow(took) && quality > 0.4) {
+      quality *= 0.75;
+      resize();
     }
     if (time === model.duration) stop();
     else draw();
@@ -104,7 +97,7 @@ export async function startShow(
   function wake(): void {
     if (frame !== 0 || !isPlaying || !isSeen || isLost) return;
     before = performance.now();
-    times = [];
+    pace.reset();
     frame = requestAnimationFrame(run);
   }
   function play(): void {
