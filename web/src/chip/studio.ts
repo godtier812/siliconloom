@@ -2,71 +2,29 @@
 import { type CheckResult, type Stage, STAGES } from "@siliconloom/engine";
 import saved from "../../../engine/test/expected/chip-results.json" with { type: "json" };
 import { drawHash } from "../player/canvas.ts";
+import { element, find, setText, showHash, write } from "../player/dom.ts";
 import { type Now, Player } from "../player/player.ts";
-import { parseSeed } from "../player/seed.ts";
+import { SeedBox } from "../player/seed.ts";
 import { styled } from "../player/styled.ts";
 import { Builder, bugReport, type Built, type Failure } from "./builder.ts";
 import { ChipCloth, type Woven } from "./cloth.ts";
 import { ChipPicture } from "./draw.ts";
+import { chipColors, chipFonts, clothColors } from "./look.ts";
 import { ChipRun, inMicrometers, LAYERS } from "./run.ts";
 
 const page = document.documentElement;
 page.dataset["started"] = "true";
 await styled();
-// Text on a canvas does not wait for its font. Without the font, the page still works.
-await Promise.allSettled(
-  ["400 13px Jost", "500 13px Jost"].map((font) => document.fonts.load(font)),
-);
-
-const find = <T extends Element = HTMLElement>(selector: string): T => {
-  const element = document.querySelector<T>(selector);
-  if (!element) throw new Error(`The page has no ${selector}.`);
-  return element;
-};
-const write = (number: number) => number.toLocaleString("en-US");
-const setText = (selector: string, text: string) => {
-  find(selector).textContent = text;
-};
-const element = (tag: string, text: string) => {
-  const made = document.createElement(tag);
-  made.textContent = text;
-  return made;
-};
+await chipFonts();
 
 const root = find("#player");
 const timeline = find("#timeline");
-const seedBox = find<HTMLInputElement>("#seed");
 const stageButtons = [...document.querySelectorAll<HTMLButtonElement>("#stages button")];
 const square = find<HTMLCanvasElement>("#square");
 
-const look = getComputedStyle(page);
-const color = (name: string) => look.getPropertyValue(name).trim();
-const [met1, met2, met3, met4] = LAYERS.map((layer) => color(`--${layer}`));
-const [text, quiet, background] = ["--text", "--thread", "--background"].map(color);
-const picture = new ChipPicture(find<HTMLCanvasElement>("#picture"), {
-  background,
-  text,
-  quiet,
-  dim: color("--dim"),
-  ground: color("--ground"),
-  rail: color("--rail"),
-  patch: color("--patch"),
-  layers: { met1, met2, met3, met4 },
-});
-const cloth = new ChipCloth(find<HTMLCanvasElement>("#cloth"), {
-  background,
-  quiet,
-  stitches: {
-    plain: "#d9d2c2",
-    met1,
-    met2,
-    met3,
-    met4,
-    conflict: "#ffffff",
-    one: text,
-    zero: "#4a4a52",
-  },
-});
+const colors = chipColors();
+const picture = new ChipPicture(find<HTMLCanvasElement>("#picture"), colors);
+const cloth = new ChipCloth(find<HTMLCanvasElement>("#cloth"), clothColors());
 
 let run: ChipRun;
 let built: Built;
@@ -225,11 +183,11 @@ function showBuilt(now: Built, options?: { wait: boolean }): void {
   run.track.sections.forEach(({ from, to }, i) => {
     stageButtons[i].style.setProperty("--share", String(to - from));
   });
-  find("#hash").replaceChildren(...hash.match(/.{8}/g)!.map((part) => element("span", part)));
+  showHash(hash);
   const { text: words, state } = verdict(built.seed, hash);
   setText("#verdict", words);
   find("#verdict").dataset["state"] = state;
-  drawHash(square, hash, { text, quiet });
+  drawHash(square, hash, colors);
 
   find("#failure").hidden = true;
   page.dataset["ready"] = "true";
@@ -258,9 +216,7 @@ function showFailure(failure: Failure): void {
 
 const builder = new Builder();
 function build(seed: number, options?: { wait: boolean }): void {
-  seedBox.value = String(seed);
-  seedBox.removeAttribute("aria-invalid");
-  setText("#seed-problem", "");
+  seedBox.show(seed);
   page.dataset["building"] = "true";
   const end = () => delete page.dataset["building"];
   builder.build(seed, {
@@ -278,25 +234,15 @@ function build(seed: number, options?: { wait: boolean }): void {
 
 // --- Controls
 
+const seedBox = new SeedBox("The chip", (seed) => {
+  build(seed);
+});
+
 for (const button of stageButtons) {
   button.addEventListener("click", () => {
     player.jump(startOf(button.dataset["stage"]!));
   });
 }
-
-find("#controls").addEventListener("submit", (event) => {
-  event.preventDefault();
-  const seed = parseSeed(seedBox.value);
-  if (seed !== undefined) {
-    build(seed);
-    return;
-  }
-  seedBox.setAttribute("aria-invalid", "true");
-  setText(
-    "#seed-problem",
-    `The seed must be a whole number from 0 to ${write(Number.MAX_SAFE_INTEGER)}, without commas. The chip did not change.`,
-  );
-});
 
 find("#again").addEventListener("click", () => {
   build(Number(find("#failure").dataset["seed"]));
@@ -323,7 +269,7 @@ find("#copy").addEventListener("click", () => {
 
 const redraw = () => {
   if (page.dataset["ready"] === undefined) return;
-  drawHash(square, built.chip.hash, { text, quiet });
+  drawHash(square, built.chip.hash, colors);
   player.redraw();
 };
 new ResizeObserver(redraw).observe(root);

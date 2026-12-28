@@ -3,19 +3,20 @@
  * each other as on the real chip, and vias are knots. Positions, lengths and the widths of wires are to
  * scale. Nothing moves here unless it moved in the recording.
  */
-import type {
-  GateId,
-  MetalLayer,
-  Moment,
-  NetId,
-  Nm,
-  Piece,
-  Point,
-  Size,
+import {
+  type GateId,
+  type MetalLayer,
+  type Moment,
+  type Nm,
+  type Piece,
+  type Point,
+  type Size,
+  UNKNOWN,
 } from "@siliconloom/engine";
 import { prepare } from "../player/canvas.ts";
 import { factory } from "./factory.ts";
 import { nameSpots, type Spot } from "./names.ts";
+import { cornerOf, endPlace } from "./places.ts";
 import { type ChipRun, LAYERS } from "./run.ts";
 
 export interface ChipColors {
@@ -27,6 +28,8 @@ export interface ChipColors {
   text: string;
   dim: string;
   quiet: string;
+  /** For what went wrong. No layer has this color. */
+  pink: string;
   layers: Readonly<Record<MetalLayer, string>>;
 }
 
@@ -57,10 +60,21 @@ export function frameFor({ x2, y2 }: { x2: Nm; y2: Nm }, width: number, height: 
   return { scale, left: (width - scale * x2) / 2, bottom: (height + scale * y2) / 2 };
 }
 
-/** What the last step did, so that the picture can point at it. */
-interface Marked {
-  readonly gates: readonly number[];
-  readonly piece: Piece | undefined;
+/** What the picture shows. Usually that is one step of a recording, but a page can also change things. */
+export interface View {
+  readonly moment: Moment;
+  readonly pieces: readonly Piece[];
+  readonly conflicts?: readonly { at: Point }[];
+  /** What the last step changed, so that the picture can point at it. */
+  readonly gates?: readonly number[];
+  readonly piece?: Piece | undefined;
+  /** Shows all metal in one color, so that the layers cannot be told apart. */
+  readonly isPlain?: boolean;
+  /** The values that the ports show, if they differ from those of their nets. */
+  readonly ports?: Readonly<Record<string, number>>;
+  /** Where a via was taken out, and the via under the pointer. */
+  readonly gap?: Point | undefined;
+  readonly pointed?: Point | undefined;
 }
 
 export class ChipPicture {
@@ -75,30 +89,35 @@ export class ChipPicture {
 
   /** Draws the chip after some steps. If `points` is true, it marks what the last step changed. */
   draw(run: ChipRun, step: number, points: boolean): void {
+    const { pieces, conflicts } = run.metalAt(step);
+    const last = points ? this.#lastStep(run, step) : {};
+    this.show(run, { moment: run.replay.momentAt(step), pieces, conflicts, ...last });
+  }
+
+  show(run: ChipRun, view: View): void {
     const { context: c, width, height } = prepare(this.#canvas);
-    const { floorplan } = run.chip.layout;
-    const frame = frameFor(floorplan.core, width, height);
+    const frame = frameFor(run.chip.layout.floorplan.core, width, height);
     const style = width < 560 ? SMALL : LARGE;
-    const moment = run.replay.momentAt(step);
-    const metal = run.metalAt(step);
-    const marked = points ? this.#lastStep(run, step) : { gates: [], piece: undefined };
+    const { moment } = view;
 
     this.#drawGround(c, run, frame);
-    this.#drawPorts(c, run, frame, style, moment);
+    this.#drawPorts(c, run, frame, style, view);
     moment.site.forEach((site, id) => {
       if (site === -1) return;
-      this.#drawPatch(c, run, frame, style, moment, id as GateId, marked.gates.includes(id));
+      const isMarked = view.gates?.includes(id) ?? false;
+      this.#drawPatch(c, run, frame, style, moment, id as GateId, isMarked);
     });
     if (moment.stage === "place" || moment.stage === "route") {
       this.#drawLooseThreads(c, run, frame, style, moment);
     }
-    this.#drawMetal(c, frame, metal.pieces, moment, marked.piece);
-    this.#drawConflicts(c, frame, metal.conflicts);
+    this.#drawMetal(c, frame, view);
+    this.#drawConflicts(c, frame, view.conflicts ?? []);
+    this.#drawRings(c, frame, view);
     this.#drawNames(c, run, frame, style, moment);
   }
 
-  #lastStep({ replay }: ChipRun, step: number): Marked {
-    if (step === 0) return { gates: [], piece: undefined };
+  #lastStep({ replay }: ChipRun, step: number): Pick<View, "gates" | "piece"> {
+    if (step === 0) return {};
     const { name, values } = replay.eventAt(step);
     const gates =
       name === "swap"
@@ -133,7 +152,7 @@ export class ChipPicture {
     run: ChipRun,
     frame: Frame,
     style: typeof LARGE,
-    { value }: Moment,
+    { moment: { value }, ports }: View,
   ): void {
     const { design, floorplan } = run.chip.layout;
     c.textAlign = "center";
@@ -150,9 +169,10 @@ export class ChipPicture {
       c.moveTo(x, edge);
       c.lineTo(x, edge + up * tick);
       c.stroke();
-      const now = value[nets.get(port)!];
-      c.fillStyle = now === 1 ? this.#colors.text : this.#colors.dim;
-      const text = now === -1 ? port : `${port}=${now}`;
+      const now = ports?.[port] ?? value[nets.get(port)!];
+      c.fillStyle =
+        [this.#colors.dim, this.#colors.text, this.#colors.pink][now] ?? this.#colors.dim;
+      const text = now === -1 ? port : `${port}=${now === UNKNOWN ? "?" : now}`;
       c.fillText(text, x, edge + up * (tick + 5) + (isTop ? 0 : style.port * 0.72));
     }
   }
@@ -167,7 +187,7 @@ export class ChipPicture {
     isMarked: boolean,
   ): void {
     const { cell } = run.chip.layout.design.gates[id];
-    const { x, y } = this.#corner(run, moment, id);
+    const { x, y } = cornerOf(run.chip.layout, moment, id);
     const half = factory.rails[0].y2;
     const gap = 1.5;
     const left = xIn(frame, x) + gap;
@@ -216,11 +236,6 @@ export class ChipPicture {
     c.globalAlpha = 1;
   }
 
-  /** The lower left corner of a gate at some moment. */
-  #corner(run: ChipRun, { site, row }: Moment, id: GateId): Point {
-    return { x: site[id] * factory.site.width, y: run.chip.layout.floorplan.rows[row[id]].y };
-  }
-
   /** A net without metal is a loose thread between its pins. It shows what still has to be joined. */
   #drawLooseThreads(
     c: CanvasRenderingContext2D,
@@ -229,26 +244,13 @@ export class ChipPicture {
     style: typeof LARGE,
     moment: Moment,
   ): void {
-    const { design, floorplan } = run.chip.layout;
-    const placeOf = (end: (typeof design.nets)[number]["driver"]): Point | undefined => {
-      if ("port" in end) return floorplan.ports.find(({ port }) => port === end.port)!.at;
-      if (moment.site[end.gate] === -1) return undefined;
-      const { landings } = factory.cells[design.gates[end.gate].cell].pins[end.pin];
-      const middle = (values: Nm[]) => (Math.min(...values) + Math.max(...values)) / 2;
-      const { x, y } = this.#corner(run, moment, end.gate);
-      const upright = middle(landings.map((spot) => spot.y));
-      const isFlipped = floorplan.rows[moment.row[end.gate]].flipped;
-      return {
-        x: x + middle(landings.map((spot) => spot.x)),
-        y: y + (isFlipped ? factory.site.height - upright : upright),
-      };
-    };
+    const { layout } = run.chip;
     const [threads, ends] = [new Path2D(), new Path2D()];
-    for (const { id, driver, sinks } of design.nets) {
-      const from = placeOf(driver);
+    for (const { id, driver, sinks } of layout.design.nets) {
+      const from = endPlace(layout, moment, driver);
       if (moment.path[id] !== -1 || from === undefined) continue;
       for (const sink of sinks) {
-        const to = placeOf(sink);
+        const to = endPlace(layout, moment, sink);
         if (to === undefined) continue;
         const [x1, y1, x2, y2] = [
           xIn(frame, from.x),
@@ -281,20 +283,24 @@ export class ChipPicture {
   #drawMetal(
     c: CanvasRenderingContext2D,
     frame: Frame,
-    pieces: readonly Piece[],
-    { value }: Moment,
-    marked: Piece | undefined,
+    { moment: { value }, pieces, piece: marked, isPlain = false }: View,
   ): void {
     const { scale } = frame;
-    const { background, text, layers } = this.#colors;
-    // Once the chip gets signals, a net at 0 is dark, and one at 1 has a bright core.
-    const strength = (net: NetId) => (value[net] === 0 ? 0.4 : 1);
+    const { background, text, pink, layers } = this.#colors;
+    // Once the chip gets signals, a net at 0 is dark, and one at 1 has a bright core. A net that nobody
+    // can read is a broken line in a color of its own.
+    const looks = [
+      { shows: (now: number) => now === 0, alpha: 0.4, isBroken: false },
+      { shows: (now: number) => now === UNKNOWN, alpha: 1, isBroken: true },
+      { shows: (now: number) => now === 1 || now === -1, alpha: 1, isBroken: false },
+    ];
     c.lineCap = "round";
     LAYERS.forEach((layer, l) => {
       const width = Math.max(1.4, scale * factory.layers[layer].width);
-      const color = layers[layer];
-      for (const alpha of [0.4, 1]) {
-        const own = pieces.filter(({ net }) => strength(net) === alpha);
+      for (const { shows, alpha, isBroken } of looks) {
+        const color = isBroken ? pink : isPlain ? text : layers[layer];
+        const own = pieces.filter(({ net }) => shows(value[net]));
+        if (own.length === 0) continue;
         const [threads, twists, cores] = [new Path2D(), new Path2D(), new Path2D()];
         for (const piece of own) {
           if (!("wire" in piece) || piece.wire.layer !== layer) continue;
@@ -316,7 +322,9 @@ export class ChipPicture {
         c.globalAlpha = alpha;
         c.strokeStyle = color;
         c.lineWidth = width;
+        if (isBroken) c.setLineDash([0.6 * width, 2 * width]);
         c.stroke(threads);
+        c.setLineDash([]);
         c.globalAlpha = 0.34;
         c.lineCap = "butt";
         c.strokeStyle = background;
@@ -333,11 +341,33 @@ export class ChipPicture {
         for (const piece of own) {
           if (!("via" in piece) || piece.via.lower !== lower) continue;
           const [x, y] = [xIn(frame, piece.via.at.x), yIn(frame, piece.via.at.y)];
-          const isBright = value[piece.net] === 1 || piece === marked || l > 0;
+          const isBright = value[piece.net] === 1 || piece === marked || (l > 0 && !isPlain);
           drawKnot(c, x, y, radius, [background, color, isBright ? text : background], alpha);
         }
       }
     });
+  }
+
+  /** A ring where a via is missing, and a smaller one around the via under the pointer. */
+  #drawRings(c: CanvasRenderingContext2D, frame: Frame, { gap, pointed }: View): void {
+    const { background, text, pink } = this.#colors;
+    const reach = Math.max(9, frame.scale * 420);
+    for (const [at, color, radius] of [
+      [pointed, text, 0.8 * reach],
+      [gap, pink, reach],
+    ] as const) {
+      if (at === undefined) continue;
+      for (const [style, width] of [
+        [background, 6],
+        [color, 2.6],
+      ] as const) {
+        c.strokeStyle = style;
+        c.lineWidth = width;
+        c.beginPath();
+        c.arc(xIn(frame, at.x), yIn(frame, at.y), radius, 0, 2 * Math.PI);
+        c.stroke();
+      }
+    }
   }
 
   /** Every place that several nets want: a white diamond, which no other shape in the picture is. */

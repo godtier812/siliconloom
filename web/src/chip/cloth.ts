@@ -35,10 +35,16 @@ export interface Woven {
 /** While wires are drawn, conflicts get this part of the height, from the top. */
 const CONFLICT_PART = 0.35;
 
-export function weave(run: ChipRun, rows: number, columns: number): Woven {
-  const { replay, track, chip } = run;
+/** `stepAt` turns a place on the cloth into a step. A page may show a part of a run only. */
+export function weave(
+  run: ChipRun,
+  rows: number,
+  columns: number,
+  stepAt = (share: number) => run.track.stepAt(share),
+): Woven {
+  const { replay, chip } = run;
   // Each column shows the last step before its right end.
-  const steps = Array.from({ length: columns }, (_, k) => track.stepAt((k + 1) / columns - 1e-9));
+  const steps = Array.from({ length: columns }, (_, k) => stepAt((k + 1) / columns - 1e-9));
   const moments = steps.map((step) => {
     const moment = replay.momentAt(step);
     return { moment, metal: moment.stage === "route" ? run.metalAt(step) : undefined };
@@ -104,7 +110,7 @@ export class ChipCloth {
    * Draws the cloth up to a place on the timeline. `edge` is the empty space on both sides, where the
    * threads go on without stitches. A column appears once all of its steps are over.
    */
-  draw(run: ChipRun, share: number, edge: number): Woven {
+  draw(run: ChipRun, share: number, edge: number, stepAt?: (share: number) => number): Woven {
     const { context: c, width, height, density } = prepare(this.#canvas);
     const inside = width - 2 * edge;
     const key = [width, height, density, edge].join();
@@ -112,7 +118,7 @@ export class ChipCloth {
       const small = width < 560;
       const rows = Math.max(8, Math.round(height / (small ? 5.5 : 7)));
       const columns = Math.max(1, Math.round(inside / (small ? 6 : 10)));
-      const woven = weave(run, rows, columns);
+      const woven = weave(run, rows, columns, stepAt);
       this.#ready = { key, run, woven, picture: this.#paint(woven, inside, height, density) };
     }
     const { woven, picture } = this.#ready;

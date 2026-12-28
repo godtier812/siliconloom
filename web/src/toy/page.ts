@@ -2,8 +2,9 @@
 import { TOY_DOTS, TOY_STEPS } from "@siliconloom/engine";
 import saved from "../../../engine/test/expected/toy-results.json";
 import { drawHash } from "../player/canvas.ts";
+import { color, find, showHash, write } from "../player/dom.ts";
 import { type Now, Player } from "../player/player.ts";
-import { parseSeed } from "../player/seed.ts";
+import { SeedBox } from "../player/seed.ts";
 import { styled } from "../player/styled.ts";
 import { EvenTrack } from "../player/track.ts";
 import { Cloth, type Colors, Picture } from "./draw.ts";
@@ -14,24 +15,13 @@ await styled();
 /** At normal speed the whole run takes 8 seconds. */
 const TRACK = new EvenTrack(TOY_STEPS, 8000);
 
-const find = <T extends Element = HTMLElement>(selector: string): T => {
-  const element = document.querySelector<T>(selector);
-  if (!element) throw new Error(`The page has no ${selector}.`);
-  return element;
-};
-const write = (number: number) => number.toLocaleString("en-US");
-
 const root = find("#player");
 const timeline = find("#timeline");
-const seedBox = find<HTMLInputElement>("#seed");
-const seedProblem = find("#seed-problem");
 const [picture, cloth, square] = ["#picture", "#cloth", "#square"].map((id) =>
   find<HTMLCanvasElement>(id),
 );
 const counters = [...document.querySelectorAll("[data-count]")];
 
-const look = getComputedStyle(document.documentElement);
-const color = (name: string) => look.getPropertyValue(name).trim();
 const colors: Colors = {
   background: color("--background"),
   text: color("--text"),
@@ -106,18 +96,10 @@ function verdict({ seed, result }: Replay): { text: string; state: "same" | "dif
 
 function load(seed: number, options?: { wait: boolean }): void {
   replay = new Replay(seed);
-  seedBox.value = String(seed);
-  seedProblem.textContent = "";
-  seedBox.removeAttribute("aria-invalid");
+  seedBox.show(seed);
 
   const { positionsHash } = replay.result;
-  find("#hash").replaceChildren(
-    ...positionsHash.match(/.{8}/g)!.map((part) => {
-      const span = document.createElement("span");
-      span.textContent = part;
-      return span;
-    }),
-  );
+  showHash(positionsHash);
   const { text, state } = verdict(replay);
   find("#verdict").textContent = text;
   find("#verdict").dataset.state = state;
@@ -127,15 +109,8 @@ function load(seed: number, options?: { wait: boolean }): void {
 
 // --- Controls
 
-find("#controls").addEventListener("submit", (event) => {
-  event.preventDefault();
-  const seed = parseSeed(seedBox.value);
-  if (seed === undefined) {
-    seedBox.setAttribute("aria-invalid", "true");
-    seedProblem.textContent = `The seed must be a whole number from 0 to ${write(Number.MAX_SAFE_INTEGER)}, without commas. The run did not change.`;
-  } else {
-    load(seed);
-  }
+const seedBox = new SeedBox("The run", (seed) => {
+  load(seed);
 });
 
 find("#saved-seeds").append(
