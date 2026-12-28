@@ -196,7 +196,7 @@ One entry per decision: the options, the choice and the reason. "OPEN" numbers r
 - **Options for the machine:** Linux, macOS or Windows, on GitHub's computers.
 - **Choice:** Ubuntu 24.04 with an x64 processor. The project is developed on macOS with an ARM processor, so this adds a second system and a second kind of processor. It is also the cheapest choice while the repo is private.
 - **Options for the layout:** one long job, or two jobs side by side.
-- **Choice:** two jobs. One runs the linter, the types, the format check, the Node tests and the site build. The other runs the tests in the three browsers and the page tests. If one fails, the other still reports.
+- **Choice:** one job for the linter, the types, the format check, the Node tests and the site build, and one job for each of the three browsers. If one fails, the others still report. At first all browsers shared a job, but with the page tests of M1 it ran into its time limit.
 - **Rights:** the workflow may only read the repo. It has no secrets and a time limit for each job. Only two outside actions are used, both by GitHub, and each is pinned to an exact commit, because a version name can be moved to other code later.
 - **Versions:** Node comes from `.github/node-version`, pnpm from `package.json`, and packages from the lockfile. The Ubuntu image and its system libraries are not pinned. GitHub updates them.
 - **Saved results:** nothing in the workflow writes them. `pnpm expected:update` and `pnpm math:compare` refuse to run in automation, and each job fails if any file in the repo has changed.

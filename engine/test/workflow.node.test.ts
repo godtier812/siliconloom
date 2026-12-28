@@ -78,7 +78,7 @@ describe.each(files)("%s", (name) => {
     const conditions = text.matchAll(/\bif: (.*)\n\s+run: (.*)/g);
     expect([...conditions].map(([, condition, command]) => [condition, command])).toEqual([
       ["always()", "git add --intent-to-add . && git diff --exit-code"],
-      ["success() || failure()", "pnpm test:page"],
+      ["success() || failure()", "pnpm test:page --project ${{ matrix.browser }}"],
       ["always()", "git add --intent-to-add . && git diff --exit-code"],
     ]);
     expect(all(/\b(if):/g)).toHaveLength(3); // none in another place, such as on a whole job
@@ -92,11 +92,18 @@ describe.each(files)("%s", (name) => {
       "format:check",
       "test",
       "build",
-      "test:browsers",
-      "test:page",
+      "exec vitest run --project ${{ matrix.browser }}",
+      "test:page --project ${{ matrix.browser }}",
     ]) {
       expect(commands).toContain(`pnpm ${command}`);
     }
+    // Every browser of `pnpm test:browsers` and of the page tests has its own job.
+    expect(all(/^ {8}browser: (.*)$/gm)).toEqual(["[chromium, firefox, webkit]"]);
+    expect(JSON.parse(read("package.json"))).toMatchObject({
+      scripts: {
+        "test:browsers": "vitest run --project chromium --project firefox --project webkit",
+      },
+    });
     expect(text).not.toMatch(/expected:update|math:compare|deploy|publish|git push|gh /);
   });
 });

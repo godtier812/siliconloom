@@ -33,6 +33,7 @@ The same tests run in Node, Chromium, Firefox and WebKit, and every chip has to 
 - **Playwright's WebKit is not exactly Safari.** Its makers [build it from the newest WebKit source code](https://playwright.dev/docs/browsers), often before those changes reach Safari, and add their own patches. A pass there makes the same result in Safari likely, but does not show it.
 - Playwright's Firefox is also a patched build. Its Chromium is a small build without a window, not the Chrome that people install.
 - All four run on two kinds of computer only: macOS with an ARM processor, and Ubuntu 24.04 with an x64 processor, on GitHub. Both match the same saved results. Nothing has run on Windows.
+- GitHub's computers have no graphics card. A browser that cannot draw in 3D there leaves out the tests of the opening shot, as Firefox does. Chromium has to run them.
 
 **Checked by hand in Safari and Chrome.** On December 25, 2026, the owner opened the toy page in Safari 26.5 and Chrome 159.0.8154.112, on macOS 26.5.1 with an ARM processor. Both said that seed 1 matches the saved result, which covers the final positions and the exact values before rounding. This was one seed in one version of each browser. The full tests have not run in either.
 
