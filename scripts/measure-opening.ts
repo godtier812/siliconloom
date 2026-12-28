@@ -1,5 +1,5 @@
 /**
- * Plays the opening shot of the start page in three browsers, and measures how long each picture takes.
+ * Plays the opening shot of the start page in three browsers, and measures the time from picture to picture.
  *
  *   pnpm shot:measure
  *
@@ -101,7 +101,7 @@ const results = {
   ...old,
   openingShot: {
     about:
-      "How long one picture of the opening shot takes while it plays, in milliseconds. Written only by pnpm shot:measure.",
+      "The time from one picture of the opening shot to the next while it plays, in milliseconds. A screen with 60 pictures per second shows one every 16.7. Written only by pnpm shot:measure.",
     commit: git("rev-parse", "--short", "HEAD"),
     date,
     machine: { cpu: cpus()[0].model, os: `${process.platform} ${process.arch}` },

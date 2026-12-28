@@ -96,7 +96,7 @@ const [widths, total] = [
   <article class="text">
     <h1>Results</h1>
     <p>
-      All numbers on this page come from one file,{" "}
+      All numbers in the tables come from one file,{" "}
       <a href={`${REPO}/blob/main/bench/results.json`}>bench/results.json</a>, which only scripts
       write. The chips were measured on {inWords(results.date)}, on an {machine.cpu} with Node{" "}
       {machine.node} and version <code>{results.commit}</code> of the engine.
@@ -112,8 +112,8 @@ const [widths, total] = [
       ))}
     </div>
     <p class="note">
-      Both at the same scale. The adder is {number(widths[0])} µm wide, about a sixtieth of a
-      millimeter.
+      Both at the same scale. The adder is {number(widths[0])} µm wide, so{" "}
+      {Math.floor(1000 / widths[0])} of them fit side by side into a millimeter.
     </p>
     <table>
       <thead>
@@ -138,9 +138,9 @@ const [widths, total] = [
 
     <h2 id="checks">Are they right?</h2>
     <p>
-      The checks that passed were made by a separate part of the engine, which sees only the
-      finished drawing. No outside tool has looked at these chips yet, so the most important checks
-      are still open.
+      The checks that passed were made by a separate part of the engine, which compares the finished
+      drawing with the design. No outside tool has looked at these chips yet, so the most important
+      checks are still open.
     </p>
     <table>
       <thead>
@@ -234,17 +234,19 @@ const [widths, total] = [
 
     <h2 id="shot">How smoothly the opening shot plays</h2>
     <p>
-      On the start page, a chip builds itself in 3D. For 60 pictures per second, each one may take{" "}
-      {number(1000 / 60)} ms. Measured on {inWords(shot.date)} on an {shot.machine.cpu}, with
-      pictures of {number(shot.width)} × {number(shot.height)} points and version{" "}
-      <code>{shot.commit}</code>. Nobody has measured it on a phone yet.
+      On the start page, a chip builds itself in 3D. The table shows the time from one picture to
+      the next, not how long it takes to draw one. A screen with 60 pictures per second shows one
+      every {number(1000 / 60)} ms, so the time cannot get much shorter than that. Measured on{" "}
+      {inWords(shot.date)} on an {shot.machine.cpu}, with pictures of {number(shot.width)} ×{" "}
+      {number(shot.height)} points and version <code>{shot.commit}</code>. Nobody has measured it on
+      a phone yet.
     </p>
     <table class="numbers">
       <thead>
         <tr>
-          <th scope="col">Milliseconds for one picture</th>
+          <th scope="col">Milliseconds from picture to picture</th>
           <th scope="col">median</th>
-          <th scope="col">19 of 20 took at most</th>
+          <th scope="col">19 of 20 at most</th>
           <th scope="col">pictures</th>
         </tr>
       </thead>

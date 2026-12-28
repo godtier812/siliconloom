@@ -209,6 +209,122 @@ test("the results page shows every number in the file, and says what nobody has 
   );
 });
 
+test("on the results page, every number stands under its own label", async ({ page }) => {
+  await goTo(page, "results/");
+  /** The tables below a title: for each one, its column titles, and its cells by the label of the row. */
+  const tables = (id: string) =>
+    page.evaluate((id) => {
+      const found: { columns: string[]; rows: Record<string, string[]> }[] = [];
+      let next = document.getElementById(id)!.nextElementSibling;
+      for (; next !== null && next.tagName !== "H2"; next = next.nextElementSibling) {
+        if (!(next instanceof HTMLTableElement)) continue;
+        const text = (cell: Element) => cell.textContent.trim();
+        found.push({
+          columns: [...next.querySelectorAll("thead th")].slice(1).map(text),
+          rows: Object.fromEntries(
+            [...next.querySelectorAll("tbody tr")].map((row) => [
+              text(row.querySelector("th")!),
+              [...row.querySelectorAll("td")].map(text),
+            ]),
+          ),
+        });
+      }
+      return found;
+    }, id);
+  const [adder, multiplier] = results.designs;
+  expect([adder.name, multiplier.name]).toEqual(["adder4", "mult8"]);
+  const both = ["4-bit adder", "8 × 8 multiplier"];
+  const short = (value: number) => value.toLocaleString("en-US", { maximumFractionDigits: 1 });
+  const each = (pick: (design: typeof adder) => string) => [pick(adder), pick(multiplier)];
+
+  expect(await tables("chips")).toEqual([
+    {
+      columns: both,
+      rows: {
+        Seed: each(({ seed }) => short(seed)),
+        Gates: each(({ gates }) => short(gates)),
+        Nets: each(({ nets }) => short(nets)),
+        Rows: each(({ rows }) => short(rows)),
+        Area: each(({ area_um2 }) => `${short(area_um2)} µm²`),
+        "Wire estimate, gates at random places": each(
+          (design) => `${short(design.wire_estimate_at_start_um)} µm`,
+        ),
+        "Wire estimate, gates placed": each((design) => `${short(design.wire_estimate_um)} µm`),
+        "Wire, as drawn": each(({ wire_um }) => `${short(wire_um)} µm`),
+        "Vias between two layers of metal": each(({ vias }) => short(vias)),
+        "Contacts to the gates": each(({ contacts }) => short(contacts)),
+        "Routing rounds": each(({ routing_rounds }) => short(routing_rounds)),
+        "Delay of the slowest path": ["not measured yet", "not measured yet"],
+      },
+    },
+  ]);
+  // The pictures above the table carry the right names as well.
+  const figures = page.locator(".pair figure");
+  await expect(figures.locator("figcaption")).toHaveText(both);
+  await expect(figures.nth(0).locator("svg > use")).toHaveCount(adder.gates);
+  await expect(figures.nth(1).locator("svg > use")).toHaveCount(multiplier.gates);
+
+  await expect(page.locator("#seeds ~ h3")).toHaveText(
+    [adder, multiplier].map(({ seeds }, i) => `${both[i]}, seeds ${seeds.first} to ${seeds.last}`),
+  );
+  type Spread = { low: number; median: number; high: number };
+  const spread = ({ low, median, high }: Spread) => [low, median, high].map(short);
+  expect(await tables("seeds")).toEqual(
+    [adder, multiplier].map(({ seeds }) => ({
+      columns: ["lowest", "median", "highest"],
+      rows: {
+        "Wire estimate, gates at random places (µm)": spread(seeds.wire_estimate_at_start_um),
+        "Wire estimate, gates placed (µm)": spread(seeds.wire_estimate_um),
+        "Wire, as drawn (µm)": spread(seeds.wire_um),
+        "Vias between two layers of metal": spread(seeds.vias),
+        "Routing rounds": spread(seeds.routing_rounds),
+      },
+    })),
+  );
+
+  const digits = { minimumSignificantDigits: 3, maximumSignificantDigits: 3 };
+  const time = ({ low, median, high }: Spread) => {
+    const [a, b, c] = [median, low, high].map((value) => value.toLocaleString("en-US", digits));
+    return `${a} (${b} to ${c})`;
+  };
+  expect(await tables("time")).toEqual([
+    {
+      columns: both,
+      rows: {
+        "Read the design": each(({ runtime_ms }) => time(runtime_ms.read)),
+        Floorplan: each(({ runtime_ms }) => time(runtime_ms.floorplan)),
+        Place: each(({ runtime_ms }) => time(runtime_ms.place)),
+        Route: each(({ runtime_ms }) => time(runtime_ms.route)),
+        Check: each(({ runtime_ms }) => time(runtime_ms.check)),
+        "All together": each(({ runtime_ms }) => time(runtime_ms.total)),
+      },
+    },
+  ]);
+  const [checks] = await tables("checks");
+  expect(checks.columns).toEqual(both);
+  expect(checks.rows["No two nets touch"]).toEqual(each((design) => design.checks.short));
+  expect(checks.rows["Enough space between wires"]).toEqual(
+    each((design) => design.checks.spacing),
+  );
+  expect(Object.values(checks.rows)).toEqual(
+    Object.keys(adder.checks).map((id) => each((d) => d.checks[id as keyof typeof d.checks])),
+  );
+  const [shot] = await tables("shot");
+  expect(shot.columns).toEqual(["median", "19 of 20 at most", "pictures"]);
+  expect(Object.values(shot.rows)).toEqual(
+    results.openingShot.browsers.map((browser) =>
+      [browser.median_ms, browser.nineteen_of_twenty_ms, browser.pictures].map(short),
+    ),
+  );
+  const [math] = await tables("math");
+  expect(math.columns).toEqual(["inputs", "different"]);
+  expect(math.rows["Math.exp"]).toEqual(
+    [results.builtInMath.functions.exp.inputs, results.builtInMath.functions.exp.different].map(
+      short,
+    ),
+  );
+});
+
 // --- The start page
 
 test("the start page leads to the studio and to every other page", async ({ page }) => {
