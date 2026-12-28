@@ -20,13 +20,27 @@ const root = resolve(import.meta.dirname, "..");
 const json = (path: string) => JSON.parse(readFileSync(resolve(root, path), "utf8")) as unknown;
 
 /** The moving picture: from which second to which, and how far the replay goes between two pictures. */
-const MOVING = { width: 640, height: 400, from: 0.5, step: 0.145, colors: 40 };
+const MOVING = { width: 640, height: 400, from: 0.5, step: 0.16, colors: 48 };
 /**
  * How long each picture stays, in milliseconds. The finished chip comes first and stays longest. So people who
  * have moving pictures switched off still see it.
  */
 const DELAY = { finished: 2600, each: 100 };
 const STILL = { width: 1280, height: 640 };
+
+/**
+ * The soft light around the wires is dark, and a GIF has few colors. So before the colors are chosen, the dark
+ * tones are pulled apart. That gives them more of the few.
+ */
+const CURVE = 0.6;
+const pullApart = (part: number) => 255 * (part / 255) ** CURVE;
+const backAgain = (part: number) => Math.round(255 * (part / 255) ** (1 / CURVE));
+/**
+ * How far each of 4 x 4 dark pixels moves toward a neighboring color. Seen from a normal distance, this pattern of
+ * dots makes a hard step between two colors look soft. The order of the numbers is B. E. Bayer's.
+ */
+const DOTS = [0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5].map((n) => 8 * (n / 16 - 0.5));
+const DARK = 70;
 
 /** What the page's shot offers to this script. */
 type Shot = HTMLElement & {
@@ -65,6 +79,20 @@ async function pixelsAt(page: Page, time: number): Promise<Uint8Array> {
   return Uint8Array.from(Buffer.from(text, "base64"));
 }
 
+/** Pulls the dark tones of a picture apart. If asked, it also lays the dots over the dark parts. */
+function prepare(frame: Uint8Array, width: number, withDots: boolean): Uint8Array {
+  const ready = new Uint8Array(frame.length).fill(255);
+  for (let at = 0; at < frame.length; at += 4) {
+    const [column, row] = [(at / 4) % width, Math.floor(at / 4 / width)];
+    const isDark = Math.max(frame[at], frame[at + 1], frame[at + 2]) < DARK;
+    const dot = withDots && isDark ? DOTS[4 * (row % 4) + (column % 4)] : 0;
+    for (const k of [at, at + 1, at + 2]) {
+      ready[k] = Math.min(255, Math.max(0, pullApart(frame[k]) + dot));
+    }
+  }
+  return ready;
+}
+
 async function makeMoving(page: Page, address: string): Promise<Uint8Array> {
   const { width, height, from, step, colors } = MOVING;
   const duration = await openShot(
@@ -80,17 +108,30 @@ async function makeMoving(page: Page, address: string): Promise<Uint8Array> {
   for (const time of [duration, ...times]) frames.push(await pixelsAt(page, time));
 
   // One list of colors for all pictures, taken from some of them. Otherwise the colors would flicker.
-  const some = frames.filter((_, i) => i % 9 === 4);
-  const palette = gifenc.quantize(Uint8Array.from(Buffer.concat(some)), colors, {
+  const some = frames.filter((_, i) => i % 9 === 4).map((frame) => prepare(frame, width, false));
+  const chosen = gifenc.quantize(Uint8Array.from(Buffer.concat(some)), colors, {
     format: "rgb565",
   });
+  // One more entry means "as in the picture before".
+  const palette = [...chosen.map((color) => color.slice(0, 3).map(backAgain)), [0, 0, 0]];
+  const asBefore = { transparent: true, transparentIndex: colors, dispose: 1 };
+  const all = { transparent: false, dispose: 1 };
+  const sizeOf = (pixels: Uint8Array, options: typeof asBefore | typeof all) => {
+    const alone = gifenc.GIFEncoder();
+    alone.writeFrame(pixels, width, height, { palette, ...options });
+    return alone.bytes().length;
+  };
   const gif = gifenc.GIFEncoder();
+  let before: Uint8Array = new Uint8Array();
   frames.forEach((frame, i) => {
-    const delay = i === 0 ? DELAY.finished : DELAY.each;
-    const first = i === 0 ? { palette, repeat: 0 } : {};
-    gif.writeFrame(gifenc.applyPalette(frame, palette, "rgb565"), width, height, {
-      ...first,
-      delay,
+    const pixels = gifenc.applyPalette(prepare(frame, width, true), chosen, "rgb565");
+    const changed = pixels.map((color, k) => (color === before[k] ? colors : color));
+    before = pixels;
+    const isShorter = i > 0 && sizeOf(changed, asBefore) < sizeOf(pixels, all);
+    gif.writeFrame(isShorter ? changed : pixels, width, height, {
+      ...(isShorter ? asBefore : all),
+      ...(i === 0 ? { palette, repeat: 0 } : {}),
+      delay: i === 0 ? DELAY.finished : DELAY.each,
     });
   });
   gif.finish();

@@ -7,7 +7,15 @@ declare module "gifenc" {
       pixels: Uint8Array,
       width: number,
       height: number,
-      options?: { palette?: Palette; delay?: number; repeat?: number },
+      options?: {
+        palette?: Palette;
+        delay?: number;
+        repeat?: number;
+        transparent?: boolean;
+        transparentIndex?: number;
+        /** 1 keeps this picture where the next one is transparent. */
+        dispose?: number;
+      },
     ): void;
     finish(): void;
     bytes(): Uint8Array;
