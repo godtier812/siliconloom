@@ -211,7 +211,7 @@ One entry per decision: the options, the choice and the reason. "OPEN" numbers r
 
 ### D-31 What the plan asks for and M0 does not have
 
-- **`CITATION.cff`, `CONTRIBUTING.md` and issue templates:** planned for when the repo becomes public. While it is private, nobody can cite it or contribute.
+- **`CITATION.cff`, `CONTRIBUTING.md` and an issue template:** left for when the repo may become public. While it is private, nobody can cite it or contribute. M1 adds them.
 - **A size budget for the event log:** M0 had none, because a useful limit needs the first log of a real stage. M1 sets one, see D-41.
 - **A content security policy**, a list of what a page may load and run: planned for when a host is chosen (OPEN-08), because the host decides how it is set. Today a test checks that the page loads nothing from other websites.
 
@@ -294,6 +294,19 @@ One entry per decision: the options, the choice and the reason. "OPEN" numbers r
 - **Choice:** links. Each piece names the piece before it, so a viewer walks back from the last piece of a net to the first. The multiplier has more than 100,000 grid points, and copying them into every snapshot would make the recording huge.
 - **Size budget for M1:** 200 KB for the adder and 1 MB for the multiplier, before compression. A test enforces both.
 - **Limit:** signals have no delays yet. They are recorded by logic level, as if every gate took equally long. Real delays are planned for M3.
+
+### D-42 Numbers in documents
+
+- **Options:** type them and check them by eye, write them into the documents with a script, or compare them in a test.
+- **Choice:** a test. In front of each number stands a note that readers do not see. It names the place in `bench/results.json` or the constant in the source code. The test compares the two, and refuses every number without a note, apart from a short list of names and definitions.
+- **Reason:** a script that writes into documents could change a sentence nobody looks at. A failing test makes someone read it.
+
+### D-43 Values of a chip with a cut wire
+
+- **Options:** give a pin that no wire reaches the value 0, or call it unknown.
+- **Choice:** unknown. A gate still gives 0 or 1 if its output is the same whatever its unknown inputs are. Otherwise its output is unknown too.
+- **Reason:** such a pin could read either value. An invented 0 would look like a real result.
+- **Limit:** if one unknown value reaches a gate on two ways that cancel out, the result still counts as unknown. That is careful rather than exact.
 
 ## How unclear parts of the plan are read
 

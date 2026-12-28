@@ -12,7 +12,7 @@ import { readFileSync, writeFileSync } from "node:fs";
 import { cpus } from "node:os";
 import { resolve } from "node:path";
 import { buildChip, type ChipResult } from "../engine/src/chip/build.ts";
-import type { Stage } from "../engine/src/chip/recording.ts";
+import { ChipReplay, type Stage } from "../engine/src/chip/recording.ts";
 import { tidyJson } from "./tidy-json.ts";
 
 const root = resolve(import.meta.dirname, "..");
@@ -52,6 +52,15 @@ function spread(values: readonly number[]) {
 }
 
 const micrometers = (nm: number) => nm / 1000;
+
+/** The wire estimate once all gates have their random starting places, taken from the recording. */
+function estimateAtStart({ layout, log }: ChipResult): number {
+  const replay = new ChipReplay(layout.design, log!);
+  for (let step = 1; step <= replay.length; step++) {
+    if (replay.eventAt(step).name === "cool") return replay.momentAt(step).estimate;
+  }
+  throw new Error("This recording has no placing.");
+}
 const failedChecks = ({ checks }: ChipResult) =>
   checks.filter(({ status }) => status === "failed").length;
 
@@ -81,13 +90,16 @@ function timesOf(design: unknown, seed: number, runs: number) {
 
 function measure({ design: name, seed, seeds, timedRuns }: (typeof PLANS)[number]) {
   const design = json(`designs/${name}.json`);
-  const { layout, checks, stats, hash } = buildChip({ design, factory, seed });
+  const chip = buildChip({ design, factory, seed, record: true });
+  const { layout, checks, stats, hash } = chip;
   const { core } = layout.floorplan;
-  const others = Array.from({ length: seeds }, (_, i) =>
-    buildChip({ design, factory, seed: i + 1 }),
-  );
-  const over = (value: (chip: ChipResult) => number) => spread(others.map(value));
-  const lengths = (value: (chip: ChipResult) => number) => {
+  // Only the numbers of each chip are kept. A hundred recordings would fill the memory.
+  const others = Array.from({ length: seeds }, (_, i) => {
+    const other = buildChip({ design, factory, seed: i + 1, record: true });
+    return { ...other.stats, atStart: estimateAtStart(other), failed: failedChecks(other) };
+  });
+  const over = (value: (chip: (typeof others)[number]) => number) => spread(others.map(value));
+  const lengths = (value: (chip: (typeof others)[number]) => number) => {
     const { low, median, high } = over(value); // in whole nm first, so that nothing is rounded
     return { low: micrometers(low), median: micrometers(median), high: micrometers(high) };
   };
@@ -99,6 +111,7 @@ function measure({ design: name, seed, seeds, timedRuns }: (typeof PLANS)[number
     nets: layout.design.nets.length,
     rows: layout.floorplan.rows.length,
     area_um2: (core.x2 * core.y2) / 1e6,
+    wire_estimate_at_start_um: micrometers(estimateAtStart(chip)),
     wire_estimate_um: micrometers(stats.estimate),
     wire_um: micrometers(stats.wireLength),
     vias: stats.vias,
@@ -114,11 +127,12 @@ function measure({ design: name, seed, seeds, timedRuns }: (typeof PLANS)[number
     seeds: {
       first: 1,
       last: seeds,
-      with_a_failed_check: others.filter((chip) => failedChecks(chip) > 0).length,
-      wire_estimate_um: lengths(({ stats }) => stats.estimate),
-      wire_um: lengths(({ stats }) => stats.wireLength),
-      vias: over(({ stats }) => stats.vias),
-      routing_rounds: over(({ stats }) => stats.rounds),
+      with_a_failed_check: others.filter(({ failed }) => failed > 0).length,
+      wire_estimate_at_start_um: lengths(({ atStart }) => atStart),
+      wire_estimate_um: lengths(({ estimate }) => estimate),
+      wire_um: lengths(({ wireLength }) => wireLength),
+      vias: over(({ vias }) => vias),
+      routing_rounds: over(({ rounds }) => rounds),
     },
     tools: { klayout: null, magic: null, netgen: null, opensta: null, openroad: null },
   };
