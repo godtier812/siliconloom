@@ -170,7 +170,11 @@ test("the results page shows every number in the file, and says what nobody has 
 }) => {
   await goTo(page, "results/");
   const text = await textOf(page, "article");
-  const all = [...leaves(results.designs), ...leaves(results.builtInMath.functions)];
+  const all = [
+    ...leaves(results.designs),
+    ...leaves(results.builtInMath.functions),
+    ...leaves(results.openingShot),
+  ];
   const numbers = all.filter(({ value }) => typeof value === "number");
   expect(numbers.length).toBeGreaterThan(80);
   for (const { name, value } of numbers) {

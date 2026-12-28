@@ -888,7 +888,9 @@ test("the fonts and everything else come from the page's own address", async ({
     [...document.fonts].filter((font) => font.status === "loaded").map((font) => font.family),
   );
   expect(fonts.map((name) => name.replaceAll('"', "")).sort()).toEqual(["B612 Mono", "Jost"]);
-  for (const link of await page.locator("footer a").all()) {
+  const licenses = page.locator("footer a", { hasText: /^license$/ });
+  await expect(licenses).toHaveCount(2);
+  for (const link of await licenses.all()) {
     const answer = await page.request.get((await link.getAttribute("href"))!);
     expect(await answer.text()).toContain("SIL OPEN FONT LICENSE Version 1.1");
   }

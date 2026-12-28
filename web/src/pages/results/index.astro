@@ -10,7 +10,7 @@ import "../../styles/results.css";
 import "../../styles/still.css";
 import "../../styles/text.css";
 
-const { designs, builtInMath: math, machine } = results;
+const { designs, builtInMath: math, openingShot: shot, machine } = results;
 const NAMES: Record<string, string> = { adder4: "4-bit adder", mult8: "8 × 8 multiplier" };
 const names = designs.map(({ name }) => NAMES[name]);
 type Entry = (typeof designs)[number];
@@ -70,6 +70,11 @@ const TOOLS: Record<string, string> = {
   netgen: "Netgen: does the drawing match the design?",
   opensta: "OpenSTA: how fast is it?",
   openroad: "OpenROAD: how much wire does it need for the same design?",
+};
+const BROWSERS: Record<string, string> = {
+  chromium: "Chromium",
+  firefox: "Firefox",
+  webkit: "WebKit",
 };
 const nameFor = (table: Record<string, string>, id: string) => {
   // Something new in the file must not appear without its name, or go missing.
@@ -222,6 +227,36 @@ const [widths, total] = [
             {designs.map(({ runtime_ms }) => (
               <td>{range(runtime_ms[stage])}</td>
             ))}
+          </tr>
+        ))}
+      </tbody>
+    </table>
+
+    <h2 id="shot">How smoothly the opening shot plays</h2>
+    <p>
+      On the start page, a chip builds itself in 3D. For 60 pictures per second, each one may take{" "}
+      {number(1000 / 60)} ms. Measured on {inWords(shot.date)} on an {shot.machine.cpu}, with
+      pictures of {number(shot.width)} × {number(shot.height)} points and version{" "}
+      <code>{shot.commit}</code>. Nobody has measured it on a phone yet.
+    </p>
+    <table class="numbers">
+      <thead>
+        <tr>
+          <th scope="col">Milliseconds for one picture</th>
+          <th scope="col">median</th>
+          <th scope="col">19 of 20 took at most</th>
+          <th scope="col">pictures</th>
+        </tr>
+      </thead>
+      <tbody>
+        {shot.browsers.map((browser) => (
+          <tr>
+            <th scope="row">
+              {nameFor(BROWSERS, browser.name)} {browser.version}
+            </th>
+            <td>{number(browser.median_ms)}</td>
+            <td>{number(browser.nineteen_of_twenty_ms)}</td>
+            <td>{number(browser.pictures)}</td>
           </tr>
         ))}
       </tbody>
