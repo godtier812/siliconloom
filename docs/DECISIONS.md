@@ -25,7 +25,7 @@ One entry per decision: the options, the choice and the reason. "OPEN" numbers r
 ### D-05 Where the code lives
 
 - **Options:** a private GitHub repo, a public one, or local only.
-- **Choice:** the existing private repo, `godtier812/siliconloom`. The first push needs the owner's approval. On December 27, 2026, the owner decided that the repo may become public at the end of M1, after one last question.
+- **Choice:** the existing private repo, `godtier812/siliconloom`. The first push needs the owner's approval. On December 27, 2026, the owner decided that the repo may become public at the end of M1, after one last question. It has been public since December 28, 2026.
 - **Reason:** GitHub Actions can only be tested with a push.
 
 ### D-06 Toy algorithm for M0
@@ -194,7 +194,7 @@ One entry per decision: the options, the choice and the reason. "OPEN" numbers r
 ### D-29 How GitHub Actions runs the checks
 
 - **Options for the machine:** Linux, macOS or Windows, on GitHub's computers.
-- **Choice:** Ubuntu 24.04 with an x64 processor. The project is developed on macOS with an ARM processor, so this adds a second system and a second kind of processor. It is also the cheapest choice while the repo is private.
+- **Choice:** Ubuntu 24.04 with an x64 processor. The project is developed on macOS with an ARM processor, so this adds a second system and a second kind of processor. It was also the cheapest choice while the repo was private.
 - **Options for the layout:** one long job, or two jobs side by side.
 - **Choice:** one job for the linter, the types, the format check, the Node tests and the site build, and one job for each of the three browsers. If one browser fails, the others still report. At first all browsers shared a job, but with the page tests of M1 it ran into its time limit.
 - **Rights:** the checks may only read the repo. There are no secrets, and each job has a time limit. All outside actions are GitHub's own, and each is pinned to an exact commit, because a version name can be moved to other code later. Only the job that publishes has more rights (D-48).
@@ -211,7 +211,7 @@ One entry per decision: the options, the choice and the reason. "OPEN" numbers r
 
 ### D-31 What the plan asks for and M0 does not have
 
-- **`CITATION.cff`, `CONTRIBUTING.md` and an issue template:** left for when the repo may become public. While it is private, nobody can cite it or contribute. M1 adds them.
+- **`CITATION.cff`, `CONTRIBUTING.md` and an issue template:** left for when the repo may become public, because nobody can cite a private one or contribute to it. M1 added them.
 - **A size budget for the event log:** M0 had none, because a useful limit needs the first log of a real stage. M1 sets one, see D-41.
 - **A content security policy**, a list of what a page may load and run: planned for when a host is chosen (OPEN-08), because the host decides how it is set. GitHub Pages cannot send one (D-48), so it would have to stand in each page. That is not done. A test checks that the page loads nothing from other websites.
 
