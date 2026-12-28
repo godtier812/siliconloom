@@ -6,7 +6,7 @@ import { readFileSync } from "node:fs";
 import { expect, type Page, test } from "playwright/test";
 import results from "../../bench/results.json" with { type: "json" };
 import { PAGES } from "../src/layouts/pages.ts";
-import { goTo, problems } from "./open.ts";
+import { goTo, NO_3D, problems } from "./open.ts";
 
 const read = (path: string) => readFileSync(new URL(`../../${path}`, import.meta.url), "utf8");
 const PATHS = ["", "toy/", ...PAGES.map(({ path }) => path)];
@@ -210,9 +210,10 @@ test("the start page leads to the studio and to every other page", async ({ page
 });
 
 for (const javaScriptEnabled of [true, false]) {
-  test.describe(javaScriptEnabled ? "with JavaScript" : "without JavaScript", () => {
+  test.describe(javaScriptEnabled ? "without 3D" : "without JavaScript", () => {
     test.use({ javaScriptEnabled });
     test("the start page shows the finished multiplier, piece by piece", async ({ page }) => {
+      if (javaScriptEnabled) await page.addInitScript(NO_3D);
       await page.goto("");
       const chip = results.designs.find(({ name }) => name === "mult8")!;
       const picture = page.getByRole("img", { name: /finished layout of a multiplier/ });
@@ -229,9 +230,10 @@ for (const javaScriptEnabled of [true, false]) {
       expect(length / 100).toBeCloseTo(chip.wire_um, 2);
       expect(drawn("-knots")).toHaveLength(chip.vias + chip.contacts);
       await expect(picture.locator(":scope > use")).toHaveCount(chip.gates);
-      const caption = page.locator("figcaption");
+      const caption = page.locator("figcaption p").filter({ visible: true });
+      await expect(caption).toHaveCount(1);
       await expect(caption).toContainText(
-        `${chip.gates} gates and ${(chip.wire_um / 1000).toFixed(1)} mm of wire, built with seed ${chip.seed}`,
+        `${chip.gates} gates and ${(chip.wire_um / 1000).toFixed(1)} mm of wire, seed ${chip.seed}.`,
       );
     });
   });

@@ -1,0 +1,542 @@
+/** Tests the opening shot on the start page: what it draws, how it is loaded, and what happens without 3D. */
+import { gzipSync } from "node:zlib";
+import {
+  buildChip,
+  type ChipResult,
+  inputBits,
+  readDesign,
+  readFactory,
+} from "@siliconloom/engine";
+import { expect, type Page, test } from "playwright/test";
+import mult8 from "../../designs/mult8.json" with { type: "json" };
+import shown from "../../designs/shown.json" with { type: "json" };
+import sky130 from "../../pdk/sky130/sky130.json" with { type: "json" };
+import { type CameraView, project } from "../src/opening/camera.ts";
+import type { OpeningElement } from "../src/opening/show.ts";
+import { NO_3D, problems, scriptsOf } from "./open.ts";
+
+const COLORS = { met1: "#2f9bff", met2: "#f4512c", met3: "#ffc24a", met4: "#c9f7ff" };
+const picture = (page: Page) => page.locator("#shot canvas");
+const stateOf = (page: Page) => page.locator("#shot");
+
+/** Opens the start page, and waits until the shot runs. */
+async function open(page: Page): Promise<void> {
+  const list: string[] = [];
+  problems.set(page, list);
+  page.on("pageerror", (error) => list.push(error.message));
+  page.on("console", (message) => message.type() === "error" && list.push(message.text()));
+  await page.goto("");
+  await page.waitForFunction(
+    () => document.querySelector<OpeningElement>("#shot")!.opening !== undefined,
+  );
+}
+/** Stops the shot at a time, in seconds. */
+const seek = (page: Page, time: number) =>
+  page.evaluate((to) => {
+    document.querySelector<OpeningElement>("#shot")!.opening!.seek(to);
+  }, time);
+const timeNow = (page: Page) =>
+  page.evaluate(() => document.querySelector<OpeningElement>("#shot")!.opening!.time);
+
+test.afterEach(({ page }) => {
+  expect(problems.get(page) ?? []).toEqual([]);
+});
+
+// --- A second reading of the recording. It uses neither the engine's replay nor any code of the page.
+
+interface Metal {
+  net: number;
+  /** 0 for li1, 1 for met1 and so on. For a via, the lower of its two layers. */
+  layer: number;
+  isVia: boolean;
+  x1: number;
+  y1: number;
+  x2: number;
+  y2: number;
+}
+let chip: ChipResult | undefined;
+function recording(): ChipResult {
+  if (chip !== undefined) return chip;
+  const design = readDesign(mult8, readFactory(sky130));
+  const { seed, inputs } = shown.opening;
+  const signals = inputs.map((numbers) => inputBits(design, numbers));
+  chip = buildChip({ design: mult8, factory: sky130, seed, record: true, signals });
+  return chip;
+}
+/** All metal, all places that several nets share, and all values, after some steps. */
+function readTo(steps: number) {
+  const { kinds, starts, values } = recording().log!;
+  let metal: Metal[] = [];
+  const signals = new Map<number, number>();
+  for (let i = 0; i < steps; i++) {
+    const v = [...values.slice(starts[i], starts[i + 1])];
+    if (kinds[i] === 6) metal = metal.filter(({ net }) => net !== v[0]);
+    if (kinds[i] === 7 || kinds[i] === 8) {
+      const [net, , layer, x1, y1] = v;
+      const [x2, y2] = kinds[i] === 7 ? [v[5], v[6]] : [x1, y1];
+      metal.push({ net, layer, isVia: kinds[i] === 8, x1, y1, x2, y2 });
+    }
+    if (kinds[i] === 11) signals.set(v[0], v[1]);
+  }
+  const users = new Map<string, Set<number>>();
+  const use = (net: number, layer: number, x: number, y: number) => {
+    if (layer === 0) return;
+    const key = `${layer} ${x} ${y}`;
+    users.set(key, (users.get(key) ?? new Set<number>()).add(net));
+  };
+  for (const { net, layer, isVia, x1, y1, x2, y2 } of metal) {
+    if (isVia) {
+      use(net, layer, x1, y1);
+      use(net, layer + 1, x1, y1);
+    }
+    for (let x = Math.min(x1, x2); !isVia && x <= Math.max(x1, x2); x += 460) {
+      for (let y = Math.min(y1, y2); y <= Math.max(y1, y2); y += 340) use(net, layer, x, y);
+    }
+  }
+  const conflicts = [...users].filter(([, nets]) => nets.size > 1).map(([key]) => key);
+  return { metal, conflicts, signals };
+}
+
+/** Draws the scene at a time, and gives back the color of some points, the camera and the heights. */
+async function look(page: Page, time: number, points: (view: Seen) => [number, number][]) {
+  const seen = await page.evaluate((to) => {
+    const { opening } = document.querySelector<OpeningElement>("#shot")!;
+    opening!.seek(to);
+    const { scene, model } = opening!;
+    return {
+      view: scene.viewAt(to),
+      heights: [0, ...scene.heightsAt(to)],
+      aspect: scene.aspect,
+      step: model.stepAt(to),
+    };
+  }, time);
+  const wanted = points(seen);
+  const colors = await page.evaluate(
+    ([to, places]) => {
+      const root = document.querySelector<OpeningElement>("#shot")!;
+      root.opening!.seek(to);
+      // Read in the same moment, because the drawing is gone once the browser has shown it.
+      const source = root.querySelector("canvas")!;
+      const copy = document.createElement("canvas");
+      [copy.width, copy.height] = [source.width, source.height];
+      const context = copy.getContext("2d", { willReadFrequently: true })!;
+      context.drawImage(source, 0, 0);
+      const { data } = context.getImageData(0, 0, copy.width, copy.height);
+      return places.map(([x, y]) => {
+        const column = Math.round(((x + 1) / 2) * copy.width - 0.5);
+        const row = Math.round(((1 - y) / 2) * copy.height - 0.5);
+        const at = 4 * (row * copy.width + column);
+        return [data[at], data[at + 1], data[at + 2]];
+      });
+    },
+    [time, wanted] as const,
+  );
+  return { ...seen, points: wanted, colors };
+}
+interface Seen {
+  view: CameraView;
+  heights: number[];
+  aspect: number;
+  step: number;
+}
+
+/** Which layer a color belongs to, in any brightness, or 0. */
+function layerOf(color: readonly number[]): number {
+  const tint = (parts: readonly number[]) => {
+    const [low, high] = [Math.min(...parts), Math.max(...parts)];
+    return high === 0 ? [0, 0, 0] : parts.map((part) => (part - low) / high);
+  };
+  const [low, high] = [Math.min(...color), Math.max(...color)];
+  if (high < 40 || (high - low) / high < 0.45) return 0; // threads, gates, vias and the floor
+  const own = tint(color);
+  const far = Object.values(COLORS)
+    .slice(0, 3)
+    .map((other) => {
+      const parts = tint([1, 3, 5].map((at) => parseInt(other.slice(at, at + 2), 16)));
+      return Math.hypot(...parts.map((part, k) => part - own[k]));
+    });
+  return far.indexOf(Math.min(...far)) + 1;
+}
+
+const HEIGHT = 65_280;
+/** Turns a place on the chip into a place in the picture, from -1 to 1 both ways. */
+const placeIn = ({ view, aspect }: Seen, x: number, y: number, height: number) =>
+  project(view, aspect, [x / 1000, height, (HEIGHT - y) / 1000]);
+
+test.describe("the drawing", () => {
+  test.use({ viewport: { width: 1440, height: 900 }, deviceScaleFactor: 2 });
+
+  // While wires are drawn, in a later round, and at the end.
+  for (const time of [5.6, 7.4, 12.5]) {
+    test(`after ${time} seconds, it shows the metal of the recording in its color`, async ({
+      page,
+    }) => {
+      test.slow();
+      await open(page);
+      let checked: { layer: number; name: string }[] = [];
+      const result = await look(page, time, (seen) => {
+        const { metal, conflicts } = readTo(seen.step);
+        // A piece needs a moment to grow, so the newest ones do not count.
+        const older = new Set(readTo(seen.step - 420).metal.map((piece) => JSON.stringify(piece)));
+        const wires = metal.filter(({ isVia }) => !isVia);
+        const lines = wires.map((wire) => {
+          const height = seen.heights[wire.layer] + 0.07;
+          const ends = [
+            placeIn(seen, wire.x1, wire.y1, height),
+            placeIn(seen, wire.x2, wire.y2, height),
+          ];
+          return { wire, ends };
+        });
+        const posts = metal
+          .filter(({ isVia }) => isVia)
+          .map(({ layer, x1, y1 }) => [
+            placeIn(seen, x1, y1, layer === 0 ? 0 : seen.heights[layer]),
+            placeIn(seen, x1, y1, seen.heights[layer + 1]),
+          ]);
+        const sparks = conflicts.map((key) => {
+          const [layer, x, y] = key.split(" ").map(Number);
+          return placeIn(seen, x, y, seen.heights[layer] + 0.3);
+        });
+        /** The distance from a point to a line in the picture, in heights of the picture. */
+        const near = ([px, py]: readonly number[], [a, b]: (readonly number[])[]) => {
+          const [ax, ay, bx, by] = [a[0] * seen.aspect, a[1], b[0] * seen.aspect, b[1]];
+          const [dx, dy] = [bx - ax, by - ay];
+          const long = dx * dx + dy * dy;
+          const at = long === 0 ? 0 : ((px * seen.aspect - ax) * dx + (py - ay) * dy) / long;
+          const share = Math.min(1, Math.max(0, at));
+          return Math.hypot(px * seen.aspect - ax - share * dx, py - ay - share * dy);
+        };
+        checked = [];
+        const wanted: [number, number][] = [];
+        for (const { wire, ends } of lines) {
+          if (!older.has(JSON.stringify(wire))) continue;
+          const [x, y, depth] = placeIn(
+            seen,
+            (wire.x1 + wire.x2) / 2,
+            (wire.y1 + wire.y2) / 2,
+            seen.heights[wire.layer] + 0.07,
+          );
+          if (Math.abs(x) > 0.97 || Math.abs(y) > 0.97 || depth < 1) continue;
+          // Only where nothing higher lies in front of it. How wide a wire looks depends on its distance.
+          const wide = 0.35 / (depth * Math.tan((seen.view.angle * Math.PI) / 360));
+          const isCovered =
+            lines.some(
+              (other) => other.wire.layer > wire.layer && near([x, y], other.ends) < wide,
+            ) ||
+            posts.some((post) => near([x, y], post) < wide) ||
+            sparks.some((spark) => near([x, y], [spark, spark]) < 4 * wide);
+          if (isCovered || ends.some((end) => end[2] < 1)) continue;
+          checked.push({ layer: wire.layer, name: JSON.stringify(wire) });
+          wanted.push([x, y]);
+        }
+        return wanted;
+      });
+      expect(checked.length).toBeGreaterThan(30);
+      const wrong = checked.filter(({ layer }, i) => {
+        // The color of met4 is nearly white, so its brightness has to do.
+        const color = result.colors[i];
+        return layer === 4 ? Math.max(...color) < 150 : layerOf(color) !== layer;
+      });
+      // Loose threads run in front of a few wires while others are still missing.
+      expect(wrong.length / checked.length, wrong.map(({ name }) => name).join()).toBeLessThan(
+        time < 7 ? 0.12 : 0.02,
+      );
+    });
+  }
+
+  test("at the end, the upper side of a wire has exactly the color of the style sheet", async ({
+    page,
+  }) => {
+    await open(page);
+    const wires = readTo(recording().log!.eventCount).metal.filter(({ isVia }) => !isVia);
+    // Many points along the long wires. The twist darkens some of them, but the brightest must fit.
+    const long = wires.filter(({ x1, y1, x2, y2 }) => Math.abs(x2 - x1 + y2 - y1) > 6000);
+    const places = long.flatMap((wire) =>
+      Array.from({ length: 60 }, (_, k) => ({ wire, share: (k + 0.5) / 60 })),
+    );
+    const { colors } = await look(page, 12.5, (seen) =>
+      places.map(({ wire: { x1, y1, x2, y2, layer }, share }) => {
+        const [x, y] = placeIn(
+          seen,
+          x1 + share * (x2 - x1),
+          y1 + share * (y2 - y1),
+          seen.heights[layer] + 0.07,
+        );
+        return [x, y];
+      }),
+    );
+    for (const [l, color] of Object.values(COLORS).entries()) {
+      const exact = [1, 3, 5].map((at) => parseInt(color.slice(at, at + 2), 16));
+      const own = colors.filter((_, i) => places[i].wire.layer === l + 1);
+      const fits = own.filter((one) => one.every((part, k) => Math.abs(part - exact[k]) <= 12));
+      expect(fits.length, `met${l + 1}`).toBeGreaterThan(own.length * 0.05);
+      // Nothing is paler than its layer: no wire gets a color that is mixed with white.
+      if (l < 2) {
+        const pale = own.filter((one) => Math.min(...one) > Math.min(...exact) + 40);
+        expect(pale.length / own.length, `met${l + 1}`).toBeLessThan(0.12);
+      }
+    }
+  });
+
+  test("wires that carry a 0 are dark, and those that carry a 1 are bright", async ({ page }) => {
+    await open(page);
+    const last = recording().log!.eventCount;
+    const { metal, signals } = readTo(last);
+    const top = metal.filter(({ isVia, layer, y1, y2 }) => {
+      return !isVia && layer === 2 && Math.abs(y2 - y1) > 4000;
+    });
+    // After the last change, and before the lights go out.
+    const { colors, step } = await look(page, 11.5, (seen) =>
+      top.map(({ x1, y1, y2 }) => {
+        const [x, y] = placeIn(seen, x1, (y1 + y2) / 2, seen.heights[2] + 0.07);
+        return [x, y];
+      }),
+    );
+    expect(step).toBe(last);
+    const bright = (value: number) => {
+      const own = colors.filter(
+        (color, i) => signals.get(top[i].net) === value && layerOf(color) === 2,
+      );
+      return own.map((color) => Math.max(...color)).sort((a, b) => a - b);
+    };
+    const [dark, light] = [bright(0), bright(1)];
+    expect(dark.length).toBeGreaterThan(8);
+    expect(light.length).toBeGreaterThan(8);
+    expect(dark[Math.floor(dark.length / 2)]).toBeLessThan(110);
+    expect(light[Math.floor(light.length / 2)]).toBeGreaterThan(180);
+  });
+});
+
+// --- Playing it
+
+test("it plays by itself, says what happens, and can be skipped and replayed", async ({ page }) => {
+  await open(page);
+  await expect(stateOf(page)).toHaveAttribute("data-state", "playing");
+  await expect(picture(page)).toBeVisible();
+  await expect(page.locator("#shot .still")).toBeHidden();
+  await expect(page.locator("#about-shot")).toContainText(
+    `Replay of a real build: an 8 × 8 multiplier with 320 gates and 3.9 mm of wire, seed ${shown.opening.seed}.`,
+  );
+  const first = await timeNow(page);
+  await expect.poll(() => timeNow(page)).toBeGreaterThan(first + 0.3);
+  await page.getByRole("button", { name: "Skip" }).click();
+  await expect(stateOf(page)).toHaveAttribute("data-state", "done");
+  await expect(page.locator("#now")).toHaveText("The finished chip: 255 × 255 = 65,025.");
+  const end = await timeNow(page);
+  await page.waitForTimeout(200);
+  expect(await timeNow(page)).toBe(end); // nothing moves any more
+
+  await page.getByRole("button", { name: "Replay" }).click();
+  await expect(stateOf(page)).toHaveAttribute("data-state", "playing");
+  expect(await timeNow(page)).toBeLessThan(end / 2);
+  // It also ends by itself.
+  await expect(page.getByRole("button", { name: "Replay" })).toBeVisible({ timeout: 25_000 });
+});
+
+test("the title, the text and the button are there before anything in 3D", async ({ page }) => {
+  let release = () => {};
+  const held = new Promise<void>((resolve) => (release = resolve));
+  await page.route(/show.*\.js|opening\.json/, async (route) => {
+    await held;
+    await route.continue();
+  });
+  await page.goto("");
+  await expect(page.locator("h1")).toBeVisible();
+  await expect(page.locator(".lead")).toBeVisible();
+  await expect(page.getByRole("link", { name: "Build a chip" })).toBeVisible();
+  // If it takes long, the still picture fills the gap.
+  await expect(page.locator("#shot .still")).toBeVisible();
+  release();
+  await expect(stateOf(page)).toHaveAttribute("data-state", "playing");
+  await expect(page.locator("#shot .still")).toBeHidden();
+});
+
+test("the finished chip can be turned with the mouse and with the keyboard", async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 800 });
+  await open(page);
+  await page.getByRole("button", { name: "Skip" }).click();
+  const chipPicture = page.getByRole("slider", { name: "Turn the chip" });
+  const turned = async () => Number(await chipPicture.getAttribute("aria-valuenow"));
+  const pixels = () => chipPicture.screenshot();
+  const [start, before] = [await turned(), await pixels()];
+  await chipPicture.press("ArrowRight");
+  expect(await turned()).toBe(start + 8);
+  await chipPicture.press("ArrowLeft");
+  expect(await turned()).toBe(start);
+  for (let i = 0; i < 6; i++) await chipPicture.press("ArrowUp");
+  expect((await pixels()).equals(before)).toBe(false);
+
+  const { x, y, width, height } = (await chipPicture.boundingBox())!;
+  await page.mouse.move(x + width / 2, y + height / 2);
+  await page.mouse.down();
+  await page.mouse.move(x + width / 4, y + height / 2, { steps: 4 });
+  await page.mouse.up();
+  expect(await turned()).toBeGreaterThan(start + 40);
+  // A new replay starts from the usual side again.
+  await page.getByRole("button", { name: "Replay" }).click();
+  await page.getByRole("button", { name: "Skip" }).click();
+  await expect(stateOf(page)).toHaveAttribute("data-state", "done");
+});
+
+test("the words and the chip never overlap, on any screen", async ({ page }) => {
+  await open(page);
+  for (const [width, height] of [
+    [1920, 1080],
+    [1440, 900],
+    [1100, 700],
+    [901, 640],
+    [900, 1200],
+    [768, 1024],
+    [390, 664],
+    [340, 600],
+  ]) {
+    await page.setViewportSize({ width, height });
+    for (const time of [2, 6, 12.5]) {
+      await seek(page, time);
+      const chipBox = (await picture(page).boundingBox())!;
+      for (const words of [
+        "h1",
+        ".lead",
+        ".button",
+        "#about-shot",
+        "#now",
+        "#skip",
+        "header nav",
+      ]) {
+        const box = (await page.locator(words).first().boundingBox())!;
+        const isApart =
+          box.x + box.width <= chipBox.x + 1 ||
+          chipBox.x + chipBox.width <= box.x + 1 ||
+          box.y + box.height <= chipBox.y + 1 ||
+          chipBox.y + chipBox.height <= box.y + 1;
+        expect(isApart, `${words} at ${width} x ${height}, ${time} s`).toBe(true);
+      }
+    }
+  }
+});
+
+test.describe("with reduced motion", () => {
+  test.use({ contextOptions: { reducedMotion: "reduce" } });
+  test("it shows the finished chip, and plays only by choice", async ({ page }) => {
+    await open(page);
+    await expect(stateOf(page)).toHaveAttribute("data-state", "done");
+    await expect(page.locator("#now")).toContainText("The finished chip");
+    await page.waitForTimeout(300);
+    await expect(stateOf(page)).toHaveAttribute("data-state", "done");
+    await page.getByRole("button", { name: "Replay" }).click();
+    await expect(stateOf(page)).toHaveAttribute("data-state", "playing");
+  });
+});
+
+// --- Without 3D
+
+test("without WebGL, the still picture shows at once and the studio works", async ({ page }) => {
+  await page.addInitScript(NO_3D);
+  const requests: string[] = [];
+  page.on("request", (request) => requests.push(request.url()));
+  await page.goto("");
+  await expect(stateOf(page)).toHaveAttribute("data-state", "flat");
+  await expect(page.locator("#shot .still")).toBeVisible();
+  await expect(picture(page)).toBeHidden();
+  await expect(page.getByText("A finished layout: an 8 × 8 multiplier")).toBeVisible();
+  await expect(page.locator("#skip")).toBeHidden();
+  // Nothing is loaded that could not be used.
+  expect(requests.filter((url) => /show.*\.js|opening\.json/.test(url))).toEqual([]);
+  await page.getByRole("link", { name: "Build a chip" }).click();
+  await expect(page.locator("#verdict")).toHaveText("Same as the saved chip for seed 1.");
+});
+
+for (const [what, address] of [
+  ["its data", "**/opening.json"],
+  ["its script", "**/show*.js"],
+]) {
+  test(`if ${what} cannot be loaded, the still picture shows`, async ({ page }) => {
+    await page.route(address, (route) => route.abort());
+    await page.goto("");
+    await expect(stateOf(page)).toHaveAttribute("data-state", "flat");
+    await expect(page.locator("#shot .still")).toBeVisible();
+  });
+}
+
+test("if the graphics card drops the picture, it comes back", async ({ page }) => {
+  await open(page);
+  await page.getByRole("button", { name: "Skip" }).click();
+  await expect(stateOf(page)).toHaveAttribute("data-state", "done");
+  /** How many pixels have a color. An empty picture has none. */
+  const colored = () =>
+    page.evaluate(() => {
+      const root = document.querySelector<OpeningElement>("#shot")!;
+      root.opening!.seek(root.opening!.model.duration);
+      const source = root.querySelector("canvas")!;
+      const copy = document.createElement("canvas");
+      [copy.width, copy.height] = [source.width, source.height];
+      const context = copy.getContext("2d")!;
+      context.drawImage(source, 0, 0);
+      const { data } = context.getImageData(0, 0, copy.width, copy.height);
+      let count = 0;
+      for (let i = 0; i < data.length; i += 4) {
+        if (Math.max(data[i], data[i + 2]) - Math.min(data[i], data[i + 2]) > 80) count++;
+      }
+      return count;
+    });
+  const before = await colored();
+  expect(before).toBeGreaterThan(1000);
+  await page.evaluate(() => {
+    const gl = document.querySelector<HTMLCanvasElement>("#shot canvas")!.getContext("webgl2")!;
+    const tool = gl.getExtension("WEBGL_lose_context")!;
+    (window as unknown as { tool: typeof tool }).tool = tool;
+    tool.loseContext();
+  });
+  await expect(stateOf(page)).toHaveAttribute("data-state", "flat");
+  await expect(page.locator("#shot .still")).toBeVisible();
+  await page.evaluate(() => {
+    (window as unknown as { tool: { restoreContext(): void } }).tool.restoreContext();
+  });
+  await expect(stateOf(page)).toHaveAttribute("data-state", "done");
+  expect(await colored()).toBe(before);
+  problems.set(page, []); // a browser may write the loss into its console
+});
+
+test("the published script keeps the notice of Three.js, and its license can be read", async ({
+  page,
+}) => {
+  await open(page);
+  const scripts = (await scriptsOf(page)).join("\n");
+  expect(scripts).toMatch(
+    /Copyright 2010-\d+ Three\.js Authors\s*\*?\s*SPDX-License-Identifier: MIT/,
+  );
+  const link = page.locator("footer a", { hasText: "Three.js license" });
+  const answer = await page.request.get((await link.getAttribute("href"))!);
+  expect(await answer.text()).toContain("The MIT License");
+});
+
+// --- Budgets, in bytes after compression
+
+const KB = 1000;
+const LIMITS = { page: 200 * KB, data: 300 * KB, scene: 200 * KB };
+
+test("the page stays inside its size budgets", async ({ page }) => {
+  const sizes = { page: 0, data: 0, scene: 0 };
+  const answers: Promise<void>[] = [];
+  page.on("response", (answer) => {
+    const url = answer.url();
+    const part = url.endsWith("opening.json")
+      ? "data"
+      : /show[^/]*\.js/.test(url)
+        ? "scene"
+        : "page";
+    answers.push(
+      answer.body().then((body) => {
+        // Fonts are compressed already. Everything else arrives compressed on any usual server.
+        sizes[part] += url.endsWith(".woff2") ? body.length : gzipSync(body).length;
+      }),
+    );
+  });
+  await open(page);
+  await Promise.all(answers);
+  for (const [part, limit] of Object.entries(LIMITS)) {
+    const size = sizes[part as keyof typeof sizes];
+    expect(size, `${part}: ${size} bytes`).toBeLessThan(limit);
+    expect(size, part).toBeGreaterThan(10 * KB); // it was really counted
+  }
+});

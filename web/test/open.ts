@@ -31,3 +31,15 @@ export async function scriptsOf(page: Page): Promise<string[]> {
   );
   return Promise.all(addresses.map(async (name) => (await page.request.get(name)).text()));
 }
+
+/** Runs in the page before its own scripts. Then no canvas can draw in 3D. */
+export const NO_3D = () => {
+  const own = HTMLCanvasElement.prototype;
+  const real = Reflect.get(own, "getContext") as (kind: string) => unknown;
+  Object.defineProperty(own, "getContext", {
+    value: new Proxy(real, {
+      apply: (method, canvas, words: [string]) =>
+        words[0].startsWith("webgl") ? null : Reflect.apply(method, canvas, words),
+    }),
+  });
+};
