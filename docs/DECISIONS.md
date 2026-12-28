@@ -344,11 +344,14 @@ The owner chose from still pictures of real builds on December 27, 2026.
 
 - **3D library (OPEN-05):** Three.js at an exact version, or something lighter. The choice is Three.js, because it is mature and well documented. It loads after the page itself, so nobody has to wait for it.
 - **Everything that moves comes from the recording.** While the site is built, a script writes a file with all pieces of metal that were ever drawn, all conflicts, all changes of values, and the places of the gates at some temperatures. The page only turns steps into seconds. Tests read the recording a second time and compare it with this file at many moments, and with the pixels of the drawn picture.
-- **No glow at all.** In the first sketch, halos lay on top of each other, and red turned pink. Now each wire has exactly the color from the style sheet, as in the studio. Only when a value arrives does a net light up for a moment.
+- **A soft glow that lies behind the wires.** In the first sketch, a strong glow lay on top of everything, and red turned pink. After that, the shot had no glow at all for a while. On December 28, 2026, the owner compared pictures of both and chose a soft one.
+  - The wires light up only the floor and the gates, and the metal is drawn afterwards. So each wire has exactly the color from the style sheet, as in the studio. Only when a value arrives does a net light up for a moment.
+  - Where the light of two layers meets, only the stronger one shows, as far as it is ahead. Red and blue light together would be pink.
+  - The glow is about as strong as it can be. An older test counts strongly colored pixels as metal, and at a third more light it fails.
 - **The chip and the words have their own parts of the page.** So they cannot overlap, whatever the size of the screen and however the chip is turned.
 - **Loose threads** show the connections that still need a wire, as in the studio. Without them, the first seconds were dark and empty.
 - **Without 3D,** a still picture of the same chip shows. The same happens if the data or the script cannot be loaded, or if the graphics card drops the picture. For people who asked for less motion, the shot starts with the finished chip.
-- **Speed:** it only draws while something moves and somebody can see it. If the pictures come too slowly, they get fewer pixels.
+- **Speed:** it only draws while something moves and somebody can see it, and only the metal that exists by then. If the pictures come too slowly, they get fewer pixels, and then no glow until the last picture.
 - **Size budgets, kept by a test:** 200 KB for the page before the 3D part, 300 KB for the data, and 200 KB for the 3D part itself. All of them compressed.
 
 ## How unclear parts of the plan are read

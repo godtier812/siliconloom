@@ -58,7 +58,7 @@ export async function startShow(
   let isSeen = true;
   /** How a visitor turned the chip. Nothing until then. */
   let look: { turn: number; tilt: number } | undefined;
-  /** Fewer pixels than the screen has, if the pictures come too slowly. */
+  /** Fewer pixels than the screen has, and soon no glow either, if the pictures come too slowly. */
   let quality = 1;
   let frame = 0;
   let before = 0;
@@ -77,6 +77,7 @@ export async function startShow(
   function resize(): void {
     const { clientWidth, clientHeight } = stage;
     if (clientWidth === 0 || clientHeight === 0) return;
+    scene.glow = !isPlaying || quality > 0.6; // it goes at the second step, and is back at the end
     scene.resize(clientWidth, clientHeight, density());
     draw();
   }

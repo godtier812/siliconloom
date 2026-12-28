@@ -607,6 +607,192 @@ test.describe("the drawing", () => {
     expect(dark[Math.floor(dark.length / 2)]).toBeLessThan(110);
     expect(light[Math.floor(light.length / 2)]).toBeGreaterThan(180);
   });
+
+  // --- The glow
+
+  /**
+   * Draws a time without and with the glow, and compares the two pictures. Gives back the light at some points,
+   * which is the difference in red, green and blue, and what the light looks like in the whole picture.
+   */
+  async function lightAt(
+    page: Page,
+    time: number,
+    points: (view: Seen) => [number, number][] = () => [],
+  ) {
+    const seen = await page.evaluate((to) => {
+      const { scene, model } = document.querySelector<OpeningElement>("#shot")!.opening!;
+      return {
+        view: scene.viewAt(to),
+        heights: [0, ...scene.heightsAt(to)],
+        aspect: scene.aspect,
+        step: model.stepAt(to),
+      };
+    }, time);
+    return page.evaluate(
+      ([to, places, layers]) => {
+        const root = document.querySelector<OpeningElement>("#shot")!;
+        const { scene } = root.opening!;
+        const source = root.querySelector("canvas")!;
+        const copy = document.createElement("canvas");
+        const context = copy.getContext("2d", { willReadFrequently: true })!;
+        const shoot = (glow: boolean) => {
+          root.opening!.seek(to);
+          scene.glow = glow;
+          scene.draw(to);
+          [copy.width, copy.height] = [source.width, source.height];
+          context.drawImage(source, 0, 0);
+          return context.getImageData(0, 0, copy.width, copy.height).data;
+        };
+        const [without, lit] = [shoot(false), shoot(true)];
+        const { width, height } = copy;
+        const parts = (hex: string) =>
+          [1, 3, 5].map((at) => parseInt(hex.slice(at, at + 2), 16) / 255);
+        const tints = layers.map(parts).map((own) => own.map((part) => part / Math.max(...own)));
+        const all = { strongest: 0, darker: 0, seen: 0, clear: 0, ownColor: 0, atEdge: 0, sum: 0 };
+        for (let i = 0; i < lit.length; i += 4) {
+          const light = [0, 1, 2].map((k) => lit[i + k] - without[i + k]);
+          const most = Math.max(...light);
+          all.sum += most;
+          all.strongest = Math.max(all.strongest, most);
+          if (Math.min(...light) < -1) all.darker++;
+          if (most >= 4) all.seen++;
+          if (most >= 14) {
+            all.clear++;
+            const fits = (tint: number[]) =>
+              tint.every((part, k) => Math.abs(light[k] / most - part) < 0.16);
+            if (tints.some(fits)) all.ownColor++;
+          }
+          const [column, row] = [(i / 4) % width, Math.floor(i / 4 / width)];
+          const isEdge = column === 0 || row === 0 || column === width - 1 || row === height - 1;
+          if (isEdge) all.atEdge = Math.max(all.atEdge, most);
+        }
+        const lights = places.map(([x, y]) => {
+          const column = Math.round(((x + 1) / 2) * width - 0.5);
+          const row = Math.round(((1 - y) / 2) * height - 0.5);
+          const at = 4 * (row * width + column);
+          return [0, 1, 2].map((k) => lit[at + k] - without[at + k]);
+        });
+        return { ...all, pixels: width * height, lights };
+      },
+      [time, points(seen), Object.values(COLORS)] as const,
+    );
+  }
+
+  for (const time of [5.6, 7.4, END]) {
+    test(`after ${time} seconds, the glow changes the color of no wire`, async ({ page }) => {
+      await open(page);
+      const { lights } = await lightAt(page, time, (seen) => {
+        // A piece needs a moment to grow. So the newest ones do not count, and no net that was just ripped up.
+        const older = new Set(readTo(seen.step - 420).metal.map((piece) => JSON.stringify(piece)));
+        const { kinds, starts, values } = recording().log!;
+        const isNew = new Set<number>();
+        for (let i = seen.step - 420; i < seen.step; i++) {
+          if (kinds[i] === 6) isNew.add(values[starts[i]]);
+        }
+        return readTo(seen.step)
+          .metal.filter(({ isVia, net }) => !isVia && !isNew.has(net))
+          .filter((piece) => older.has(JSON.stringify(piece)))
+          .flatMap(({ x1, y1, x2, y2, layer }) =>
+            [0, 0.2, 0.4, 0.6, 0.8, 1]
+              .map((share) =>
+                placeIn(
+                  seen,
+                  x1 + share * (x2 - x1),
+                  y1 + share * (y2 - y1),
+                  seen.heights[layer] + 0.07,
+                ),
+              )
+              .filter(([x, y, depth]) => Math.abs(x) < 0.99 && Math.abs(y) < 0.99 && depth > 1)
+              .map(([x, y]): [number, number] => [x, y]),
+          );
+      });
+      expect(lights.length).toBeGreaterThan(1500);
+      // Not a single point on a wire is paler, darker or of another color than without the glow.
+      expect(lights.filter((light) => light.some((part) => part !== 0))).toEqual([]);
+    });
+  }
+
+  for (const time of [5.6, 7.4, END]) {
+    test(`after ${time} seconds, the glow is weak and has the colors of the layers`, async ({
+      page,
+    }) => {
+      await open(page);
+      const light = await lightAt(page, time);
+      // One can see it, but it stays far below the wires, which reach 244 and more.
+      expect(light.seen / light.pixels).toBeGreaterThan(0.05);
+      expect(light.strongest).toBeGreaterThan(14);
+      expect(light.strongest).toBeLessThan(60);
+      expect(light.darker).toBe(0);
+      // Red and blue light never mix to pink.
+      expect(light.clear).toBeGreaterThan(2000);
+      expect(light.ownColor / light.clear).toBeGreaterThan(0.97);
+    });
+  }
+
+  test("beside a wire that stands alone, the light has the color of this wire", async ({
+    page,
+  }) => {
+    await open(page);
+    const wires = readTo(recording().log!.eventCount).metal.filter(({ isVia }) => !isVia);
+    let layers: number[] = [];
+    const { lights } = await lightAt(page, END, (seen) => {
+      const lines = wires.map(({ x1, y1, x2, y2, layer }) => {
+        const height = seen.heights[layer] + 0.07;
+        const [a, b] = [placeIn(seen, x1, y1, height), placeIn(seen, x2, y2, height)];
+        return { layer, a: [a[0] * seen.aspect, a[1]], b: [b[0] * seen.aspect, b[1]] };
+      });
+      type Line = (typeof lines)[number];
+      /** The distance from a point to a wire. All distances here are in half heights of the picture. */
+      const far = ([x, y]: readonly number[], { a, b }: Line) => {
+        const [dx, dy] = [b[0] - a[0], b[1] - a[1]];
+        const share = ((x - a[0]) * dx + (y - a[1]) * dy) / (dx * dx + dy * dy);
+        const on = Math.min(1, Math.max(0, share));
+        return Math.hypot(x - a[0] - on * dx, y - a[1] - on * dy);
+      };
+      // Points close to both sides of each wire, and far away from every wire of another layer.
+      const spots = lines.flatMap(({ layer, a, b }) => {
+        const long = Math.hypot(b[0] - a[0], b[1] - a[1]);
+        if (long < 0.05) return [];
+        const across = [-(b[1] - a[1]) / long, (b[0] - a[0]) / long];
+        return [0.1, 0.3, 0.5, 0.7, 0.9].flatMap((share) =>
+          [-0.02, 0.02].map((side) => {
+            const at = [0, 1].map((k) => a[k] + share * (b[k] - a[k]) + side * across[k]);
+            return { layer, at };
+          }),
+        );
+      });
+      const alone = spots.filter(({ layer, at }) =>
+        lines.every((line) => far(at, line) > (line.layer === layer ? 0.015 : 0.08)),
+      );
+      layers = alone.map(({ layer }) => layer);
+      return alone.map(({ at: [x, y] }): [number, number] => [x / seen.aspect, y]);
+    });
+    for (const [l, color] of Object.values(COLORS).entries()) {
+      const own = lights.filter((_, i) => layers[i] === l + 1);
+      expect(own.length, `met${l + 1}`).toBeGreaterThan(1);
+      const exact = [1, 3, 5].map((at) => parseInt(color.slice(at, at + 2), 16));
+      for (const light of own) {
+        const most = Math.max(...light);
+        expect(most, `met${l + 1}`).toBeGreaterThanOrEqual(4);
+        for (const [k, part] of light.entries()) {
+          expect(Math.abs(part / most - exact[k] / Math.max(...exact)), `met${l + 1}`).toBeLessThan(
+            0.2,
+          );
+        }
+      }
+    }
+  });
+
+  test("only wires glow, and at the end no light reaches the edge of the picture", async ({
+    page,
+  }) => {
+    await open(page);
+    expect((await lightAt(page, 4.5)).strongest).toBe(0); // placing has just ended
+    const end = await lightAt(page, END);
+    expect(end.atEdge).toBeLessThanOrEqual(1);
+    // While some nets carry a 0 and are dark, there is less light.
+    expect((await lightAt(page, 12.4)).sum).toBeLessThan(end.sum * 0.95);
+  });
 });
 
 // --- Playing it
@@ -633,6 +819,37 @@ test("it plays by itself, says what happens, and can be skipped and replayed", a
   expect(await timeNow(page)).toBeLessThan(end / 2);
   // It also ends by itself.
   await expect(page.getByRole("button", { name: "Replay" })).toBeVisible({ timeout: 25_000 });
+});
+
+test("a slow computer gets fewer pixels, then no glow either, and at the end everything", async ({
+  page,
+}) => {
+  await page.clock.install();
+  // Only every fourth picture comes, so each one takes 64 milliseconds on this clock.
+  await page.addInitScript(() => {
+    const next = window.requestAnimationFrame.bind(window);
+    window.requestAnimationFrame = (draw) => {
+      let left = 4;
+      const wait = (time: number) => (--left === 0 ? draw(time) : next(wait));
+      return next(wait);
+    };
+  });
+  await open(page);
+  const look = () =>
+    page.evaluate(() => {
+      const { density, scene } = document.querySelector<OpeningElement>("#shot")!.opening!;
+      return `${density / devicePixelRatio} ${scene.glow ? "with" : "without"} glow`;
+    });
+  const seen = [await look()];
+  for (let i = 0; i < 20 && !seen.at(-1)!.includes("without"); i++) {
+    await page.clock.runFor(500);
+    const now = await look();
+    if (now !== seen.at(-1)) seen.push(now);
+  }
+  expect(seen).toEqual(["1 with glow", "0.75 with glow", "0.5625 without glow"]);
+  await expect(stateOf(page)).toHaveAttribute("data-state", "playing");
+  await page.getByRole("button", { name: "Skip" }).click();
+  expect(await look()).toBe("1 with glow");
 });
 
 test("the title, the text and the button are there before anything in 3D", async ({ page }) => {
@@ -765,7 +982,7 @@ test("if the graphics card drops the picture, it comes back", async ({ page }) =
   await open(page);
   await page.getByRole("button", { name: "Skip" }).click();
   await expect(stateOf(page)).toHaveAttribute("data-state", "done");
-  /** How many pixels have a color. An empty picture has none. */
+  /** How many pixels have a color, and the sum of all colors. An empty picture has none. */
   const colored = () =>
     page.evaluate(() => {
       const root = document.querySelector<OpeningElement>("#shot")!;
@@ -776,14 +993,15 @@ test("if the graphics card drops the picture, it comes back", async ({ page }) =
       const context = copy.getContext("2d")!;
       context.drawImage(source, 0, 0);
       const { data } = context.getImageData(0, 0, copy.width, copy.height);
-      let count = 0;
+      let [count, sum] = [0, 0];
       for (let i = 0; i < data.length; i += 4) {
         if (Math.max(data[i], data[i + 2]) - Math.min(data[i], data[i + 2]) > 80) count++;
+        sum += data[i] + data[i + 1] + data[i + 2];
       }
-      return count;
+      return { count, sum };
     });
   const before = await colored();
-  expect(before).toBeGreaterThan(1000);
+  expect(before.count).toBeGreaterThan(1000);
   await page.evaluate(() => {
     const gl = document.querySelector<HTMLCanvasElement>("#shot canvas")!.getContext("webgl2")!;
     const tool = gl.getExtension("WEBGL_lose_context")!;
@@ -796,7 +1014,7 @@ test("if the graphics card drops the picture, it comes back", async ({ page }) =
     (window as unknown as { tool: { restoreContext(): void } }).tool.restoreContext();
   });
   await expect(stateOf(page)).toHaveAttribute("data-state", "done");
-  expect(await colored()).toBe(before);
+  expect(await colored()).toEqual(before); // also the weak light around the wires
   problems.set(page, []); // a browser may write the loss into its console
 });
 

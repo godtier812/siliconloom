@@ -2,8 +2,8 @@
  * The small programs that draw the opening shot on the graphics card. Each piece of metal carries its own
  * times, so that the card decides what shows at a moment and nothing has to be rebuilt.
  *
- * All colors are written exactly as the style sheet has them. There is no glow and no light that could
- * change them: the upper side of a wire has the color of its layer, as in the studio.
+ * All colors are written exactly as the style sheet has them. The light around the wires only falls on what
+ * lies behind them, so the upper side of a wire has the color of its layer, as in the studio.
  */
 
 /** Shared by everything: the time, the camera's fog, and the background it leads to. */
@@ -354,5 +354,71 @@ varying float vFog;
 void main() {
   float soft = 1.0 - smoothstep(0.35, 1.0, abs(vAcross));
   gl_FragColor = vec4(uThread, 0.42 * soft * vShown * (1.0 - vFog));
+}`,
+};
+
+// --- The light around the wires
+
+/** What each wire gives off, seen alone. met1 to met4 have a color channel each. */
+export const lamp = {
+  vertex: wire.vertex,
+  fragment: /* glsl */ `
+varying float vLayer;
+varying vec2 vSignal;
+varying float vFog;
+void main() {
+  float bright = (0.6 * vSignal.x + 0.4 * vSignal.y) * (1.0 - vFog);
+  gl_FragColor = bright * vec4(equal(ivec4(int(vLayer + 0.5)), ivec4(1, 2, 3, 4)));
+}`,
+};
+
+/** A sheet over the whole picture. */
+const SHEET = /* glsl */ `
+varying vec2 vAt;
+void main() {
+  vAt = uv;
+  gl_Position = vec4(position.xy, 0.0, 1.0);
+}`;
+
+/** Blurs a picture in one direction. Two thirds of the light stay within one step. */
+export const blur = {
+  vertex: SHEET,
+  fragment: /* glsl */ `
+uniform sampler2D uPicture;
+uniform vec2 uStep;
+varying vec2 vAt;
+void main() {
+  vec4 sum = vec4(0.0);
+  float all = 0.0;
+  for (int k = -4; k <= 4; k++) {
+    float far = float(k) * 0.625;
+    float weight = exp(-0.5 * far * far);
+    sum += weight * texture2D(uPicture, vAt + far * uStep);
+    all += weight;
+  }
+  gl_FragColor = sum / all;
+}`,
+};
+
+/** The light as it falls on whatever lies behind the wires. */
+export const light = {
+  vertex: SHEET,
+  fragment: /* glsl */ `
+uniform sampler2D uClose;
+uniform sampler2D uWide;
+uniform vec3 uColors[5];
+varying vec2 vAt;
+void main() {
+  vec4 all = 0.8 * texture2D(uClose, vAt) + 1.6 * texture2D(uWide, vAt);
+  // Only the strongest layer shines, as far as it is ahead of the next one. Red and blue together would be pink.
+  float most = max(max(all.r, all.g), max(all.b, all.a));
+  int layer = all.r == most ? 1 : (all.g == most ? 2 : (all.b == most ? 3 : 4));
+  vec4 others = all * vec4(notEqual(ivec4(layer), ivec4(1, 2, 3, 4)));
+  float ahead = most - max(max(others.r, others.g), max(others.b, others.a));
+  // Many wires side by side are not much brighter than a single one.
+  float bright = 0.25 * ahead / (ahead + 0.25);
+  // The picture has no border that one could see.
+  vec2 edge = min(vAt, 1.0 - vAt);
+  gl_FragColor = vec4(uColors[layer] * bright * smoothstep(0.0, 0.04, min(edge.x, edge.y)), 1.0);
 }`,
 };

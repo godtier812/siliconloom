@@ -17,6 +17,7 @@ import {
   WebGLRenderer,
 } from "three";
 import { type CameraView, REST, restView, type Vector, viewAt } from "./camera.ts";
+import { Glow } from "./glow.ts";
 import { NEVER, type OpeningModel } from "./model.ts";
 import * as shaders from "./shaders.ts";
 
@@ -38,6 +39,9 @@ const GATE_TOP = 1.1;
 /** Wires are drawn a little wider than they are, or they would be thinner than a pixel. */
 const WIDER = [1.7, 1.7, 1.05, 1.05];
 
+/** What is drawn first: the floor and the gates, then the light that falls on them, and then everything else. */
+const [BEHIND, LIGHT, IN_FRONT] = [0, 1, 2];
+
 /** The color as the style sheet has it. Three.js would convert it, and here nothing converts it back. */
 const exact = (color: string) =>
   new Vector3(...[1, 3, 5].map((at) => parseInt(color.slice(at, at + 2), 16) / 255));
@@ -54,6 +58,8 @@ export interface Look {
 }
 
 export class OpeningScene {
+  /** Whether the wires give off a soft light. */
+  glow = true;
   readonly #model: OpeningModel;
   readonly #renderer: WebGLRenderer;
   readonly #scene = new Scene();
@@ -67,6 +73,7 @@ export class OpeningScene {
   readonly #threads: { ends: InstancedBufferAttribute; lifts: InstancedBufferAttribute };
   /** The wires and the vias, with the times at which their pieces are born, in order. */
   readonly #metal: readonly { geometry: InstancedBufferGeometry; births: readonly number[] }[];
+  readonly #glow: Glow;
   #aspect = 1;
 
   constructor(context: WebGL2RenderingContext, model: OpeningModel, colors: SceneColors) {
@@ -75,7 +82,7 @@ export class OpeningScene {
       canvas: context.canvas as HTMLCanvasElement,
       context,
     });
-    this.#renderer.setClearColor(new Color(colors.background));
+    this.#scene.background = new Color(colors.background);
     const { data } = model;
     const [width, depth] = [data.size.width * UM, data.size.height * UM];
     const stage = (name: string) => data.stages.find((one) => one.stage === name)!;
@@ -118,10 +125,13 @@ export class OpeningScene {
     };
 
     const plane = new PlaneGeometry(width + 60, depth + 60).rotateX(-Math.PI / 2);
-    this.#add(plane.translate(width / 2, 0, depth / 2), shaders.floor);
+    this.#add(plane.translate(width / 2, 0, depth / 2), shaders.floor, false, BEHIND);
     this.#gates = this.#addGates();
     this.#threads = this.#addThreads();
     this.#metal = this.#addMetal();
+    this.#glow = new Glow(this.#renderer, this.#metal[0].geometry, this.#shared);
+    this.#glow.sheet.renderOrder = LIGHT;
+    this.#scene.add(this.#glow.sheet);
     const cube = this.#many({
       aFrom: [2, data.ports.flatMap(({ x, y }) => this.#flat(x, y))],
     });
@@ -168,6 +178,7 @@ export class OpeningScene {
     geometry: BufferGeometry,
     { vertex, fragment }: { vertex: string; fragment: string },
     isSeeThrough = false,
+    order = IN_FRONT,
   ): void {
     const material = new ShaderMaterial({
       uniforms: this.#shared,
@@ -178,6 +189,7 @@ export class OpeningScene {
     });
     const mesh = new Mesh(geometry, material);
     mesh.frustumCulled = false; // the shapes only get their places on the graphics card
+    mesh.renderOrder = order;
     this.#scene.add(mesh);
   }
 
@@ -197,7 +209,7 @@ export class OpeningScene {
       const list = geometry.getAttribute(name) as InstancedBufferAttribute;
       return list.setUsage(DynamicDrawUsage);
     });
-    this.#add(geometry, shaders.gate);
+    this.#add(geometry, shaders.gate, false, BEHIND);
     return { corner, motion };
   }
 
@@ -256,6 +268,7 @@ export class OpeningScene {
   /** `density` says how many pixels of the picture one unit of the layout gets. */
   resize(width: number, height: number, density: number): void {
     this.#aspect = width / height;
+    this.#glow.resize(this.#aspect);
     this.#renderer.setPixelRatio(density);
     this.#renderer.setSize(width, height, false);
     this.#shared.uPixel.value.set(2 / width, 2 / height);
@@ -319,6 +332,8 @@ export class OpeningScene {
     this.#camera.position.set(...view.position);
     this.#camera.lookAt(...view.target);
     this.#camera.updateProjectionMatrix();
+    this.#glow.sheet.visible = this.glow;
+    if (this.glow) this.#glow.draw(this.#camera);
     this.#renderer.render(this.#scene, this.#camera);
   }
 

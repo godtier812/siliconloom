@@ -1,6 +1,6 @@
 # Status
 
-Updated December 27, 2026. Current milestone: **M1, first chip**.
+Updated December 28, 2026. Current milestone: **M1, first chip**.
 
 ## What works
 

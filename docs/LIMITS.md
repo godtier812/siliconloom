@@ -61,6 +61,7 @@ The page has its own limits:
 - **The gates make far more moves than the shot shows.** It takes their places at some temperatures, and between them the gates glide in a low bow.
 - **Heights are stretched,** and while the wires grow, the layers move apart. On a real chip they lie close together.
 - **Thin wires are drawn wider than they are,** or they would vanish on most screens.
+- **The soft light around the wires** is only for the eye. It does not stand for a current or for heat. Slow computers leave it out while the shot plays.
 - **The arcs** are loose threads, not wires. They join the pins that still have to be connected. An arc goes once its net gets its first metal, and does not return when the router takes that metal out again.
 - **Smoothness** was measured on one computer only, see `bench/results.json`. Nobody has measured it on a phone.
 
