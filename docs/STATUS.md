@@ -26,7 +26,7 @@ Updated December 27, 2026. Current milestone: **M1, first chip**.
 - A page shows the toy, at `/toy/`: play, pause, step, drag to any step, change the speed and the seed, all with the keyboard too. It shows the run's hash and says whether it matches the saved one. Tests drive the built page in Chromium, Firefox and WebKit, and compare playing to a random step with jumping there, pixel by pixel. They also check at several steps that the picture shows what the recording says and nothing else. To open it, run `pnpm build`, then `pnpm preview`.
 - The same engine tests pass in Node, Chromium, Firefox and WebKit, against the same saved results. Only the tests that need Node itself stay out of the browsers. [LIMITS.md](LIMITS.md) says what this does not cover, such as Safari itself. `pnpm math:compare` counts how often the built-in math functions, which the engine avoids, differ between the four. It saves the counts in `bench/results.json`, and the page reads them from there.
 - `bench/results.json` holds the numbers of two finished chips, the adder and the multiplier, and of many other seeds. `pnpm chips:measure` writes them. A test builds both chips again and compares them with the file.
-- [HOW_IT_WORKS.md](HOW_IT_WORKS.md) explains the whole path from gates to wires. A test compares its numbers with their sources.
+- [HOW_IT_WORKS.md](HOW_IT_WORKS.md) explains the whole path from gates to wires. A test compares its numbers, and those in the README, with their sources.
 - GitHub Actions runs every check and test on each push, on Ubuntu 24.04 with an x64 processor. The same saved results match there. On a temporary branch, one test was broken on purpose, and GitHub reported the failure.
 
 To check the project, run `pnpm install --frozen-lockfile`, then `pnpm check`, then `pnpm test`. For the browsers, run `pnpm exec playwright install --only-shell chromium firefox webkit` once, then `pnpm test:browsers` and `pnpm test:page`.
@@ -37,7 +37,7 @@ Nothing known.
 
 ## Next step
 
-**M1 task 12:** the documents.
+**M1 task 13:** the 3D opening shot.
 
 ## M1 tasks
 
@@ -52,7 +52,7 @@ Nothing known.
 - [x] 9. The whole build: recorded, repeatable, measured
 - [x] 10. The studio page
 - [x] 11. The other pages
-- [ ] 12. Documents
+- [x] 12. Documents
 - [ ] 13. The 3D opening shot
 - [ ] 14. GIF and still image
 - [ ] 15. Proof, explanation, audit

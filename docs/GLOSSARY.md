@@ -45,6 +45,8 @@ Plain meanings of the terms used in this project.
 | Snapshot (keyframe) | A full copy of the state inside a recording, so a jump does not replay everything |
 | Checksum | A hash stored next to some data, so damage can be noticed later |
 | Canvas | An area of a web page that a program draws on, pixel by pixel |
+| SVG | A picture made of shapes instead of pixels, so it stays sharp at any size |
+| Median | The middle one of several values: half of them are smaller, and half are larger |
 | Pixel density | How many real screen pixels make up one layout pixel. Many phones have 3 |
 | Time scrubber | A bar you drag to move through a recording, as in a video player |
 | Reduced motion | A setting in the operating system that asks apps and websites to avoid animation |

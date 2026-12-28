@@ -15,3 +15,13 @@ What changed in each release. Nothing has been released yet.
 - Add a command that counts how often the built-in math functions differ between Node and those browsers, and saves the counts in `bench/results.json`.
 - Add a page that shows the toy: play, pause, step, drag to any step, speed, seed, and whether its hash matches the saved result.
 - Add a GitHub Actions workflow that runs every check and test on each push, on Ubuntu 24.04.
+- Add SKY130 factory data for three gates and four metal layers, made by a script from the official files.
+- Add two designs as lists of gates: a 4-bit adder and an 8 x 8 multiplier. Work out what a design computes.
+- Add a floorplan with rows and ports.
+- Add a checker that judges finished metal and shares no code with the other stages.
+- Add placement by simulated annealing, and routing by A* search with rising prices for shared places.
+- Add one function that builds a whole chip, with its checks, a hash and a recording of every step.
+- Add a command that measures chips and saves the numbers in `bench/results.json`.
+- Add the studio, a page that builds the adder and replays every step.
+- Add pages for the results, the limits and the credits, a page that explains placement, and a first lesson. The start page shows the finished multiplier.
+- Move the toy to a page of its own.
