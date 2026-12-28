@@ -3,7 +3,7 @@
  * after all gates that it reads from, so there are no delays and no brief wrong values as in a real chip.
  */
 import { logicOrder } from "../core/design.ts";
-import type { Design, Factory, NetId } from "../core/types.ts";
+import type { Design, Factory, NetId, PinRef, PortRef } from "../core/types.ts";
 
 /**
  * Prepares a design once. The function it returns takes one value for each input port, in the design's
@@ -94,4 +94,46 @@ export function inputBits(design: Design, numbers: Readonly<Record<string, numbe
     if (held !== number) throw new RangeError(`The input ports cannot hold ${group} = ${number}.`);
   }
   return bits.map(({ bit }) => bit);
+}
+
+/** The value of a pin that no wire reaches. A real one could read 0 or 1, and nobody can tell which. */
+export const UNKNOWN = 2;
+
+/**
+ * Like the simulator above, but some pins and ports are cut off from their nets. A gate still gives 0 or
+ * 1 if its output is the same whatever its unknown inputs are. Otherwise its output is unknown too.
+ */
+export function simulateWithCuts(
+  design: Design,
+  factory: Factory,
+  inputs: readonly number[],
+  cutOff: readonly (PinRef | PortRef)[],
+): { nets: Uint8Array; ports: Record<string, number> } {
+  const cuts = new Set(cutOff.map((ref) => ("port" in ref ? ref.port : `${ref.gate} ${ref.pin}`)));
+  const nets = new Uint8Array(design.nets.length).fill(UNKNOWN);
+  design.ports
+    .filter(({ direction }) => direction === "in")
+    .forEach(({ net }, i) => {
+      nets[net] = inputs[i];
+    });
+  for (const id of logicOrder(design, factory).gates) {
+    const { cell, pins } = design.gates[id];
+    const kind = factory.cells[cell];
+    // The rows of the truth table that are still possible.
+    let rows = [0];
+    for (const pin of kind.inputs) {
+      const value = cuts.has(`${id} ${pin}`) ? UNKNOWN : nets[pins[pin]];
+      const possible = value === UNKNOWN ? [0, 1] : [value];
+      rows = rows.flatMap((row) => possible.map((bit) => 2 * row + bit));
+    }
+    for (const [pin, table] of Object.entries(kind.outputs)) {
+      const [first, ...others] = rows.map((row) => table[row]);
+      nets[pins[pin]] = others.every((value) => value === first) ? first : UNKNOWN;
+    }
+  }
+  const outputs = design.ports.filter(({ direction }) => direction === "out");
+  const ports = Object.fromEntries(
+    outputs.map(({ name, net }) => [name, cuts.has(name) ? UNKNOWN : nets[net]]),
+  );
+  return { nets, ports };
 }

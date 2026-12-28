@@ -12,7 +12,8 @@ export { EngineError, type ErrorReport, reportOf } from "./core/errors.ts";
 export { type EventLog, type LogEvent, Player } from "./core/eventlog.ts";
 export { readFactory } from "./core/factory.ts";
 export type * from "./core/types.ts";
-export { inputBits } from "./simulate/logic.ts";
+export { inputBits, simulateWithCuts, UNKNOWN } from "./simulate/logic.ts";
+export { checkLayout } from "./verify/check.ts";
 export {
   applyToyEvent,
   runToy,
