@@ -28,7 +28,7 @@ Each net grows like a tree. The A* algorithm looks for the cheapest path from th
 
 The hard part is that nets want the same places. The router first lets them share. After each round, every shared place gets more expensive, and only the nets in conflict are routed again. A net with an easy detour soon takes it, and a net without one stays. The router also remembers where conflicts were before. Without that memory, two nets can chase each other back and forth forever. The adder needs <!--=adder4.seeds.routing_rounds.median-->3 rounds in the median and <!--=adder4.seeds.routing_rounds.high-->5 at most.
 
-The finished wires can be a little shorter than the estimate: <!--=adder4.seeds.wire_um.median-->193 µm in the median for the adder. The estimate measures from the middle of each pin, and a wire may stop as soon as it reaches the pin's edge.
+The finished wires can be a little shorter than the estimate: <!--=adder4.seeds.wire_um.median-->193 µm in the median for the adder. The estimate measures from the middle of each pin, and a wire may end at any grid point inside it. For a net with four or more ends, the estimate is usually too small. That is why the wires of the multiplier come out longer than estimated.
 
 ## How the checker works
 

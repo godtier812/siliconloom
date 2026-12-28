@@ -4,7 +4,7 @@ import { Code } from "astro:components";
 import results from "../../../../../bench/results.json";
 import source from "../../../../../engine/src/place/place.ts?raw";
 import { constant, placerParts } from "../../../algorithms/code.ts";
-import { boxOf } from "../../../chip/places.ts";
+import { boxOf, finishedPlaces } from "../../../chip/places.ts";
 import { ChipRun } from "../../../chip/run.ts";
 import { shownChip } from "../../../chip/shown.ts";
 import { boxPicture } from "../../../chip/still.ts";
@@ -54,6 +54,21 @@ const pictures = [
   { moment: placed, when: "Gates placed" },
 ].map(({ moment, when }) => ({ moment, when, half: number(halfAround(moment, net), "µm") }));
 const parts = placerParts(source);
+
+// Where the finished wires of the multiplier differ from the estimate, by the number of ends of a net.
+const large = shownChip("opening").layout;
+const places = finishedPlaces(large);
+const differences = large.design.nets.map(({ id, sinks }) => {
+  const { x1, y1, x2, y2 } = boxOf(large, places, id);
+  const drawn = large.routes[id].wires.reduce(
+    (sum, { from, to }) => sum + Math.abs(to.x - from.x) + Math.abs(to.y - from.y),
+    0,
+  );
+  return { ends: 1 + sinks.length, more: drawn - (x2 - x1) - (y2 - y1) };
+});
+const wide = differences.filter(({ ends }) => ends > 3);
+const sumOf = (list: typeof differences) => list.reduce((sum, { more }) => sum + more, 0) / 1000;
+const [more, less] = [sumOf(wide), -sumOf(differences.filter(({ ends }) => ends <= 3))];
 const example = 5; // micrometers
 ---
 
@@ -203,9 +218,12 @@ const example = 5; // micrometers
         {number(adder.seeds.wire_estimate_um.high, "µm")}.
       </li>
       <li>
-        <strong>The estimate is not the wire.</strong> It does not know that wires get in each
-        other's way. In the multiplier, the finished wires are {percent(longer)} longer than
-        estimated.
+        <strong>The estimate is not the wire.</strong> For a net with two or three ends, half the
+        way around the box is about enough. With more ends it is usually too little, and wires in
+        the way are not counted at all. {wide.length} of the {differences.length} nets of the
+        multiplier have four ends or more. They come out {number(more, "µm")} longer than estimated.
+        All others together come out {number(less, "µm")} shorter, because a wire may stop before
+        the middle of a pin. In total, the wires are {percent(longer)} longer.
       </li>
       <li>
         <strong>Cooling too fast gets stuck,</strong> and cooling slowly takes longer. The numbers

@@ -35,6 +35,17 @@ function valueOf(source: string): number {
   return value;
 }
 
+test("HOW_IT_WORKS.md states the rule of the placer as the code has it", () => {
+  const text = readFileSync(resolve(root, "docs/HOW_IT_WORKS.md"), "utf8");
+  // engine/test/place/acceptance.test.ts checks that the placer really behaves like this.
+  expect(text).toContain("A move that makes it longer by *d* stays with probability e^(-*d*/*T*).");
+  expect(text).toContain(
+    "It takes the box around all pins of a net, and counts half the way around it.",
+  );
+  const code = readFileSync(resolve(root, "engine/src/place/place.ts"), "utf8");
+  expect(code).toContain("exp(-longer / temperature)");
+});
+
 describe.each(Object.keys(ALLOWED))("%s", (path) => {
   const text = readFileSync(resolve(root, path), "utf8");
   const notes = [...text.matchAll(NOTE)].map(([, source, shown]) => ({ source, shown }));

@@ -1,6 +1,10 @@
 /** Tests the page about placement: its replay, its pictures, its code and its numbers. */
 import { readFileSync } from "node:fs";
+import { buildChip, readFactory } from "@siliconloom/engine";
 import { expect, type Page, test } from "playwright/test";
+import mult8 from "../../designs/mult8.json" with { type: "json" };
+import sky130 from "../../pdk/sky130/sky130.json" with { type: "json" };
+import { WireEstimate } from "../../engine/src/place/estimate.ts";
 import results from "../../bench/results.json" with { type: "json" };
 import { chipFor, playedTo, stageOf } from "./chip-played.ts";
 import { goTo, openPage, problems } from "./open.ts";
@@ -108,7 +112,58 @@ test("the numbers in the math part are those of the code", async ({ page }) => {
   for (let i = 1n; i <= 20n; i++) orders *= i;
   expect(text).toContain(`can stand in ${orders.toLocaleString("en-US")} different orders`);
   const longer = Math.round(100 * (multiplier.wire_um / multiplier.wire_estimate_um - 1));
-  expect(text).toContain(`the finished wires are ${longer}% longer than estimated`);
+  expect(text).toContain(`In total, the wires are ${longer}% longer.`);
+});
+
+test("the formulas on the page are those that the code uses", async ({ page }) => {
+  await goTo(page, "algorithms/placement/");
+  const formulas = (await page.locator(".formula").allInnerTexts()).map((text) =>
+    text.replaceAll(/\s+/g, " ").trim(),
+  );
+  expect(formulas).toEqual([
+    "E = sum over all nets of (w + h)",
+    "p = e−d / T",
+    `Tk = 20 µm · 0.002k / 199`,
+  ]);
+  await expect(page.locator(".formula").nth(1).locator("sup")).toHaveText("−d / T");
+  await expect(page.locator(".formula").nth(2).locator("sup")).toHaveText("k / 199");
+  // The lines that they stand for. Whoever changes one of them has to change the page as well.
+  // engine/test/place/acceptance.test.ts checks that the placer really behaves like this.
+  expect(source).toContain("random.next() >= TWO_32 * exp(-longer / temperature)");
+  expect(source).toContain("const temperature = HOTTEST * exp(progress * log(COLDEST));");
+  expect(source).toContain("const progress = step / (STEPS - 1);");
+  const estimate = readFileSync(
+    new URL("../../engine/src/place/estimate.ts", import.meta.url),
+    "utf8",
+  );
+  expect(estimate).toContain("return x2 - x1 + (y2 - y1);");
+});
+
+test("the page names the nets that make the wires longer than estimated", async ({ page }) => {
+  await goTo(page, "algorithms/placement/");
+  const factory = readFactory(sky130);
+  const { layout } = buildChip({ design: mult8, factory: sky130, seed: 3 });
+  const estimate = new WireEstimate(layout.design, factory, layout.floorplan);
+  const places = {
+    site: Int32Array.from(layout.gates, ({ x }) => x / 460),
+    row: Int32Array.from(layout.gates, ({ y }) => y / 2720),
+  };
+  const sums = { many: 0, few: 0 };
+  let count = 0;
+  for (const { id, sinks } of layout.design.nets) {
+    const drawn = layout.routes[id].wires.reduce(
+      (sum, { from, to }) => sum + Math.abs(to.x - from.x + (to.y - from.y)),
+      0,
+    );
+    sums[sinks.length > 2 ? "many" : "few"] += drawn - estimate.ofNet(id, places);
+    if (sinks.length > 2) count++;
+  }
+  const text = (await page.locator("article").innerText()).replaceAll(/\s+/g, " ");
+  expect(text).toContain(`${count} of the 336 nets of the multiplier have four ends or more.`);
+  const um = (nm: number) =>
+    `${(nm / 1000).toLocaleString("en-US", { maximumFractionDigits: 1 })} µm`;
+  expect(text).toContain(`They come out ${um(sums.many)} longer than estimated.`);
+  expect(text).toContain(`come out ${um(-sums.few)} shorter`);
 });
 
 test("the table holds the measured numbers, and says what is missing", async ({ page }) => {

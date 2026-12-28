@@ -14,6 +14,14 @@ import { factory } from "./factory.ts";
 
 type Places = Pick<Moment, "site" | "row">;
 
+/** The places of the gates in a finished chip, in the form of a moment of its recording. */
+export function finishedPlaces({ gates, floorplan }: Layout): Places {
+  return {
+    site: Int32Array.from(gates, ({ x }) => x / factory.site.width),
+    row: Int32Array.from(gates, ({ y }) => floorplan.rows.findIndex((row) => row.y === y)),
+  };
+}
+
 /** The lower left corner of a gate. */
 export function cornerOf({ floorplan }: Layout, { site, row }: Places, id: GateId): Point {
   return { x: site[id] * factory.site.width, y: floorplan.rows[row[id]].y };
