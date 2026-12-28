@@ -40,6 +40,7 @@
     "pdk:make": "node scripts/make-sky130.ts",
     "designs:make": "node scripts/make-designs.ts",
     "chips:measure": "node scripts/measure-chips.ts",
+    "shot:measure": "node scripts/measure-opening.ts",
     "expected:update": "node scripts/update-expected.ts"
   }
 }
