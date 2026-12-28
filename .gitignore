@@ -1,6 +1,5 @@
 # Local planning notes. Never commit these.
 private/
-CLAUDE.md
 
 # Installed packages and build output
 node_modules/
@@ -15,6 +14,5 @@ playwright-report/
 # Local settings, secrets and system files
 .env
 .env.*
-.claude/settings.local.json
 *.log
 .DS_Store
