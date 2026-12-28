@@ -4,12 +4,12 @@ import { EngineError } from "../core/errors.ts";
 import type { EventLog } from "../core/eventlog.ts";
 import { readFactory } from "../core/factory.ts";
 import { hashOf } from "../core/hash.ts";
-import type { CheckResult, Layout, Nm } from "../core/types.ts";
+import type { CheckResult, Factory, Layout, Nm } from "../core/types.ts";
 import { makeFloorplan } from "../floorplan/floorplan.ts";
 import { estimateOf } from "../place/estimate.ts";
 import { placedGates, placeGates } from "../place/place.ts";
 import { routeNets } from "../route/route.ts";
-import { signalChanges } from "../simulate/logic.ts";
+import { type SignalChange, signalChanges } from "../simulate/logic.ts";
 import { checkLayout } from "../verify/check.ts";
 import { ChipRecorder, type Stage } from "./recording.ts";
 
@@ -76,7 +76,7 @@ export function buildChip(options: BuildOptions): ChipResult {
   );
   const layout = { design, floorplan, gates, routes };
   const checks = run("check", () => checkLayout(layout, factory));
-  run("signals", () => recorder?.signals(signalChanges(design, factory, signals)));
+  run("signals", () => recorder?.signals(signalsThrough(layout, checks, factory, signals)));
 
   const wires = routes.flatMap((route) => route.wires);
   const vias = routes.flatMap((route) => route.vias);
@@ -94,6 +94,21 @@ export function buildChip(options: BuildOptions): ChipResult {
   };
   const chip = { layout, checks, stats };
   return { ...chip, hash: hashOfChip(chip), log: recorder?.finish() };
+}
+
+/**
+ * The signals in a finished chip. They are worked out from the gates and nets of its design. That says
+ * something about the chip only if the checks have found that its metal joins exactly these. So if any check
+ * failed, no signals run.
+ */
+export function signalsThrough(
+  { design }: Layout,
+  checks: readonly CheckResult[],
+  factory: Factory,
+  sets: readonly (readonly number[])[],
+): SignalChange[][] {
+  if (checks.some(({ status }) => status === "failed")) return [];
+  return signalChanges(design, factory, sets);
 }
 
 /**

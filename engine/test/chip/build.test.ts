@@ -2,12 +2,19 @@ import { describe, expect, test } from "vitest";
 import adder4 from "../../../designs/adder4.json" with { type: "json" };
 import mult8 from "../../../designs/mult8.json" with { type: "json" };
 import sky130 from "../../../pdk/sky130/sky130.json" with { type: "json" };
-import { buildChip, type BuildOptions, type ChipResult, hashOfChip } from "../../src/chip/build.ts";
+import {
+  buildChip,
+  type BuildOptions,
+  type ChipResult,
+  hashOfChip,
+  signalsThrough,
+} from "../../src/chip/build.ts";
 import { ChipReplay, STAGES } from "../../src/chip/recording.ts";
 import { EngineError } from "../../src/core/errors.ts";
 import { RandomStream } from "../../src/core/random.ts";
 import type { Point } from "../../src/core/types.ts";
-import { makeSimulator } from "../../src/simulate/logic.ts";
+import { makeSimulator, signalChanges } from "../../src/simulate/logic.ts";
+import { checkLayout } from "../../src/verify/check.ts";
 import { adder, factory, multiplier } from "../samples.ts";
 
 /** For tests that build a multiplier: enough milliseconds for a slow computer with three browsers. */
@@ -47,6 +54,23 @@ describe("the whole build", () => {
     expect(plain.log).toBeUndefined();
     expect(all.log).toBeDefined();
     expect(heard).toEqual([...STAGES]);
+  });
+
+  test("signals only run through a chip whose metal joins what its design says", () => {
+    const { layout, checks } = plain;
+    const signals = signalsThrough(layout, checks, factory, CARRY);
+    expect(signals).toHaveLength(2);
+    expect(signals).toEqual(signalChanges(adder, factory, CARRY));
+    // Without a single piece of metal, and then with one contact missing.
+    const cut = layout.routes.map((route, net) =>
+      net === 0 ? { ...route, vias: route.vias.slice(1) } : route,
+    );
+    for (const routes of [layout.routes.map(({ net }) => ({ net, wires: [], vias: [] })), cut]) {
+      const broken = { ...layout, routes };
+      const found = checkLayout(broken, factory);
+      expect(found.some(({ status }) => status === "failed")).toBe(true);
+      expect(signalsThrough(broken, found, factory, CARRY)).toEqual([]);
+    }
   });
 
   test("the same seed gives the same chip, and another seed another one", () => {
