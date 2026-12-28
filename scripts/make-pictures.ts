@@ -20,7 +20,7 @@ const root = resolve(import.meta.dirname, "..");
 const json = (path: string) => JSON.parse(readFileSync(resolve(root, path), "utf8")) as unknown;
 
 /** The moving picture: from which second to which, and how far the replay goes between two pictures. */
-const MOVING = { width: 640, height: 400, from: 0.5, step: 0.13, colors: 40 };
+const MOVING = { width: 640, height: 400, from: 0.5, step: 0.145, colors: 40 };
 /**
  * How long each picture stays, in milliseconds. The finished chip comes first and stays longest. So people who
  * have moving pictures switched off still see it.

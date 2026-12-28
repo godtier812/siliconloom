@@ -97,6 +97,28 @@
   color: var(--text);
 }
 
+/* Where the picture is not wide enough for all three side by side, the first sentence gets its own line. */
+@media (max-width: 1320px) {
+  .stage {
+    height: calc(100svh - 186px);
+  }
+  #shot figcaption {
+    flex-wrap: wrap;
+    min-height: 100px;
+  }
+  #shot figcaption > :first-child,
+  #about-shot {
+    flex-basis: 100%;
+    max-width: none;
+  }
+  #now {
+    flex: 1 1 0;
+    align-self: center;
+    margin: 0;
+    text-align: left;
+  }
+}
+
 [data-state="playing"] :is(.still, .flat),
 [data-state="done"] :is(.still, .flat),
 :is([data-state="waiting"], [data-state="flat"]) :is(canvas, .deep, #now, #skip) {
@@ -161,19 +183,6 @@
   /* The names of the ports would be too small to read. */
   .stage .still text {
     display: none;
-  }
-  #shot figcaption {
-    flex-wrap: wrap;
-  }
-  #about-shot,
-  #shot figcaption > :first-child {
-    flex-basis: 100%;
-  }
-  #now {
-    flex: 1 1 0;
-    align-self: center;
-    margin: 0;
-    text-align: left;
   }
   .index ul {
     grid-template-columns: minmax(0, 1fr);

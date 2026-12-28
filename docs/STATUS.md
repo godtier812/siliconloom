@@ -34,7 +34,7 @@ To check the project, run `pnpm install --frozen-lockfile`, then `pnpm check`, t
 
 ## What is broken
 
-GitHub's last run of the checks failed for three reasons. The linter needed a file that only exists after a build. The browser tests ran into the time limit, mostly because Firefox cannot draw in 3D there. And one test of the studio's picture failed, probably because Linux smooths letters differently. All three have been changed, but no run on GitHub has confirmed it yet. On macOS, every check and test passes.
+GitHub's last run of the checks failed for three reasons. The linter needed a file that only exists after a build. The browser tests ran into the time limit, mostly because Firefox cannot draw in 3D there. And one test of the studio's picture failed, probably because Linux smooths letters differently. All three have been changed, but no run on GitHub has confirmed it yet. The saved chips did match there in all three browsers. The tests in Node did not start, because the linter comes first.
 
 ## Next step
 
