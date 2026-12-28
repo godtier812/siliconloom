@@ -1,0 +1,92 @@
+/* Still pictures of chips, made by src/chip/still.ts. Lengths are in steps of 10 nanometers. */
+
+.still {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+.still .ground {
+  fill: var(--ground);
+}
+.still .rail {
+  fill: var(--rail);
+}
+/* The gates are drawn once and then reused. Inside a reused shape, only rules without a parent count. */
+.still-patch {
+  fill: var(--patch);
+}
+.still-weave {
+  stroke: var(--text);
+  stroke-width: 5px;
+  opacity: 0.075;
+}
+.still-seam {
+  fill: none;
+  stroke: var(--text);
+  stroke-width: 6px;
+  stroke-dasharray: 26 20;
+  opacity: 0.42;
+}
+.still .tick {
+  stroke: var(--thread);
+  stroke-width: 9px;
+}
+.still text {
+  fill: var(--dim);
+  font-size: 118px;
+  text-anchor: middle;
+}
+
+/* The widths of the wires are to scale: 140 nm on the two lower layers, and 300 nm on the upper ones. */
+.still :is(.met1, .met2, .met3, .met4) {
+  --wide: 14px;
+  --knot: 32px;
+  fill: none;
+  stroke-linecap: round;
+}
+.still .met1 {
+  --color: var(--met1);
+  --knot: 24px;
+}
+.still .met2 {
+  --color: var(--met2);
+}
+.still .met3 {
+  --color: var(--met3);
+  --wide: 30px;
+}
+.still .met4 {
+  --color: var(--met4);
+  --wide: 30px;
+}
+/* A dark edge keeps a thread apart from the ones below it. */
+.still .edge {
+  stroke: var(--background);
+  stroke-width: calc(1.9 * var(--wide));
+}
+.still .thread {
+  stroke: var(--color);
+  stroke-width: var(--wide);
+}
+.still .twist {
+  stroke: var(--background);
+  stroke-width: var(--wide);
+  stroke-linecap: butt;
+  stroke-dasharray: 6 24;
+  opacity: 0.34;
+}
+.still .knot-edge {
+  stroke: var(--background);
+  stroke-width: calc(var(--knot) + 14px);
+}
+.still .knot {
+  stroke: var(--color);
+  stroke-width: var(--knot);
+}
+.still .knot-core {
+  stroke: var(--text);
+  stroke-width: calc(0.42 * var(--knot));
+}
+.still .met1 .knot-core {
+  stroke: var(--background);
+}
