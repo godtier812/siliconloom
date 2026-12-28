@@ -1,0 +1,58 @@
+---
+/** The buttons of a replay. The slot holds what a page shows about the current step. */
+interface Props {
+  /** The text of the button that starts a new run with the chosen seed. */
+  run: string;
+}
+const { run } = Astro.props;
+const icon = { width: 24, height: 24, viewBox: "0 0 24 24", "aria-hidden": "true" } as const;
+---
+
+<form id="controls" novalidate>
+  <button id="play" type="button">
+    <svg class="play" {...icon}>
+      <path d="M7 4.5v15l12-7.5z"></path>
+    </svg>
+    <svg class="pause" {...icon}>
+      <path d="M6 5h4.2v14H6zM13.8 5H18v14h-4.2z"></path>
+    </svg>
+    <span id="play-label">Play</span>
+  </button>
+  <button id="back" type="button" aria-label="One step back">
+    <svg {...icon}>
+      <path d="M17 5v14L7.5 12zM5 5h2v14H5z"></path>
+    </svg>
+  </button>
+  <button id="next" type="button" aria-label="One step forward">
+    <svg {...icon}>
+      <path d="M7 5v14l9.5-7zM17 5h2v14h-2z"></path>
+    </svg>
+  </button>
+  <label>
+    Speed
+    <select id="speed" autocomplete="off">
+      <option value="0.02">0.02x</option>
+      <option value="0.1">0.1x</option>
+      <option value="0.25">0.25x</option>
+      <option value="0.5">0.5x</option>
+      <option value="1" selected>
+        1x
+      </option>
+      <option value="2">2x</option>
+      <option value="4">4x</option>
+    </select>
+  </label>
+  <label>
+    Seed
+    <input
+      id="seed"
+      value="1"
+      inputmode="numeric"
+      autocomplete="off"
+      aria-describedby="seed-problem"
+    />
+  </label>
+  <button type="submit">{run}</button>
+  <p id="seed-problem" role="alert"></p>
+  <slot />
+</form>

@@ -1,9 +1,10 @@
-/** Tests the built page in a real browser. The expected values come from the engine or from files. */
+/** Tests the built toy page in a real browser. The expected values come from the engine or from files. */
 import { runToy, TOY_DOTS, TOY_RADIUS, TOY_STEPS } from "@siliconloom/engine";
 import { expect, type Page, test } from "playwright/test";
 import results from "../../bench/results.json" with { type: "json" };
 import saved from "../../engine/test/expected/toy-results.json" with { type: "json" };
 import { clothSize, fit } from "../src/toy/draw.ts";
+import { openPage, problems } from "./open.ts";
 import { countersAt, playedTo, turnAt } from "./played.ts";
 import { shapesAt } from "./shapes.ts";
 
@@ -11,19 +12,7 @@ const write = (number: number) => number.toLocaleString("en-US");
 const timeline = (page: Page) => page.getByRole("slider", { name: "Step" });
 const play = (page: Page) => page.locator("#play");
 
-/** Problems that a visitor would only see in the browser's console. */
-const problems = new WeakMap<Page, string[]>();
-
-async function open(page: Page): Promise<void> {
-  const list: string[] = [];
-  problems.set(page, list);
-  page.on("pageerror", (error) => list.push(error.message));
-  page.on("console", (message) => message.type() === "error" && list.push(message.text()));
-  page.on("requestfailed", (request) => list.push(`failed: ${request.url()}`));
-  await page.goto("/");
-  await page.locator("html[data-ready]").waitFor();
-  await page.evaluate(() => document.fonts.ready);
-}
+const open = (page: Page) => openPage(page, "toy/");
 
 /** Opens the page and stops the first run, which starts by itself. */
 async function openPaused(page: Page): Promise<void> {
@@ -102,7 +91,7 @@ test.afterEach(({ page }) => {
   expect(problems.get(page) ?? []).toEqual([]);
 });
 
-test("the title and the hidden description say that it is a toy, and that no chip stage exists", async ({
+test("the title and the hidden description say that it is a toy and not a chip stage", async ({
   page,
 }) => {
   await openPaused(page);
@@ -110,12 +99,11 @@ test("the title and the hidden description say that it is a toy, and that no chi
   for (const name of ['name="description"', 'property="og:description"']) {
     const text = await page.locator(`meta[${name}]`).getAttribute("content");
     expect(text).toMatch(/^A toy, not a chip stage/);
-    expect(text).toContain("chip stages are not built yet");
+    expect(text).toContain("It tests the tools that the chip stages share.");
   }
   expect(await page.locator('meta[property="og:title"]').getAttribute("content")).toMatch(/^Toy:/);
   await expect(page.getByRole("heading", { level: 1 })).toHaveText("Toy: settling dots");
-  await expect(page.getByText("This is a toy. No chip stage is built yet.")).toBeInViewport();
-  await expect(page.getByText("planned chip compiler")).toBeInViewport();
+  await expect(page.locator("footer")).toContainText("This is a toy, and no chip uses it.");
   await expect(page.getByText("It is not a connection that the algorithm made.")).toBeVisible();
 });
 
@@ -570,11 +558,14 @@ test("the keyboard alone can do everything", async ({ page, browserName }) => {
         const element = document.activeElement!;
         const outline = getComputedStyle(element).outlineStyle;
         if (outline === "none") throw new Error(`No outline on ${element.outerHTML}`);
+        if (element.closest("header")) return "menu link";
         if (element.closest("footer")) return "footer link";
         return element.id || element.textContent.trim();
       }),
     );
   }
+  const [first] = reached.splice(0, reached.lastIndexOf("menu link") + 1);
+  expect(first).toBe("menu link");
   expect(reached.slice(0, 7)).toEqual(["timeline", "play", "back", "next", "speed", "seed", "Run"]);
   expect(reached.at(-1)).toBe("footer link");
 
@@ -925,7 +916,7 @@ for (const [name, options] of [
   test(`${name}, the page says so and shows no numbers of a run`, async ({ browser }) => {
     const page = await browser.newPage(options);
     await page.route("**/*.js", (route) => route.abort());
-    await page.goto("/");
+    await page.goto("toy/");
     await expect(page.getByText("its script did not start")).toBeVisible();
     await expect(page.locator(".counters")).toBeHidden();
     await expect(page.locator("#verdict")).toBeHidden();

@@ -1,6 +1,8 @@
 import { defineConfig, devices } from "playwright/test";
 
 const PORT = 4391;
+/** The same folder as at the final address, so that a link that ignores it fails here. */
+const ADDRESS = `http://localhost:${PORT}/siliconloom/`;
 
 /** Tests the built page, the same files that would be published, in all three browsers. */
 export default defineConfig({
@@ -9,7 +11,7 @@ export default defineConfig({
   fullyParallel: true,
   forbidOnly: Boolean(process.env["CI"]),
   reporter: "list",
-  use: { baseURL: `http://localhost:${PORT}/` },
+  use: { baseURL: ADDRESS },
   projects: [
     { name: "chromium", use: devices["Desktop Chrome"] },
     { name: "firefox", use: devices["Desktop Firefox"] },
@@ -19,7 +21,7 @@ export default defineConfig({
     // --ignore-lock: works while another preview is open, and never moves to the background
     command: `pnpm build && pnpm preview --port ${PORT} --ignore-lock`,
     cwd: import.meta.dirname,
-    url: `http://localhost:${PORT}/`,
+    url: ADDRESS,
     reuseExistingServer: false, // an old build must never pass for the new one
   },
 });

@@ -1,8 +1,10 @@
 # web
 
-The website. So far it is one page, which shows a toy and no chip stage. The website calls the engine, and the engine never calls the website.
+The website. It calls the engine, and the engine never calls the website.
 
-- `src/pages/index.astro`: the page's text and layout
+- `src/pages/`: the text and layout of each page
+- `src/layouts/` and `src/components/`: the parts that several pages share, such as the menu and the controls
+- `src/styles/`: `site.css` for all pages, `player.css` for pages with a replay, and one file per page
 - `src/toy/replay.ts`: works out what to show from the toy's recording and result
 - `src/toy/draw.ts`: draws the dots, the cloth and the woven hash
 - `src/toy/page.ts`: the toy's page
@@ -12,6 +14,6 @@ The website. So far it is one page, which shows a toy and no chip stage. The web
 - `src/chip/run.ts`: what a page will show about a chip at any moment, taken from its recording
 - `src/chip/builder.ts`, `build.worker.ts` and `run-build.ts`: build a chip in the background. No page uses these yet
 - `src/fonts/`: two fonts with their licenses
-- `test/`: `*.test.ts` files test single parts, and `page.spec.ts` drives the built page
+- `test/`: `*.test.ts` files test single parts, and `*.spec.ts` files drive the built pages
 
 Run `pnpm build` and then `pnpm preview` to open it, or `pnpm test:page` to test it.
