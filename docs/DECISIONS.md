@@ -331,6 +331,15 @@ The owner chose from still pictures of real builds on December 27, 2026.
 - **Names of gates** keep one place for the whole run, where no wire of the finished chip runs. For a few gates no such place exists. Then the name lies on a tag on top of the wire. On very small screens the names are left out, and the weave of each patch still tells its kind.
 - **Times** are shown in whole milliseconds, because browsers round their clocks.
 
+### D-46 How the other pages get their contents
+
+- **Nothing is written down twice.** `/limits/` and the credits on `/about/` are made from the documents, `/results/` from `bench/results.json`, and the code on `/algorithms/placement/` is cut out of the source file. All of that happens when the site is built. If a part cannot be found, the build stops.
+- **Still pictures** of finished chips are SVG, made by the real engine when the site is built. So they show without JavaScript. The build also stops if such a chip differs from the saved one.
+- **The start page** shows the multiplier as a still picture. It stays there for everyone who cannot see the 3D scene that is planned.
+- **The lesson** keeps one picture in view, and its five steps change what the picture shows. Each step has an address, so links and the Back button work. Without JavaScript, all steps can be read one after the other.
+- **Taking out a via** in the lesson uses the independent checker and the simulator, not a list of prepared answers. Values that nobody can know are shown as unknown.
+- **Code** is shown in the font of the device. In B612 Mono, a dot stands so far left that file names seem to have gaps.
+
 ## How unclear parts of the plan are read
 
 - **R-1 M0 finish line.** The plan states it twice. The stricter version counts: the same hash in Node and three browsers, not only the same result twice.
