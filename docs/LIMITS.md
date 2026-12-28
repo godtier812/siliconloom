@@ -66,7 +66,7 @@ The page has its own limits:
 
 ## What the toy page simplifies
 
-- **The cloth rounds the counters.** One stitch stands for 10 or 20 dots, and one column for 25 to 250 steps, depending on the size of the screen. A group with very few dots may not show at all.
+- **The cloth rounds the counters.** One stitch stands for 10 or 20 dots, and one column for 25 steps or more, depending on the size of the screen. A group with very few dots may not show at all.
 - **The dots stop near the ring, not on it.** Every turn covers a part of the way that is left, and the run ends after a fixed number of steps. For some seeds, a few dots are still more than 2% away at the end.
 - **The four groups, from far to at the ring, are the page's choice.** The engine knows nothing about them. "At the ring" means at most 2% of the ring's radius away, not exactly on it.
 - **The pink thread is only a drawing aid.** On larger screens, it joins dots that are close to the ring, in their order around it. The algorithm makes no connections.
