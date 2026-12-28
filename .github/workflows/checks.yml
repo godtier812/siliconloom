@@ -1,11 +1,12 @@
-# Runs every check and test on each push. It only reads the repo: it saves nothing and publishes nothing.
+# Runs every check and test on each push. On main, and only if all of them pass, the last job then publishes the site.
+# Everything else only reads the repo.
 # engine/test/workflow.node.test.ts checks the rules that this file must follow.
 name: Checks
 
 on: push
 
 permissions:
-  contents: read # needed to download a private repo, and nothing more
+  contents: read # nothing more, except for the one job that publishes
 
 jobs:
   checks:
@@ -36,12 +37,18 @@ jobs:
         run: pnpm test
       - name: Site build
         run: pnpm build
+      - name: Keep this very build for the jobs below
+        uses: actions/upload-pages-artifact@184611a949513b20f61dfa428290541c8711cfdf # v5.0.1
+        with:
+          path: web/dist
+          include-hidden-files: true
       - name: No file in the repo has changed
         if: always()
         run: git add --intent-to-add . && git diff --exit-code
 
   browsers:
     name: Tests in ${{ matrix.browser }}
+    needs: checks
     strategy:
       fail-fast: false # a failure in one browser says nothing about the others
       matrix:
@@ -62,6 +69,13 @@ jobs:
         run: npm install --global "$(node -p "require('./package.json').packageManager.split('+')[0]")"
       - name: Install the packages from the lockfile
         run: pnpm install --frozen-lockfile
+      - name: Fetch the site build of the first job
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: github-pages
+          path: ${{ runner.temp }}
+      - name: Unpack it
+        run: mkdir web/dist && tar --extract --file "$RUNNER_TEMP/artifact.tar" --directory web/dist
       - name: Download the browser
         run: pnpm exec playwright install --with-deps --only-shell ${{ matrix.browser }}
       - name: The same tests as in Node
@@ -69,6 +83,25 @@ jobs:
       - name: Page tests
         if: success() || failure() # also when a test above has failed
         run: pnpm test:page --project ${{ matrix.browser }}
+        env:
+          SITE_IS_BUILT: "yes" # so it tests the build that was kept, and makes none of its own
       - name: No file in the repo has changed
         if: always()
         run: git add --intent-to-add . && git diff --exit-code
+
+  publish:
+    name: Publish the site
+    if: github.ref == 'refs/heads/main'
+    needs: [checks, browsers]
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.site.outputs.page_url }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - name: Publish the build that the browsers have tested
+        id: site
+        uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 # v5.0.1

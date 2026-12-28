@@ -1,7 +1,7 @@
 import { spawnSync } from "node:child_process";
 import { readdirSync, readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
-import { describe, expect, test } from "vitest";
+import { describe, expect, test, vi } from "vitest";
 
 const root = new URL("../../", import.meta.url);
 const read = (path: string) => readFileSync(new URL(path, root), "utf8");
@@ -19,12 +19,17 @@ describe.each(files)("%s", (name) => {
     .split("\n")
     .map((line) => line.replace(/(^|\s)#.*$/, "").trimEnd())
     .filter((line) => line !== "");
-  const text = lines.join("\n");
+  const whole = lines.join("\n");
+  const [head, ...every] = whole.split(/\n {2}(?=[\w-]+:\n {4})/);
+  const idOf = (job: string) => job.slice(0, job.indexOf(":"));
+
+  // The one job that may publish has strict rules of its own, further down. The other rules know no exception:
+  // they see the file without this job.
+  const [publishing, jobs] = [true, false].map((is) =>
+    every.filter((job) => (idOf(job) === "publish") === is),
+  );
+  const text = [head, ...jobs].join("\n  ");
   const all = (pattern: RegExp) => [...text.matchAll(pattern)].map((match) => match[1]);
-  const jobs = text
-    .slice(text.indexOf("\njobs:"))
-    .split(/\n {2}(?=[\w-]+:\n)/)
-    .slice(1);
 
   test("it may only read the repo", () => {
     expect(text).toMatch(/^permissions:\n {2}contents: read\n(?=\S)/m);
@@ -105,6 +110,98 @@ describe.each(files)("%s", (name) => {
       },
     });
     expect(text).not.toMatch(/expected:update|math:compare|deploy|publish|git push|gh /);
+  });
+
+  describe("the job that publishes", () => {
+    const [job = ""] = publishing;
+    const allIn = (part: string, pattern: RegExp) =>
+      [...part.matchAll(pattern)].map((match) => match[1]);
+
+    test("there is exactly one, and it has no settings besides these", () => {
+      expect(publishing).toHaveLength(1);
+      expect(allIn(job, /\n {4}([\w-]+):/g)).toEqual([
+        "name",
+        "if",
+        "needs",
+        "permissions",
+        "environment",
+        "runs-on",
+        "timeout-minutes",
+        "steps",
+      ]);
+    });
+
+    test("it runs only on main, and only after every other job has passed", () => {
+      // GitHub adds "and all of `needs` have passed" to a condition, unless it asks for something else.
+      expect(allIn(job, /\bif: (.*)/g)).toEqual(["github.ref == 'refs/heads/main'"]);
+      expect(allIn(job, /\n {4}needs: \[(.*)\]\n/g)).toEqual([jobs.map(idOf).join(", ")]);
+      expect(jobs.map(idOf)).toEqual(["checks", "browsers"]);
+    });
+
+    test("it alone gets more rights than reading, and exactly two", () => {
+      expect(allIn(job, /\n {4}permissions:\n((?: {6}.*\n)+)/g)).toEqual([
+        "      pages: write\n      id-token: write\n",
+      ]);
+      expect(allIn(whole, /([\w-]+): write\b/g)).toEqual(["pages", "id-token"]);
+      expect(allIn(whole, /(\bpermissions:)/g)).toHaveLength(2); // the ones above, and those of the whole file
+    });
+
+    test("it uses no secrets, and its action is pinned like the others", () => {
+      expect(whole).not.toMatch(/secrets|github\.token|GITHUB_TOKEN/);
+      for (const action of allIn(whole, /uses: (.*)/g)) {
+        expect(action).toMatch(/^actions\/[\w-]+@[0-9a-f]{40}$/);
+      }
+    });
+
+    test("it only hands over a build, and makes none of its own", () => {
+      const steps = job
+        .slice(job.indexOf("\n    steps:"))
+        .split(/\n {6}- /)
+        .slice(1);
+      expect(steps).toHaveLength(1);
+      expect(steps[0]).toMatch(/^name: .*\n {8}id: site\n {8}uses: actions\/deploy-pages@\w{40}$/);
+      expect(job).toMatch(/\n {4}environment:\n {6}name: github-pages\n {6}url: .*\n {4}runs-on: /);
+      expect(job).toMatch(/\n {4}runs-on: ubuntu-\d+\.\d+\n {4}timeout-minutes: 10\n/);
+    });
+
+    test("the build it hands over is the one that the browsers have tested", () => {
+      const [checks, browsers] = jobs;
+      const page = "actions\\/upload-pages-artifact@\\w{40}";
+      // It is built once, and kept right away, with all files.
+      expect(allIn(whole, /run: (pnpm build)\n/g)).toHaveLength(1);
+      expect(checks).toMatch(
+        new RegExp(
+          `run: pnpm build\\n {6}- name: .*\\n {8}uses: ${page}\\n {8}with:\\n` +
+            " {10}path: web/dist\\n {10}include-hidden-files: true\\n {6}- ",
+        ),
+      );
+      expect(allIn(whole, /uses: (actions\/upload-[\w-]+)@/g)).toHaveLength(1);
+      // The browsers wait for it, unpack it into an empty folder, and test it instead of a build of their own.
+      expect(browsers).toContain("\n    needs: checks\n");
+      const order = [
+        "uses: actions/download-artifact@",
+        "name: github-pages\n          path: ${{ runner.temp }}\n",
+        'run: mkdir web/dist && tar --extract --file "$RUNNER_TEMP/artifact.tar" --directory web/dist\n',
+        'run: pnpm test:page --project ${{ matrix.browser }}\n        env:\n          SITE_IS_BUILT: "yes"\n',
+      ].map((part) => browsers.indexOf(part));
+      expect(order).not.toContain(-1);
+      expect(order).toEqual([...order].sort((a, b) => a - b));
+    });
+
+    test.each([
+      ["yes", false],
+      [undefined, true],
+    ])("with SITE_IS_BUILT=%s, the page tests build the site: %s", (value, builds) => {
+      vi.stubEnv("SITE_IS_BUILT", value);
+      const code = "import c from './web/playwright.config.ts'; console.log(c.webServer.command)";
+      const { stdout } = spawnSync(process.execPath, ["--input-type=module", "-e", code], {
+        cwd: fileURLToPath(root),
+        encoding: "utf8",
+      });
+      vi.unstubAllEnvs();
+      expect(stdout).toContain("pnpm preview");
+      expect(stdout.includes("pnpm build")).toBe(builds);
+    });
   });
 });
 
