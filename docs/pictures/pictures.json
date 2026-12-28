@@ -10,13 +10,13 @@
       "path": "docs/pictures/opening.gif",
       "width": 640,
       "height": 400,
-      "sha256": "48c823e168bcdde25f629939022912dc567b39ef5c32b52fc8f92cd222e0db33"
+      "sha256": "c0baedeb714d40e36b492aa47a0226544c5b2d475f58b689a24f920699b282f6"
     },
     {
       "path": "web/public/preview.png",
       "width": 1280,
       "height": 640,
-      "sha256": "ac39b7da32f74719033ec55622a6bc80db9a1a3ad0d90db91366ec3311cfdb7d"
+      "sha256": "2e0b0cd6fc46e0513de1e9170bc2eb613c4a8b81f62b5172ae483483ec6ec20e"
     }
   ]
 }
