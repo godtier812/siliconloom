@@ -1,6 +1,5 @@
 /** Where the gates and the ends of the nets are at some moment of a recording. */
 import type {
-  Factory,
   GateId,
   Layout,
   Moment,
@@ -21,8 +20,8 @@ export function cornerOf({ floorplan }: Layout, { site, row }: Places, id: GateI
 }
 
 /** The middle of the grid points inside a pin of an upright gate, from the corner of the gate. */
-function middleOf({ cells }: Factory, cell: string, pin: string): Point {
-  const { landings } = cells[cell].pins[pin];
+export function pinMiddle(cell: string, pin: string): Point {
+  const { landings } = factory.cells[cell].pins[pin];
   const middle = (values: Nm[]) => (Math.min(...values) + Math.max(...values)) / 2;
   return { x: middle(landings.map(({ x }) => x)), y: middle(landings.map(({ y }) => y)) };
 }
@@ -33,7 +32,7 @@ export function endPlace(layout: Layout, now: Places, end: PinRef | PortRef): Po
   if ("port" in end) return floorplan.ports.find(({ port }) => port === end.port)!.at;
   if (now.site[end.gate] === -1) return undefined;
   const { x, y } = cornerOf(layout, now, end.gate);
-  const pin = middleOf(factory, design.gates[end.gate].cell, end.pin);
+  const pin = pinMiddle(design.gates[end.gate].cell, end.pin);
   const { flipped } = floorplan.rows[now.row[end.gate]];
   return { x: x + pin.x, y: y + (flipped ? factory.site.height - pin.y : pin.y) };
 }
