@@ -91,6 +91,17 @@ test.afterEach(({ page }) => {
   expect(problems.get(page) ?? []).toEqual([]);
 });
 
+test("it also starts if its style sheet arrives late, as on a slow connection", async ({
+  page,
+}) => {
+  await page.route("**/*.css", async (route) => {
+    await new Promise((resolve) => setTimeout(resolve, 700));
+    await route.continue();
+  });
+  await openPaused(page);
+  await expect(page.locator("#problem")).toBeHidden();
+});
+
 test("the title and the hidden description say that it is a toy and not a chip stage", async ({
   page,
 }) => {

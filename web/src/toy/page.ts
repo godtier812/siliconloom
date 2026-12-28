@@ -3,9 +3,12 @@ import { TOY_DOTS, TOY_STEPS } from "@siliconloom/engine";
 import saved from "../../../engine/test/expected/toy-results.json";
 import { type Now, Player } from "../player/player.ts";
 import { parseSeed } from "../player/seed.ts";
+import { styled } from "../player/styled.ts";
 import { EvenTrack } from "../player/track.ts";
 import { Cloth, type Colors, drawHash, Picture } from "./draw.ts";
 import { count, GROUPS, Replay } from "./replay.ts";
+
+await styled();
 
 /** At normal speed the whole run takes 8 seconds. */
 const TRACK = new EvenTrack(TOY_STEPS, 8000);
