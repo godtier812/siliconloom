@@ -4,16 +4,21 @@ import type { Page } from "playwright/test";
 /** Problems that a visitor would only see in the browser's console. */
 export const problems = new WeakMap<Page, string[]>();
 
-/** Opens a page of the site by its address inside the site, such as "toy/", and waits for its script. */
-export async function openPage(page: Page, path: string): Promise<void> {
+/** Goes to a page of the site by its address inside the site, such as "limits/". */
+export async function goTo(page: Page, path: string): Promise<void> {
   const list: string[] = [];
   problems.set(page, list);
   page.on("pageerror", (error) => list.push(error.message));
   page.on("console", (message) => message.type() === "error" && list.push(message.text()));
   page.on("requestfailed", (request) => list.push(`failed: ${request.url()}`));
   await page.goto(path);
-  await page.locator("html[data-ready]").waitFor();
   await page.evaluate(() => document.fonts.ready);
+}
+
+/** The same, for a page that is ready only once its script has done something. */
+export async function openPage(page: Page, path: string): Promise<void> {
+  await goTo(page, path);
+  await page.locator("html[data-ready]").waitFor();
 }
 
 /** The texts of all script files that the page has loaded. */

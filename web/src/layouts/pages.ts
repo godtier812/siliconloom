@@ -6,6 +6,11 @@ export const PAGES = [
     about: "Build a 4-bit adder and replay every step, from the empty chip to the finished sum.",
   },
   {
+    path: "algorithms/placement/",
+    name: "Placement",
+    about: "How the gates find their places: the idea, the math, the real code and its results.",
+  },
+  {
     path: "results/",
     name: "Results",
     about: "Every number measured so far, and what nobody has measured yet.",
