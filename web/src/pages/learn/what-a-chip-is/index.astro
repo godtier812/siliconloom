@@ -175,7 +175,8 @@ const terms = [
         </h2>
         <p>
           The gates have found their places. Now the router draws one net after the other. A{" "}
-          <em>net</em> is one connection: one gate sets its value, and one or more gates read it.
+          <em>net</em> is one connection: a gate or an input sets its value, and one or more gates
+          read it.
         </p>
         <p>
           At first the router lets nets share a place, and a white diamond marks it. Then such
@@ -214,8 +215,8 @@ const terms = [
         </h2>
         <p>
           A chip is a thin piece of silicon. The gates lie in its surface, and layers of metal lie
-          above them, with glass in between. All wires on one layer run the same way, so they never
-          cross. To turn a corner, a wire changes its layer through a via.
+          above them, with glass in between. In this chip, all wires on one layer run the same way,
+          so they never cross. To turn a corner, a wire changes its layer through a via.
         </p>
         <figure>
           <Fragment set:html={side} />
@@ -242,7 +243,7 @@ const terms = [
         </h2>
         <p>
           This chip has {plugsOf(layout).length} vias and contacts. What happens if a single one is
-          missing?
+          missing?{" "}
           <span class="needs-script">Click on a knot in the picture, or use the button.</span>
         </p>
         <div class="needs-script">
@@ -260,11 +261,6 @@ const terms = [
               </>
             ))}
           </div>
-          <div role="status">
-            <p id="reads"></p>
-            <p id="cut"></p>
-            <p id="found" class="note"></p>
-          </div>
           <div class="choices">
             <button id="another" type="button">
               Take one out
@@ -272,6 +268,11 @@ const terms = [
             <button id="whole" type="button">
               Put it back
             </button>
+          </div>
+          <div id="result" role="status">
+            <p id="reads"></p>
+            <p id="cut"></p>
+            <p id="found" class="note"></p>
           </div>
         </div>
         <p>

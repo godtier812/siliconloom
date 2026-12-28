@@ -87,7 +87,7 @@ function viewOf(now: Step): { view: View; words: string } {
       const at = before + playback.time;
       const { pieces: drawn, conflicts } = run.metalAt(at);
       const view = { moment: run.replay.momentAt(at), pieces: drawn, conflicts };
-      return { view, words: run.describe(at) };
+      return { view, words: find("#routing").textContent };
     }
     case "explain": {
       // Only the net of the side view is bright. Showing values is a way to point at it.
@@ -134,6 +134,11 @@ function draw(): void {
 
 // --- Going through the steps
 
+/** Scrolls as little as possible. The style sheet keeps room for the picture, which stays on top on phones. */
+const bringIntoView = (element: Element) => {
+  element.scrollIntoView({ block: "nearest" });
+};
+
 const fromAddress = (): Step => STEPS.find((name) => `#${name}` === location.hash) ?? "guess";
 
 function go(to: Step, { focus = false } = {}): void {
@@ -146,7 +151,11 @@ function go(to: Step, { focus = false } = {}): void {
   if (to !== "watch") pause();
   pointed = undefined;
   draw();
-  if (focus) find(`#${to} h2`).focus({ preventScroll: true });
+  if (focus) {
+    const title = find(`#${to} h2`);
+    title.focus({ preventScroll: true });
+    bringIntoView(title);
+  }
 }
 
 // The links work without this script, but then the page would jump. With it, only the text changes.
@@ -197,7 +206,10 @@ let frame = 0;
 let last = 0;
 function showWatch(): void {
   progress.value = String(playback.time);
-  const words = run.describe(before + playback.time);
+  const words =
+    playback.time === 0
+      ? "The gates have their places, and no net has a wire yet."
+      : run.describe(before + playback.time);
   progress.setAttribute("aria-valuetext", words);
   setText("#routing", words);
   setText(
@@ -274,6 +286,7 @@ function takeOut(which: number | undefined): void {
   pointed = undefined;
   test();
   draw();
+  bringIntoView(find("#result"));
 }
 
 /** The highest via or contact close to the pointer. */

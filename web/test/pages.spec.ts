@@ -10,6 +10,7 @@ import { goTo, NO_3D, problems } from "./open.ts";
 
 const read = (path: string) => readFileSync(new URL(`../../${path}`, import.meta.url), "utf8");
 const PATHS = ["", "toy/", ...PAGES.map(({ path }) => path)];
+const WITH_SCRIPT = ["toy/", "studio/", "learn/what-a-chip-is/", "algorithms/placement/"];
 /** The only other websites that a page may link to. The tests never go there. */
 const OUTSIDE = [
   "github.com",
@@ -82,6 +83,8 @@ for (const path of PATHS) {
 
   test(`no words on /${path} run together`, async ({ page }) => {
     await goTo(page, path);
+    // Some pages show parts of their text only once their script is ready.
+    if (WITH_SCRIPT.includes(path)) await page.locator("html[data-ready]").waitFor();
     const found = await page.evaluate(() => {
       const blockOf = (node: Node): Element => {
         let element = node.parentElement!;

@@ -14,6 +14,8 @@ What comes straight from the official SKY130 files, without being checked by suc
 
 - **Spacing.** The router keeps different nets from touching. It does not know how much space the factory wants between them, and in nearly every chip some metal is too close. Very small pieces of metal can also be smaller than allowed. The checker lists spacing as "not run". Planned for M4.
 - **Power.** Space for the power rails is kept free along every row. Nothing connects the rails to a supply, and they have gaps where no gate stands. Planned for M4.
+- **One direction for each layer.** Wires never turn on a layer. Real routers also use short pieces across.
+- **Taps and pads.** The gates of this library need extra cells, called taps, that tie the silicon below them to the supply. SiliconLoom places none. There are no pads either, which would join the chip with the world outside.
 - **Lines of met3 and met4.** The factory suggests lines that run halfway between those of the lower layers. SiliconLoom moves them, so that vias on all layers line up.
 - **Speed.** Nobody has measured how fast a chip would be. No gate gets stronger when it has to drive a long wire. Planned for M3.
 - **Signals** are simulated with the gates and nets of the design. They run only if the checker has found that the finished metal joins exactly these. Changes are shown level by level, as if every gate took equally long and wires took no time. Real chips have delays, and brief wrong values on the way to the right one.

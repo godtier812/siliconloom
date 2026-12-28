@@ -44,7 +44,7 @@
 }
 #ways a::before {
   content: counter(step) " ";
-  color: var(--thread);
+  color: var(--dim);
 }
 #ways a:hover {
   color: var(--text);
@@ -64,6 +64,11 @@
 .panel h2 {
   margin: 0;
   font-size: 28px;
+}
+/* Room for the picture, which stays at the top on phones. Without it, new text would open behind it. */
+.panel h2,
+#result {
+  scroll-margin: calc(var(--pinned, 0px) + 14px) 0 10px;
 }
 .panel h2:focus {
   outline: none; /* the focus only tells a screen reader where the new text starts */
@@ -271,11 +276,14 @@ html[data-ready] .still-view {
   gap: 12px;
   font-size: 22px;
 }
-#break [role="status"] {
+#break .sum + .choices {
+  margin-top: 14px;
+}
+#result {
   min-height: 9.5em;
   margin: 14px 0;
 }
-#break [role="status"] p + p {
+#result p + p {
   margin-top: 8px;
 }
 #reads {
@@ -304,8 +312,12 @@ html[data-ready] .still-view {
     padding-top: 8px;
     background: var(--background);
   }
+  .lesson {
+    --picture: min(92vw, 44svh);
+    --pinned: calc(var(--picture) + 8px);
+  }
   .lesson #picture {
-    height: min(92vw, 46svh);
+    height: var(--picture);
   }
   .still-view {
     padding: 0 var(--side);
@@ -325,7 +337,7 @@ html[data-ready] .still-view {
   .panel h2 {
     font-size: 23px;
   }
-  #break [role="status"] {
+  #result {
     min-height: 0;
   }
 }

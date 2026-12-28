@@ -86,6 +86,9 @@ test("3. watch: it replays the real routing, up to the finished chip", async ({ 
   const { first, last } = stageOf(1, "route");
   await expect(slider).toHaveAttribute("max", String(last - first + 1));
   expect(await seen(page, "--met2")).toBe(0);
+  await expect(page.locator("#routing")).toHaveText(
+    "The gates have their places, and no net has a wire yet.",
+  );
   // Some steps, compared with a second reading of the recording.
   const random = 2 + Math.floor(Math.random() * (last - first - 2));
   for (const at of [60, random, last - first + 1]) {
@@ -274,6 +277,45 @@ test("5. break it: other numbers give other sums", async ({ page }) => {
     await expect(page.locator("#reads")).toHaveText(`The outputs read ${a + b + cin}.`);
   }
 });
+
+for (const [width, height] of [
+  [390, 664],
+  [360, 640],
+  [390, 844],
+]) {
+  test(`on a phone of ${width} x ${height}, nothing new hides behind the picture`, async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width, height });
+    await openPage(page, PATH);
+    /** Whether something lies between the pinned picture and the lower edge of the screen. */
+    const isInView = (selector: string) =>
+      page.evaluate((selector) => {
+        const box = document.querySelector(selector)!.getBoundingClientRect();
+        const { bottom } = document.querySelector(".view")!.getBoundingClientRect();
+        return box.top >= bottom - 1 && box.bottom <= innerHeight + 1;
+      }, selector);
+    for (const [from, to] of [
+      ["guess", "try"],
+      ["try", "watch"],
+      ["watch", "explain"],
+      ["explain", "break"],
+    ]) {
+      const next = page.locator(`#${from} .next`);
+      await next.scrollIntoViewIfNeeded(); // as far as someone has to scroll to reach it
+      await next.click();
+      expect(await isInView(`#${to} h2`), `the title of "${to}"`).toBe(true);
+    }
+    for (const button of ["Take one out", "Take one out", "Put it back"]) {
+      const target = page.getByRole("button", { name: button });
+      await target.scrollIntoViewIfNeeded();
+      await target.click();
+      for (const text of ["#reads", "#cut", "#found"]) {
+        expect(await isInView(text), `${text} after "${button}"`).toBe(true);
+      }
+    }
+  });
+}
 
 test("the steps have addresses, and going back works", async ({ page }) => {
   await openPage(page, `${PATH}#explain`);
