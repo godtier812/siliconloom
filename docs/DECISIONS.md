@@ -167,7 +167,7 @@ One entry per decision: the options, the choice and the reason. "OPEN" numbers r
 
 - **Options:** an interface framework, or none.
 - **Choice:** Astro writes one finished HTML page, plus one script without an interface framework. The fonts are files in this repo, so the page loads nothing from other websites. Astro's usage reports are off in every command.
-- **Reason:** the page has one picture, one bar and a few controls, so plain code can keep them in step. OPEN-07 stays open for the later pages, which will have an editor and several views.
+- **Reason:** the page has one picture, one bar and a few controls, so plain code can keep them in step. For the other pages of M1, see D-45.
 - **Tests:** `pnpm test:page` builds the page and drives it in the three browsers with Playwright's own test runner, which is already part of the installed package.
 
 ### D-26 What the page shows
@@ -319,6 +319,17 @@ The owner chose from still pictures of real builds on December 27, 2026.
 - **Options for the layer colors:** blue, red, green and gold from the plan. Or blue, vermilion, gold and ice.
 - **Choice:** the second set. People with red-green color blindness can hardly tell the green and the gold of the first set apart, and its red is almost the pink of the toy page.
 - **Asked for as well:** little glow in the opening shot, so that its colors match the studio. Text and chip never overlap, also on phones. No wire covers the name of a gate.
+
+### D-45 How the studio page works (OPEN-06 and OPEN-07, decided for M1)
+
+- **Drawing (OPEN-06):** SVG, a canvas or WebGL. The choice is a canvas, as on the toy page. One picture of the adder takes a few milliseconds, so it is drawn anew for every frame.
+- **Interface framework (OPEN-07):** none, as on the toy page. Both pages share one player for buttons, keys, mouse, fingers and screen readers.
+- **Building** happens in a worker, so the page never freezes. A new build gives up the one before it. If the worker crashes, the page names the stage that was running and offers a report to copy. It holds the design, the seed, the error and the browser's name, and nothing is sent anywhere.
+- **Timeline:** every stage has a part of the timeline of its own, because placing has thousands of steps and routing only hundreds. A step always looks the same, whether it was played, dragged or jumped to.
+- **Cloth:** its stitches mean something else in each stage, and a caption says what: the wire estimate, the wires on each layer with the conflicts, the checks, and the values of the nets.
+- **Loose threads** show nets that have no wire yet, so a visitor sees what a good placement makes shorter. They follow the gates and the recording.
+- **Names of gates** keep one place for the whole run, where no wire of the finished chip runs. For a few gates no such place exists. Then the name lies on a tag on top of the wire. On very small screens the names are left out, and the weave of each patch still tells its kind.
+- **Times** are shown in whole milliseconds, because browsers round their clocks.
 
 ## How unclear parts of the plan are read
 

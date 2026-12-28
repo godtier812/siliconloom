@@ -2,7 +2,7 @@
   "name": "@siliconloom/web",
   "version": "0.0.0",
   "private": true,
-  "description": "The website. So far one page, which shows a toy.",
+  "description": "The website: a studio that builds a small chip on the visitor's device, and more pages about it.",
   "license": "Apache-2.0",
   "type": "module",
   "scripts": {

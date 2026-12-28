@@ -43,6 +43,14 @@ The page has its own limits:
 - Nobody has tried it with a screen reader. The tests only check the names and values that a screen reader would read.
 - All commands have run on macOS. On Ubuntu, only those in `.github/workflows/checks.yml` have run. On Windows, `pnpm build`, `pnpm preview`, `pnpm dev` and `pnpm check` probably fail, because they set a variable in a way that its usual command line does not understand.
 
+## What the studio page simplifies
+
+- **Vias are drawn as round knots.** Real pads are rectangles, and the checker uses the real sizes. Positions, lengths and the width of wires are to scale.
+- **Gates are drawn as patches** with their real width and place. The metal inside them is left out.
+- **Loose threads** join the middles of pins in a straight line with a little sag. A wire can end at other points of a pin and never runs diagonally.
+- **For a few gates, the name covers a piece of wire,** because no free place is left inside the gate.
+- **The cloth rounds.** One stitch stands for some micrometers of wire, and a white one for several conflicts. The caption below it says how many.
+
 ## What the toy page simplifies
 
 - **The cloth rounds the counters.** One stitch stands for 10 or 20 dots, and one column for 25 to 250 steps, depending on the size of the screen. A group with very few dots may not show at all.
