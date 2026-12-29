@@ -21,14 +21,9 @@ export const PAGES = [
     about: "Every number measured so far, and what nobody has measured yet.",
   },
   {
-    path: "limits/",
-    name: "Limits",
-    about: "What is real, what is simplified, and why these chips cannot be manufactured yet.",
-  },
-  {
     path: "about/",
     name: "About",
-    about: "What this project is, and the work of others that it uses.",
+    about: "What this project is, and the way from code to a finished chip.",
   },
 ] as const;
 

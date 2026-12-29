@@ -890,12 +890,10 @@ test("the fonts and everything else come from the page's own address", async ({
     [...document.fonts].filter((font) => font.status === "loaded").map((font) => font.family),
   );
   expect(fonts.map((name) => name.replaceAll('"', "")).sort()).toEqual(["B612 Mono", "Jost"]);
-  const licenses = page.locator("footer a", { hasText: /^license$/ });
-  await expect(licenses).toHaveCount(2);
-  for (const link of await licenses.all()) {
-    const answer = await page.request.get((await link.getAttribute("href"))!);
-    expect(await answer.text()).toContain("SIL OPEN FONT LICENSE Version 1.1");
-  }
+  // Both fonts have to come with their licenses.
+  const link = page.locator("footer a", { hasText: "Licenses" });
+  const answer = await page.request.get((await link.getAttribute("href"))!);
+  expect((await answer.text()).match(/SIL OPEN FONT LICENSE Version 1\.1/g)).toHaveLength(2);
   expect(outside).toEqual([]);
 });
 
@@ -911,7 +909,7 @@ test("after going away and back, the speed is the one that the menu shows", asyn
   await openPaused(page);
   await page.getByLabel("Speed").selectOption("4");
   await page.locator("footer a").first().click();
-  await expect(page).toHaveURL(/OFL/);
+  await expect(page).toHaveURL(/licenses/);
   await page.goBack();
   await page.locator("html[data-ready]").waitFor();
   await page.clock.pauseAt(Date.now() + 60_000);

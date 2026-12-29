@@ -1046,7 +1046,7 @@ test("the published script keeps the notice of Three.js, and its license can be 
   expect(scripts).toMatch(
     /Copyright 2010-\d+ Three\.js Authors\s*\*?\s*SPDX-License-Identifier: MIT/,
   );
-  const link = page.locator("footer a", { hasText: "Three.js license" });
+  const link = page.locator("footer a", { hasText: "Licenses" });
   const answer = await page.request.get((await link.getAttribute("href"))!);
   expect(await answer.text()).toContain("The MIT License");
 });

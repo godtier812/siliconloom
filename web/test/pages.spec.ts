@@ -9,7 +9,7 @@ import { PAGES } from "../src/layouts/pages.ts";
 import { EXACT_DRAWINGS, goTo, NO_3D, openPage, problems } from "./open.ts";
 
 const read = (path: string) => readFileSync(new URL(`../../${path}`, import.meta.url), "utf8");
-const PATHS = ["", "toy/", ...PAGES.map(({ path }) => path)];
+const PATHS = ["", "toy/", "licenses/", ...PAGES.map(({ path }) => path)];
 const WITH_SCRIPT = ["toy/", "studio/", "learn/what-a-chip-is/", "algorithms/placement/"];
 /** The only other websites that a page may link to. The tests never go there. */
 const OUTSIDE = [
@@ -140,7 +140,7 @@ async function textOf(page: Page, selector: string): Promise<string> {
 const simple = (text: string) =>
   text.replaceAll(/[“”]/g, '"').replaceAll(/[‘’]/g, "'").replaceAll(/\s+/g, " ");
 
-// --- Pages made from documents
+// --- Drawings
 
 for (const path of WITH_SCRIPT) {
   test(`on /${path}, no drawing depends on what was drawn before`, async ({ page }) => {
@@ -178,28 +178,49 @@ for (const path of WITH_SCRIPT) {
   });
 }
 
-for (const [path, source] of [
-  ["limits/", "docs/LIMITS.md"],
-  ["about/", "docs/CREDITS.md"],
-]) {
-  test(`/${path} shows all of ${source}`, async ({ page }) => {
+// --- Licenses
+
+/** Everything by others that the site carries, with the file that holds the license. */
+const LICENSES = [
+  { name: "Jost", file: "web/src/fonts/jost/OFL.txt", says: "The Jost Project Authors" },
+  { name: "B612 Mono", file: "web/src/fonts/b612-mono/OFL.txt", says: "The B612 Project Authors" },
+  { name: "Three.js", file: "web/node_modules/three/LICENSE", says: "The MIT License" },
+  { name: "SKY130", file: "pdk/sky130/LICENSE", says: "The SkyWater PDK Authors" },
+  { name: "Random123", file: "docs/licenses/random123.txt", says: "D. E. Shaw Research" },
+];
+
+test("one small link in the footer of every page leads to the full text of every license", async ({
+  page,
+}) => {
+  for (const path of PATHS) {
     await goTo(page, path);
-    const shown = (await textOf(page, "article")).replaceAll(/[ *]/g, "");
-    // Without the marks for titles, lists, bold words, code, links and tables.
-    const pieces = read(source)
-      .split(/\n|(?<!\\)\|/)
-      .map((piece) =>
-        simple(piece)
-          .replace(/^\s*(#+|-|\d+\.)\s/, "")
-          .replaceAll(/\[([^\]]*)\]\([^)]*\)/g, "$1")
-          .replaceAll(/[*`]/g, "")
-          .replaceAll(" ", ""),
-      )
-      .filter((piece) => /\w/.test(piece));
-    expect(pieces.length).toBeGreaterThan(20);
-    expect(pieces.filter((piece) => !shown.includes(piece))).toEqual([]);
-  });
-}
+    await expect(page.locator("footer a")).toHaveText(["Licenses"]);
+  }
+  await page.locator("footer a").click();
+  await expect(page).toHaveURL(/\/licenses\/$/);
+  const parts = page.locator("details");
+  await expect(parts).toHaveCount(LICENSES.length + 1); // the last one is the notice in the engine's math
+  for (const { name, file, says } of LICENSES) {
+    const part = parts.filter({ has: page.locator("summary", { hasText: name }) });
+    await expect(part.locator("pre")).toBeHidden();
+    await part.locator("summary").click();
+    await expect(part.locator("pre")).toBeVisible();
+    await expect(part).toContainText(says);
+    // A web page always ends its lines in the short way, also where a file uses the one of Windows.
+    const license = read(file).replaceAll("\r\n", "\n");
+    expect(await part.locator("pre").textContent(), file).toBe(license);
+  }
+  // Sun's notice has to stay whole. It stands at the top of the file with the borrowed functions.
+  const notice = parts.filter({ has: page.locator("summary", { hasText: "fdlibm" }) });
+  const lines = (await notice.locator("pre").textContent())!.trim().split("\n");
+  expect(lines.length).toBeGreaterThan(12);
+  const math = read("engine/src/core/math.ts").split("\n");
+  const start = math.indexOf(" * @license") + 1;
+  expect(math.slice(start, start + lines.length)).toEqual(
+    lines.map((line) => ` * ${line}`.trimEnd()),
+  );
+  expect(math[start + lines.length]).toBe(" */");
+});
 
 // --- Results
 

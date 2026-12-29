@@ -4,7 +4,7 @@ import type { Page } from "playwright/test";
 /** Problems that a visitor would only see in the browser's console. */
 export const problems = new WeakMap<Page, string[]>();
 
-/** Goes to a page of the site by its address inside the site, such as "limits/". */
+/** Goes to a page of the site by its address inside the site, such as "results/". */
 export async function goTo(page: Page, path: string): Promise<void> {
   const list: string[] = [];
   problems.set(page, list);

@@ -1,20 +1,13 @@
 ---
-/** What this project is, and the credits from docs/CREDITS.md, so that the two cannot drift apart. */
-import { compiledContent } from "../../../../docs/CREDITS.md";
+/** What this project is. */
 import Page from "../../layouts/Page.astro";
 import { address, REPO } from "../../layouts/pages.ts";
 import "../../styles/text.css";
-
-const title = '<h1 id="credits">';
-const credits = await compiledContent();
-if (!credits.includes(title)) throw new Error("docs/CREDITS.md has no title of its own any more.");
-// This page has a title already, so the one of the document moves down a level.
-const section = credits.replace(title, '<h2 id="credits">').replace("</h1>", "</h2>");
 ---
 
 <Page
   title="About"
-  description="What SiliconLoom is, where it stands, and the work of others that it uses."
+  description="What SiliconLoom is, where it stands, and where its name comes from."
   path="about/"
 >
   <article class="text">
@@ -27,8 +20,8 @@ const section = credits.replace(title, '<h2 id="credits">').replace("</h1>", "</
     </p>
     <p>
       The project is in early development. Two small designs go all the way from gates to checked
-      wires, and <a href={address("limits/")}>they cannot be manufactured yet</a>. Reading Verilog,
-      simplifying the logic, measuring speed and writing a real chip file are planned.
+      wires, and they cannot be manufactured yet. Reading Verilog, simplifying the logic, measuring
+      speed and writing a real chip file are planned.
     </p>
     <h2 id="name">The name</h2>
     <p>
@@ -47,6 +40,5 @@ const section = credits.replace(title, '<h2 id="credits">').replace("</h1>", "</
       explain <a href={`${REPO}/blob/main/docs/HOW_IT_WORKS.md`}>how it works</a> and{" "}
       <a href={`${REPO}/blob/main/docs/DECISIONS.md`}>why it was built this way</a>.
     </p>
-    <div class="credits" set:html={section} />
   </article>
 </Page>

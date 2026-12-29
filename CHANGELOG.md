@@ -29,3 +29,4 @@ What changed in each release. Nothing has been released yet.
 - Add a moving picture to the README and a picture for link previews, both made by a script from the real page.
 - Publish the website from `main`, after every check there has passed.
 - Keep the 3D view on the start page sharp on phones in low-power mode.
+- Remove the page about limits and the credits from the website. Both documents stay in the repo, and a new page holds all licenses that the website needs.

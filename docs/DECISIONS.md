@@ -333,7 +333,7 @@ The owner chose from still pictures of real builds on December 27, 2026.
 
 ### D-46 How the other pages get their contents
 
-- **Nothing is written down twice.** `/limits/` and the credits on `/about/` are made from the documents, `/results/` from `bench/results.json`, and the code on `/algorithms/placement/` is cut out of the source file. All of that happens when the site is built. If a part cannot be found, the build stops.
+- **Nothing is written down twice.** `/results/` is made from `bench/results.json`, `/licenses/` from the license files, and the code on `/algorithms/placement/` is cut out of the source file. All of that happens when the site is built. If a part cannot be found, the build stops. The limits and the credits had pages as well, until M1.5 (D-49).
 - **Still pictures** of finished chips are SVG, made by the real engine when the site is built. So they show without JavaScript. The build also stops if such a chip differs from the saved one.
 - **The start page** has the multiplier as a still picture for everyone who cannot see the 3D scene (D-47).
 - **The lesson** keeps one picture in view, and its five steps change what the picture shows. Each step has an address, so links and the Back button work. Without JavaScript, all steps can be read one after the other.
@@ -364,6 +364,13 @@ The owner chose from still pictures of real builds on December 27, 2026.
 - **Rights:** this one job may write to GitHub Pages and prove to it where the files come from. Everything else still only reads the repo, and nothing uses a secret. A test checks these rules, and it refuses a second job that publishes.
 - **Price:** the browsers wait until the first job has passed. So if the linter finds something, they do not start.
 - **Address:** <https://godtier812.github.io/siliconloom/>, live since December 28, 2026.
+
+### D-49 What leaves the website in M1.5
+
+The site felt like plain reading, so the owner asked for pages that explain themselves with pictures and motion.
+
+- **The page about limits.** [LIMITS.md](LIMITS.md) stays in the repo, and so does the table in the README.
+- **The credits on `/about/`.** [CREDITS.md](CREDITS.md) stays in the repo. One small link in the footer leads to `/licenses/`, which holds the full text of every license that the site itself needs: two fonts, Three.js, the SKY130 data, the borrowed math and the constants of the random numbers. A test compares each text with its file.
 
 ## How unclear parts of the plan are read
 

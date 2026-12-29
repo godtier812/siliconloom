@@ -1,4 +1,4 @@
-/* Pages that are mostly text: limits, about, results and the pages about algorithms. */
+/* Pages that are mostly text: about, results, licenses and the pages about algorithms. */
 
 .text {
   padding: 30px var(--side) 56px;
@@ -7,9 +7,11 @@
 .text :is(p, ul, ol, h1, h2, h3, pre) {
   max-width: 44em;
 }
-.text > * + *,
-.credits > * + * {
+.text > * + * {
   margin-top: 16px;
+}
+.text .more + .more {
+  margin-top: 0;
 }
 .text h1 {
   margin-bottom: 26px;
@@ -70,28 +72,6 @@
 }
 
 @media (max-width: 900px) {
-  /* A table full of sentences: every row becomes a small block of its own. */
-  .credits thead {
-    display: none;
-  }
-  .credits :is(table, tbody, tr, td) {
-    display: block;
-  }
-  .credits tr {
-    padding: 14px 0;
-    border-bottom: 1px solid var(--rail);
-  }
-  .credits td {
-    padding: 0;
-    border: 0;
-  }
-  .credits td:first-child {
-    font-weight: 500;
-  }
-  .credits td:last-child {
-    color: var(--dim);
-  }
-
   .text {
     padding-top: 22px;
     font-size: 17px;
