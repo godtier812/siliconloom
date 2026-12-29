@@ -1,10 +1,13 @@
 /** Tests how the opening shot notices that a computer is too slow for it. */
 import { describe, expect, test } from "vitest";
-import { Pace } from "../src/opening/pace.ts";
+import { Pace, restingPace } from "../src/opening/pace.ts";
+
+/** Most screens show 60 pictures per second, so one comes every 16.7 milliseconds. */
+const SCREEN = 1000 / 60;
 
 /** Feeds in times between pictures, in milliseconds. Gives back after how many of them it calls the pace too slow. */
-function complaints(times: readonly number[]): number[] {
-  const pace = new Pace();
+function complaints(times: readonly number[], resting = SCREEN): number[] {
+  const pace = new Pace(resting);
   return times.flatMap((took, i) => (pace.isTooSlow(took) ? [i + 1] : []));
 }
 const many = (took: number, count = 120) => Array.from({ length: count }, () => took);
@@ -44,10 +47,54 @@ describe("the pace of the pictures", () => {
   });
 
   test("after a break it starts anew", () => {
-    const pace = new Pace();
+    const pace = new Pace(SCREEN);
     for (const took of many(100, 9)) expect(pace.isTooSlow(took)).toBe(false);
     pace.reset();
     for (const took of many(100, 9)) expect(pace.isTooSlow(took)).toBe(false);
     expect(pace.isTooSlow(100)).toBe(true);
+  });
+
+  test("where the screen itself shows only 30 pictures per second, 30 are fine", () => {
+    const lowPower = 1000 / 30;
+    expect(complaints(many(33.3), lowPower)).toEqual([]);
+    expect(complaints(many(34.4), lowPower)).toEqual([]);
+    // Fewer than that means that there really is too much to draw.
+    expect(complaints(many(50, 60), lowPower)).toEqual([20, 40, 60]);
+  });
+
+  test("a very fast screen does not make the usual pace look slow", () => {
+    expect(complaints(many(16.7), 1000 / 120)).toEqual([]);
+    expect(complaints(many(24), 1000 / 120)).toEqual([40, 80, 120]);
+  });
+
+  test("a computer that is slow even before anything is drawn still counts as slow", () => {
+    expect(complaints(many(64, 32), 64)).toEqual([16, 32]);
+    expect(complaints(many(200, 16), 200)).toEqual([8, 16]);
+  });
+});
+
+describe("the pace of the screen while nothing is drawn", () => {
+  /** Calls back at these times, one after the other, like a screen that shows its next picture. */
+  const screen = (gaps: readonly number[]) => {
+    let [now, i] = [1000, 0];
+    return (draw: (time: number) => void) => {
+      queueMicrotask(() => {
+        draw(now);
+        now += gaps[i++ % gaps.length];
+      });
+    };
+  };
+
+  test("it is the time from one picture to the next", async () => {
+    expect(await restingPace(screen([1000 / 30]))).toBeCloseTo(1000 / 30, 6);
+    expect(await restingPace(screen([1000 / 60]))).toBeCloseTo(1000 / 60, 6);
+  });
+
+  test("pictures that come late while the page still loads do not count", async () => {
+    expect(await restingPace(screen([120, 33, 67, 33, 33, 200, 33, 50, 33, 33]))).toBe(33);
+  });
+
+  test("a single picture that comes too early does not count either", async () => {
+    expect(await restingPace(screen([33, 33, 4, 33, 33, 33, 33, 33, 33, 33]))).toBe(33);
   });
 });

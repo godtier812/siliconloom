@@ -352,6 +352,7 @@ The owner chose from still pictures of real builds on December 27, 2026.
 - **Loose threads** show the connections that still need a wire, as in the studio. Without them, the first seconds were dark and empty.
 - **Without 3D,** a still picture of the same chip shows. The same happens if the data or the script cannot be loaded, or if the graphics card drops the picture. For people who asked for less motion, the shot starts with the finished chip.
 - **Speed:** it only draws while something moves and somebody can see it, and only the metal that exists by then. If the pictures come too slowly, they get fewer pixels, and then no glow until the last picture.
+- **Phones in low-power mode** show 30 pictures per second instead of 60, however little there is to draw. The shot used to take that for a slow computer and got blurry. Now it first measures how fast pictures come while nothing is drawn, and compares with that. Two other ways were left out: asking for the battery, because not every browser tells, and trying fewer pixels first, because a visitor would see it.
 - **Size budgets, kept by a test:** 200 KB for the page before the 3D part, 300 KB for the data, and 200 KB for the 3D part itself. All of them compressed.
 
 ### D-48 How the website is published (OPEN-08, decided)

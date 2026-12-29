@@ -28,3 +28,4 @@ What changed in each release. Nothing has been released yet.
 - Show the multiplier building itself in 3D on the start page, drawn with Three.js from the recording of a real build.
 - Add a moving picture to the README and a picture for link previews, both made by a script from the real page.
 - Publish the website from `main`, after every check there has passed.
+- Keep the 3D view on the start page sharp on phones in low-power mode.
