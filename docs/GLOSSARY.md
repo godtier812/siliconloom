@@ -70,6 +70,7 @@ Plain meanings of the terms used in this project.
 | Verilog | A language that describes hardware instead of a list of steps |
 | Netlist | A graph: logic gates are nodes and wires are edges |
 | Gate | A tiny circuit that computes one bit from others, such as "both inputs are 1" |
+| Transistor | A tiny electric switch. Every gate is made of several |
 | Pin | The spot on a gate where a wire connects |
 | Port | The spot where a signal enters or leaves the chip |
 | Net | One electrical connection that joins two or more pins |
@@ -97,6 +98,10 @@ Plain meanings of the terms used in this project.
 | Crosstalk | A signal on one wire that disturbs the wire next to it |
 | Antenna check | While a chip is made, a long wire can collect charge and damage a gate. This check looks for such wires |
 | Electromigration | Metal that slowly moves along with the current, until a wire breaks |
+| Aging | Transistors that get slower over the years |
+| Package (of a chip) | The case around a chip, with the connections that lead out of it |
+| Statistical variation | Small differences between transistors that were meant to be the same |
+| Layout-dependent effect | A change in how a transistor works because of what lies next to it |
 | Pad | The wider spot of metal around a via, on the layer above and the layer below |
 | Landing point | A grid point where a contact fits completely inside a gate's pin |
 | Power rail | A strip of metal along the edge of a row that brings power to its gates |

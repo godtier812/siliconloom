@@ -76,4 +76,4 @@ The page has its own limits:
 
 ## Not modeled
 
-Aging, electromigration, package effects, statistical variation and layout-dependent effects. There are no plans to model them.
+Aging, electromigration, package effects, statistical variation and layout-dependent effects. They are [ideas](IDEAS.md), not plans. The owner decides about them after M6.
