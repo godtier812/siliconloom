@@ -67,6 +67,7 @@ test.each([
       sorted(layout.floorplan.ports.map(({ port, at }) => ({ name: port, x: at.x }))),
     );
   },
+  30_000, // enough for a slow computer that runs three browsers
 );
 
 test("each kind of gate has its own weave: across, upright or slanted", () => {

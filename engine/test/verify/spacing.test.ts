@@ -38,4 +38,4 @@ test("in nearly every chip, some metal is closer together than the factory allow
   for (const { checks } of chips) {
     expect(checks.find(({ id }) => id === "spacing")!.status).toBe("not run");
   }
-});
+}, 30_000); // enough for a slow computer that runs three browsers

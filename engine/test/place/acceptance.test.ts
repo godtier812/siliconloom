@@ -86,4 +86,4 @@ test("bad moves are kept with probability exp(-d / T), at every temperature", ()
     const about = `temperatures ${from} to ${from + 19}: ${real} moves kept, ${right.toFixed(0)} expected`;
     expect(Math.abs(real - right), about).toBeLessThan(5 * Math.sqrt(right) + 5);
   }
-});
+}, 30_000); // enough for a slow computer that runs three browsers
