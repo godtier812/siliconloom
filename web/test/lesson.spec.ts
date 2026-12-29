@@ -185,7 +185,7 @@ test("5. break it: every missing via is found, and the page says what nobody can
     check: `The check notices it: ${check}`,
     reads:
       reads === undefined
-        ? `The right sum is 16, but nobody can read it. Unknown now: ${unknown.join(", ").replace(/, (\w+)$/, " and $1")}.`
+        ? `The right sum is 16, but nobody can read it. Unknown: ${unknown.join(", ").replace(/, (\w+)$/, " and $1")}.`
         : "The outputs still read 16. For these numbers, the missing piece does not matter. Try others.",
   }));
   expect(found.map(key).sort()).toEqual(right.map(key).sort());

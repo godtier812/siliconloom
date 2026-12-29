@@ -268,13 +268,14 @@ function test(): void {
   setText(
     "#reads",
     broken.reads === undefined
-      ? `The right sum is ${sum}, but nobody can read it. Unknown now: ${listed(broken.unknown)}.`
+      ? `The right sum is ${sum}, but nobody can read it. Unknown: ${listed(broken.unknown)}.`
       : isWhole
         ? `The outputs read ${broken.reads}.`
         : `The outputs still read ${broken.reads}. For these numbers, the missing piece does not matter. Try others.`,
   );
   find("#reads").dataset["state"] = broken.unknown.length > 0 ? "unknown" : "right";
   find<HTMLButtonElement>("#whole").disabled = isWhole;
+  find("#ask").hidden = !isWhole; // the answer takes the place of the question
 }
 function nameOf({ net, lower }: Plug): string {
   const { name } = design.nets[net];

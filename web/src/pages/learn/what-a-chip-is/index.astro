@@ -3,6 +3,7 @@
 import { shownChip } from "../../../chip/shown.ts";
 import { stillOf } from "../../../chip/still.ts";
 import { ChipRun, inMicrometers } from "../../../chip/run.ts";
+import More from "../../../components/More.astro";
 import Page from "../../../layouts/Page.astro";
 import { address } from "../../../layouts/pages.ts";
 import { crossings, plugsOf, wayOf } from "../../../learn/lesson.ts";
@@ -55,7 +56,7 @@ const terms = [
   description={`Lesson 1: take a real chip layout with ${gates.length} gates apart, watch its wires grow, and break it to see what stops working.`}
   path="learn/what-a-chip-is/"
 >
-  <div id="lesson" class="lesson" data-step="guess" data-net={NET}>
+  <div id="lesson" class="lesson" data-step="guess" data-net={NET} data-picture=".view">
     <div class="view">
       <canvas id="picture" role="img" aria-label="Picture of the chip"></canvas>
       <div class="still-view">
@@ -90,13 +91,8 @@ const terms = [
           How many layers of wire?
         </h2>
         <p>
-          This is a finished chip from above. It adds two numbers of 4 bits each. The {gates.length}{" "}
-          patches are its gates: tiny circuits that each work out one bit. The threads are metal
-          wires between them.
-        </p>
-        <p>
-          In {crossings(layout)} places, two wires cross. If they touched, their signals would mix.
-          So the wires lie on several layers. How many layers does this chip need?
+          Patches are gates, and threads are wires. In {crossings(layout)} places, two wires cross.
+          They must not touch, so they lie on several layers.
         </p>
         <div id="guesses" class="choices needs-script" role="group" aria-label="Your guess">
           {[1, 2, 3, 4].map((count) => (
@@ -107,15 +103,11 @@ const terms = [
         </div>
         <div role="status">
           <p class="low">
-            One layer would not do: at every crossing, two wires would touch. This chip has two.
-            Blue wires lie on the lower layer, and red ones on the upper layer.
+            One layer would not do: wires would touch. It has two, blue below and red above.
           </p>
-          <p class="right">
-            Right, two. Blue wires lie on the lower layer, and red ones on the upper layer.
-          </p>
+          <p class="right">Right, two. Blue wires lie below, and red ones above.</p>
           <p class="high">
-            It needs fewer: two are enough. Blue wires lie on the lower layer, and red ones on the
-            upper layer.
+            It needs fewer: two are enough. Blue wires lie below, and red ones above.
           </p>
         </div>
         <p class="ways-on">
@@ -124,6 +116,13 @@ const terms = [
           </a>
           <a href="#explain">Skip to the explanation</a>
         </p>
+        <More title="Read more">
+          <p>
+            This is a finished chip from above. It adds two numbers of 4 bits each. The{" "}
+            {gates.length} patches are its gates: tiny circuits that each work out one bit. The
+            threads are metal wires between them. If two wires touched, their signals would mix.
+          </p>
+        </More>
       </section>
 
       <section id="try" aria-labelledby="about-try">
@@ -146,19 +145,18 @@ const terms = [
         </fieldset>
         <div role="status">
           <p data-layer="2">
-            The upper layer is called <strong class="met2">met2</strong>. It holds {met2} pieces of
-            wire with {inMicrometers(lengths.met2)} µm in total, and all of them run up and down.{" "}
-            {plugsAbove("met1")} plugs of metal, called <em>vias</em>, join them to the layer below.
+            The upper layer is <strong class="met2">met2</strong>. It holds {met2} pieces of wire
+            with {inMicrometers(lengths.met2)} µm in total, all up and down. {plugsAbove("met1")}{" "}
+            plugs, called <em>vias</em>, join them to the layer below.
           </p>
           <p data-layer="1">
-            The lower layer is called <strong class="met1">met1</strong>. It holds {met1} pieces of
-            wire with {inMicrometers(lengths.met1)} µm in total, and all of them run sideways.{" "}
-            {plugsAbove("li1")} plugs called <em>contacts</em> lead down into the gates.
+            The lower layer is <strong class="met1">met1</strong>. It holds {met1} pieces of wire
+            with {inMicrometers(lengths.met1)} µm in total, all sideways. {plugsAbove("li1")} plugs,
+            called <em>contacts</em>, lead down into the gates.
           </p>
           <p data-layer="0">
-            The gates stand in {floorplan.rows.length} rows, because they all have the same height.
-            Each one reads two bits and gives one. An <em>AND</em> gate gives 1 if both are 1, an{" "}
-            <em>OR</em> gate if at least one is, and an <em>XOR</em> gate if exactly one is.
+            The gates stand in {floorplan.rows.length} rows. <em>AND</em> gives 1 if both inputs are
+            1, <em>OR</em> if at least one is, and <em>XOR</em> if exactly one is.
           </p>
         </div>
         <p class="ways-on">
@@ -167,6 +165,12 @@ const terms = [
           </a>
           <a href="#explain">Skip to the explanation</a>
         </p>
+        <More title="Read more">
+          <p>
+            All gates have the same height, so they fit into rows. Each one reads two bits and gives
+            one. The layers have names: met1 is the first layer of metal, and met2 the second.
+          </p>
+        </More>
       </section>
 
       <section id="watch" aria-labelledby="about-watch">
@@ -174,13 +178,8 @@ const terms = [
           Watch the wires grow
         </h2>
         <p>
-          The gates have found their places. Now the router draws one net after the other. A{" "}
-          <em>net</em> is one connection: a gate or an input sets its value, and one or more gates
-          read it.
-        </p>
-        <p>
-          At first the router lets nets share a place, and a white diamond marks it. Then such
-          places become expensive, and it tries again until no diamond is left.
+          The router draws one net after the other. A white diamond marks a place that several nets
+          want. It tries again until none is left.
         </p>
         <div class="needs-script">
           <div class="watching">
@@ -198,52 +197,66 @@ const terms = [
             />
           </div>
           <p id="routing" class="note"></p>
-          <p class="note">
-            Your device has just built this chip, and this is the recording of how it did that.
-          </p>
         </div>
         <p class="ways-on">
           <a class="next" href="#explain">
             Why this works
           </a>
         </p>
+        <More title="Read more">
+          <p>
+            A <em>net</em> is one connection: a gate or an input sets its value, and one or more
+            gates read it.
+          </p>
+          <p>
+            At first the router lets nets share a place, and a white diamond marks it. Then such
+            places become expensive, and it tries again.
+          </p>
+          <p class="needs-script">
+            Your device has just built this chip, and this is the recording of how it did that.
+          </p>
+        </More>
       </section>
 
       <section id="explain" aria-labelledby="about-explain">
         <h2 id="about-explain" tabindex="-1">
           Gates below, wires above
         </h2>
-        <p>
-          A chip is a thin piece of silicon. The gates lie in its surface, and layers of metal lie
-          above them, with glass in between. In this chip, all wires on one layer run the same way,
-          so they never cross. To turn a corner, a wire changes its layer through a via.
-        </p>
         <figure>
           <Fragment set:html={side} />
           <figcaption class="note">
-            The bright net in the picture, seen from the side and rolled out flat. Lengths are to
-            scale, heights are not.
+            The bright net from the side. Heights are not to scale.
           </figcaption>
         </figure>
         <p>
-          All of this is tiny. The chip is {inMicrometers(floorplan.core.x2)} µm wide, so{" "}
-          {Math.floor(1000 / width)} of them fit side by side into one millimeter. Its wires are{" "}
-          {(factory.layers.met1.width / 1000).toFixed(2)} µm wide.
+          On each layer, all wires run the same way, so they never cross. To turn a corner, a wire
+          changes its layer through a via.
         </p>
         <p class="ways-on">
           <a class="next" href="#break">
             Break it
           </a>
         </p>
+        <More title="Read more">
+          <p>
+            A chip is a thin piece of silicon. The gates lie in its surface, and layers of metal lie
+            above them, with glass in between. The picture shows the bright net rolled out flat, and
+            its lengths are to scale.
+          </p>
+          <p>
+            All of this is tiny. The chip is {inMicrometers(floorplan.core.x2)} µm wide, so{" "}
+            {Math.floor(1000 / width)} of them fit side by side into one millimeter. Its wires are{" "}
+            {(factory.layers.met1.width / 1000).toFixed(2)} µm wide.
+          </p>
+        </More>
       </section>
 
       <section id="break" aria-labelledby="about-break">
         <h2 id="about-break" tabindex="-1">
           Take out one via
         </h2>
-        <p>
-          This chip has {plugsOf(layout).length} vias and contacts. What happens if a single one is
-          missing?{" "}
+        <p id="ask">
+          What happens if a single one is missing?{" "}
           <span class="needs-script">Click on a knot in the picture, or use the button.</span>
         </p>
         <div class="needs-script">
@@ -275,17 +288,23 @@ const terms = [
             <p id="found" class="note"></p>
           </div>
         </div>
-        <p>
-          The gates behind a gap get no value, so nobody can say what they give. Sometimes the sum
-          is still right, because the missing value would not have changed it. That is why chips are
-          checked before they are made: adding a few numbers would not find every gap.
-        </p>
         <p class="ways-on">
           <a class="next" href={address("studio/")}>
             Build a chip yourself
           </a>
           <a href={address("algorithms/placement/")}>How the gates find their places</a>
         </p>
+        <More title="Read more">
+          <p>
+            This chip has {plugsOf(layout).length} vias and contacts. The gates behind a gap get no
+            value, so nobody can say what they give. Sometimes the sum is still right, because the
+            missing value would not have changed it.
+          </p>
+          <p>
+            That is why chips are checked before they are made: adding a few numbers would not find
+            every gap.
+          </p>
+        </More>
       </section>
     </div>
   </div>

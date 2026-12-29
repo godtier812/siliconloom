@@ -61,6 +61,12 @@
 .panel section + section {
   margin-top: 48px;
 }
+.panel .more {
+  margin-top: 26px;
+}
+.panel .more summary {
+  font-size: 18px;
+}
 .panel h2 {
   margin: 0;
   font-size: 28px;
@@ -102,6 +108,9 @@ html[data-ready] .still-view {
   display: none;
 }
 [data-ready] .panel section {
+  display: none;
+}
+.panel [hidden] {
   display: none;
 }
 [data-ready] [data-step="guess"] #guess,
