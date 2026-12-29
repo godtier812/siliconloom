@@ -3,8 +3,10 @@
 import adder4 from "../../../../designs/adder4.json";
 import Controls from "../../components/Controls.astro";
 import Keys from "../../components/Keys.astro";
+import More from "../../components/More.astro";
 import Timeline from "../../components/Timeline.astro";
 import Page from "../../layouts/Page.astro";
+import "../../styles/chart.css";
 import "../../styles/player.css";
 import "../../styles/studio.css";
 
@@ -16,7 +18,39 @@ const stages = [
   { stage: "check", name: "Check" },
   { stage: "signals", name: "Signals" },
 ];
-const later = ["read Verilog", "simplify the logic", "clock", "timing", "chip file"];
+/** What happens in each stage: a few words next to the picture, and the whole story on click. */
+const stories = [
+  {
+    stage: "floorplan",
+    title: "An empty chip",
+    short: "Rows for the gates. Inputs along the top, outputs along the bottom.",
+    long: "The gates will stand in rows, because they are all equally tall. The inputs lie along the top edge, and the outputs along the bottom.",
+  },
+  {
+    stage: "place",
+    title: "Finding places",
+    short: "Gates move at random. What shortens the loose threads stays.",
+    long: "Gates move and swap places at random. A move that shortens the loose threads stays. Early on, many bad moves stay too, so that the search does not get stuck.",
+  },
+  {
+    stage: "route",
+    title: "Drawing the wires",
+    short: "White diamonds mark places that several nets want.",
+    long: "Each net takes the cheapest way. Where several nets want the same place, a white diamond appears, and in the next round that place costs more.",
+  },
+  {
+    stage: "check",
+    title: "Checking the metal",
+    short: "Separate code looks at the finished metal only.",
+    long: "A separate part of the engine looks at the finished metal only. It does not trust the stages before it.",
+  },
+  {
+    stage: "signals",
+    title: "Adding two numbers",
+    short: "A light core carries a 1. A dark thread carries a 0.",
+    long: "A thread with a light core carries a 1, and a dark one a 0. The last carry has to pass through every bit before the sum is right.",
+  },
+];
 const gates = adder4.gates.length;
 ---
 
@@ -33,9 +67,7 @@ const gates = adder4.gates.length;
   <section id="failure" role="alert" hidden>
     <h2>The build stopped</h2>
     <p id="failure-text"></p>
-    <p>
-      The same seed gives the same chip everywhere, so this text is enough to repeat the problem:
-    </p>
+    <p>The same seed gives the same chip again, so this text is enough to repeat the problem:</p>
     <textarea id="report" readonly rows="6" aria-label="Bug report"></textarea>
     <p>
       <button id="copy" type="button">
@@ -57,41 +89,12 @@ const gates = adder4.gates.length;
     <canvas id="picture" role="img" aria-label="The chip"></canvas>
 
     <div class="say">
-      <div data-panel="floorplan">
-        <h2>An empty chip</h2>
-        <p>
-          The gates will stand in rows. The inputs lie along the top edge, and the outputs along the
-          bottom.
-        </p>
-      </div>
-      <div data-panel="place">
-        <h2>Finding places</h2>
-        <p>
-          Gates move and swap places at random. A move that shortens the loose threads stays. Early
-          on, many bad moves stay too, so that the search does not get stuck.
-        </p>
-      </div>
-      <div data-panel="route">
-        <h2>Drawing the wires</h2>
-        <p>
-          Each net takes the cheapest way. Where several nets want the same place, a white diamond
-          appears, and in the next round that place costs more.
-        </p>
-      </div>
-      <div data-panel="check">
-        <h2>Checking the metal</h2>
-        <p>
-          A separate part of the engine looks at the finished metal only. It does not trust the
-          stages before it.
-        </p>
-      </div>
-      <div data-panel="signals">
-        <h2>Adding two numbers</h2>
-        <p>
-          A thread with a light core carries a 1, and a dark one a 0. The last carry has to pass
-          through every bit before the sum is right.
-        </p>
-      </div>
+      {stories.map(({ stage, title, short }) => (
+        <div data-panel={stage}>
+          <h2>{title}</h2>
+          <p>{short}</p>
+        </div>
+      ))}
     </div>
 
     <div class="numbers">
@@ -173,15 +176,6 @@ const gates = adder4.gates.length;
         <span id="there"></span>
       </div>
     </Controls>
-    <p class="note" id="later">
-      Not built yet:{" "}
-      {later.map((name, i) => (
-        <>
-          <span>{name}</span>
-          {i < later.length - 1 ? ", " : "."}
-        </>
-      ))}
-    </p>
   </section>
 
   <div class="details">
@@ -194,15 +188,47 @@ const gates = adder4.gates.length;
         </p>
         <p id="hash"></p>
       </div>
-      <p class="note">
-        A hash is a fingerprint of the whole chip: every place, every piece of metal and every
-        check. The same seed must give the same one on every device. The woven square shows it as a
-        picture: an upright stitch is a 1, a flat one is a 0.
-      </p>
     </section>
 
-    <section aria-labelledby="about-checks">
-      <h2 id="about-checks">What the check found</h2>
+    <section aria-labelledby="about-times">
+      <h2 id="about-times">Time on this device</h2>
+      <dl class="chart bars" id="times"></dl>
+    </section>
+
+    <section aria-labelledby="about-picture">
+      <h2 id="about-picture">How to read the picture</h2>
+      <ul class="legend note">
+        <li>
+          <i class="patch"></i>A gate. Each kind has its own weave.
+        </li>
+        <li>
+          <i class="threads"></i>Wires, one color for each layer.
+        </li>
+        <li>
+          <i class="knot"></i>Joins two layers.
+        </li>
+        <li>
+          <i class="loose"></i>A connection without a wire yet.
+        </li>
+        <li>
+          <i class="diamond"></i>A place that several nets want.
+        </li>
+      </ul>
+    </section>
+  </div>
+
+  <section class="more-parts" aria-label="Read more">
+    <More title="What happens in each stage">
+      <dl class="stories">
+        {stories.map(({ title, long }) => (
+          <>
+            <dt>{title}</dt>
+            <dd>{long}</dd>
+          </>
+        ))}
+      </dl>
+    </More>
+    <More title="What the check found">
       <table id="findings">
         <thead class="hidden">
           <tr>
@@ -212,43 +238,22 @@ const gates = adder4.gates.length;
         </thead>
         <tbody></tbody>
       </table>
-      <h2 class="second">Time on this device</h2>
-      <dl class="note" id="times"></dl>
-    </section>
+    </More>
+    <More title="About the hash">
+      <p>
+        A hash is a fingerprint of the whole chip: every place, every piece of metal and every
+        check. The same seed has to give the same one again. Tests compare it in Node, Chromium,
+        Firefox and WebKit, and this page compares yours. The woven square shows it as a picture: an
+        upright stitch is a 1, a flat one is a 0.
+      </p>
+    </More>
+    <Keys bigStep={100}>
+      <dt>1 to 5</dt>
+      <dd>start of a stage</dd>
+    </Keys>
+  </section>
 
-    <div>
-      <section aria-labelledby="about-picture">
-        <h2 id="about-picture">How to read the picture</h2>
-        <ul class="legend note">
-          <li>
-            <i class="patch"></i>A stitched patch is a gate. Each kind has its own weave.
-          </li>
-          <li>
-            <i class="threads"></i>Threads are wires. The color is the layer, and higher layers pass
-            over lower ones.
-          </li>
-          <li>
-            <i class="knot"></i>A knot joins two layers, or a wire and a gate.
-          </li>
-          <li>
-            <i class="loose"></i>A loose thread is a connection that has no wire yet.
-          </li>
-          <li>
-            <i class="diamond"></i>A diamond is a place that several nets want.
-          </li>
-        </ul>
-      </section>
-      <Keys bigStep={100}>
-        <dt>1 to 5</dt>
-        <dd>start of a stage</dd>
-      </Keys>
-    </div>
-  </div>
-
-  <p slot="footer">
-    This chip cannot be manufactured yet. Some metal is closer together than the factory allows, and
-    nothing brings power to the gates.
-  </p>
+  <p slot="footer">These chips cannot be manufactured yet.</p>
   <script>
     import "../../chip/studio.ts";
   </script>

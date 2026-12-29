@@ -42,7 +42,7 @@ To find out whether the checker itself can be trusted, tests plant hundreds of r
 
 Only then do signals run. A simulation gives the inputs some values and works out the rest, gate by gate, from the design. That stands for the finished chip, because the checker has just found that its metal joins the same pins. If any check fails, no signals run.
 
-## Why every browser builds the same chip
+## Why the browsers that we test build the same chip
 
 Browsers may disagree about the last digit of functions such as `Math.exp`. One different digit can flip one decision, and then everything after it changes. So the engine works with whole nanometers, uses its own versions of these functions, and takes random numbers from a published generator that needs only whole numbers. Ties are always decided by number. No decision ever depends on a clock.
 

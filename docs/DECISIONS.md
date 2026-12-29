@@ -371,6 +371,15 @@ The site felt like plain reading, so the owner asked for pages that explain them
 
 - **The page about limits.** [LIMITS.md](LIMITS.md) stays in the repo, and so does the table in the README.
 - **The credits on `/about/`.** [CREDITS.md](CREDITS.md) stays in the repo. One small link in the footer leads to `/licenses/`, which holds the full text of every license that the site itself needs: two fonts, Three.js, the SKY130 data, the borrowed math and the constants of the random numbers. A test compares each text with its file.
+- **The row "Not built yet" in the studio.** The stages that are still missing show on `/about/` instead, on the road from code to a finished chip, marked as planned. In the studio, one short line stays: these chips cannot be manufactured yet.
+
+### D-50 Showing before telling
+
+- **The rule for every page:** each part starts with a picture, an animation or something to try, and shows about 40 words at most. A test counts the words of every part and measures what comes first, on a desktop screen and on a phone.
+- **Longer texts** open on click, with the browser's own element for that. So they work with the keyboard and without JavaScript.
+- **What must not hide:** a fault. If a check fails, the studio opens the list of findings by itself.
+- **No claims about "every browser".** The site names the ones that were tested.
+- **An address can name a seed,** such as `/studio/?seed=17`, so that other pages can open a certain chip there.
 
 ## How unclear parts of the plan are read
 

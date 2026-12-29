@@ -1,0 +1,33 @@
+/* Small charts. Their marks are twisted threads, like the wires in the pictures. */
+
+/* One bar for each entry of a list. --share says how long it is, compared with the longest one. */
+.bars {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 9px 16px;
+  align-items: center;
+  margin: 0;
+  font-variant-numeric: tabular-nums;
+}
+.bars dt {
+  color: var(--dim);
+}
+.bars dd {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  color: var(--text);
+  white-space: nowrap;
+}
+.bars i {
+  flex: none;
+  width: calc((100% - 6em) * var(--share));
+  min-width: 3px;
+  height: 13px;
+  border-radius: 7px;
+  background: repeating-linear-gradient(
+    115deg,
+    var(--thread-color, var(--text)) 0 5px,
+    color-mix(in srgb, var(--thread-color, var(--text)), var(--background) 28%) 5px 8px
+  );
+}

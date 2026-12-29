@@ -205,6 +205,19 @@ button svg {
 .more .inside > * + * {
   margin-top: 14px;
 }
+.more .inside > :is(p, ul, ol, dl) {
+  max-width: 44em;
+}
+.more-parts {
+  margin: 0 var(--side) 48px;
+}
+.stories {
+  grid-template-columns: minmax(0, 1fr);
+  gap: 0;
+}
+.stories dd + dt {
+  margin-top: 14px;
+}
 .more pre {
   overflow-x: auto;
   padding: 16px 18px;

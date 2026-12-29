@@ -1,5 +1,5 @@
 /**
- * exp, log, sin and cos that give the same 64 bits in every browser.
+ * exp, log, sin and cos that do not depend on how a browser rounds its own versions of them.
  *
  * JavaScript lets each browser round its own Math.exp and friends differently. The functions here
  * use only + - * / and exact bit operations, which the standard defines to the last bit.

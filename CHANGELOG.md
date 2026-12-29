@@ -30,3 +30,4 @@ What changed in each release. Nothing has been released yet.
 - Publish the website from `main`, after every check there has passed.
 - Keep the 3D view on the start page sharp on phones in low-power mode.
 - Remove the page about limits and the credits from the website. Both documents stay in the repo, and a new page holds all licenses that the website needs.
+- Show the studio with fewer words: longer texts open on click. An address such as `/studio/?seed=17` opens a certain chip.

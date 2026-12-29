@@ -20,12 +20,17 @@ export class SeedBox {
         onSeed(seed);
         return;
       }
-      this.#box.setAttribute("aria-invalid", "true");
-      setText(
-        "#seed-problem",
-        `The seed must be a whole number from 0 to ${write(Number.MAX_SAFE_INTEGER)}, without commas. ${unchanged} did not change.`,
-      );
+      this.refuse(`${unchanged} did not change.`);
     });
+  }
+
+  /** Says what a seed must look like, and what the page did instead. */
+  refuse(instead: string): void {
+    this.#box.setAttribute("aria-invalid", "true");
+    setText(
+      "#seed-problem",
+      `The seed must be a whole number from 0 to ${write(Number.MAX_SAFE_INTEGER)}, without commas. ${instead}`,
+    );
   }
 
   show(seed: number): void {
