@@ -24,6 +24,7 @@ const LESSON: State[] = [
 const PAGES: { path: string; states: State[] }[] = [
   { path: "studio/", states: [{}] },
   { path: "learn/what-a-chip-is/", states: LESSON },
+  { path: "toy/", states: [{}, { click: "#next" }] },
 ];
 const ABOUT_40 = 44;
 const SCREENS = [

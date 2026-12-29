@@ -4,6 +4,7 @@ import { TOY_DOTS, TOY_STEPS } from "@siliconloom/engine";
 import results from "../../../../bench/results.json";
 import Controls from "../../components/Controls.astro";
 import Keys from "../../components/Keys.astro";
+import More from "../../components/More.astro";
 import Timeline from "../../components/Timeline.astro";
 import Page from "../../layouts/Page.astro";
 import "../../styles/player.css";
@@ -28,13 +29,13 @@ const colors = ["--far", "--near", "--close", "--there"];
   <section id="player" aria-label="Replay of the toy">
     <div class="intro">
       <h1>Toy: settling dots</h1>
-      <p>{TOY_DOTS} dots start at random places. Step by step, they move closer to the ring.</p>
+      <p>{TOY_DOTS} dots move to the ring.</p>
     </div>
 
     <canvas id="picture" role="img" aria-label="The dots and the ring"></canvas>
 
     <div class="counters">
-      <p>Still to go, in percent of the ring's radius</p>
+      <p>Still to go</p>
       <ul>
         {GROUPS.map(({ name, range }, i) => (
           <li style={`--group: var(${colors[i]})`}>
@@ -47,23 +48,19 @@ const colors = ["--far", "--near", "--close", "--there"];
     </div>
 
     <div class="notes">
-      <p class="note">The line behind each dot shows where it came from.</p>
       <p class="note" id="pink" style="--line: var(--pink)">
-        The pink thread only shows the order of the dots, once they are close to the ring. It is not
-        a connection that the algorithm made.
+        The order of the dots. It is not a connection that the algorithm made.
       </p>
     </div>
 
-    <p class="note about-cloth">The cloth shows these counts over time. Drag it to replay.</p>
     <Timeline label="Step" max={TOY_STEPS} describedBy="stitch" />
 
     <Controls run="Run">
       <div class="now">
         <b id="step"></b>
-        <span id="there"></span> <span id="turn"></span>
+        <span id="turn"></span>
       </div>
     </Controls>
-    <p class="note" id="stitch"></p>
   </section>
 
   <div class="details">
@@ -76,31 +73,42 @@ const colors = ["--far", "--near", "--close", "--there"];
         </p>
         <p id="hash"></p>
       </div>
-      <p class="note">
+      <p class="note">Try another seed that has a saved result:</p>
+      <div id="saved-seeds"></div>
+    </section>
+  </div>
+
+  <section class="more-parts" aria-label="Read more">
+    <More title="What the pictures show">
+      <p>
+        The dots start at random places. The line behind each dot shows where it came from. The way
+        that is still to go is given in percent of the ring's radius. The pink thread only shows the
+        order of the dots, once they are close to the ring. At this moment, <span id="there"></span>
+      </p>
+      <p>
+        The cloth shows the four counts over time. Drag it to replay. <span id="stitch"></span>
+      </p>
+    </More>
+    <More title="About the hash">
+      <p>
         A hash is a fingerprint: the same seed must always give the same one. This one is of the
         final positions. The exact values before rounding have a second one, and "same" means that
         both match. The woven square is the hash as a picture: an upright stitch is a 1, a flat one
         is a 0.
       </p>
-      <p class="note">
-        The seed decides where the dots start and whose turn it is. Try one with a saved result:
-      </p>
-      <div id="saved-seeds"></div>
-    </section>
-
-    <section aria-labelledby="about-math">
-      <h2 id="about-math">Why our own math</h2>
+      <p>The seed decides where the dots start and whose turn it is.</p>
+    </More>
+    <More title="Why our own math">
       <p id="math">
         The built-in <code>exp</code>, <code>log</code>, <code>sin</code> and <code>cos</code>
         {` of Node ${versions.node}, Chromium ${versions.chromium}, Firefox ${versions.firefox} and WebKit ${versions.webkit} disagree on ${write(different)} of ${write(inputs)} test inputs, so SiliconLoom has its own, translated from Sun's fdlibm, which give the same results in all four.`}
       </p>
-    </section>
-
+    </More>
     <Keys bigStep={100} />
-  </div>
+  </section>
 
   <p slot="footer">
-    This is a toy, and no chip uses it. It only tests the tools that all chip stages share: random
+    This is a toy, and no chip uses it. It tests the tools that the chip stages share: random
     numbers, math, the recording and the hash.
   </p>
   <script>

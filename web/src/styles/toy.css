@@ -6,10 +6,8 @@
     "picture intro" auto
     "picture counters" auto
     "picture notes" 1fr
-    "about-cloth about-cloth" auto
     "timeline timeline" auto
-    "controls controls" auto
-    "stitch stitch" auto / minmax(0, 1fr) clamp(320px, 29vw, 430px);
+    "controls controls" auto / minmax(0, 1fr) clamp(320px, 29vw, 430px);
   column-gap: 32px;
 }
 #picture {
@@ -91,14 +89,11 @@
   border-radius: 1px;
   background: var(--line, linear-gradient(90deg, transparent, var(--there)));
 }
-.about-cloth {
-  grid-area: about-cloth;
-  padding: 10px var(--side) 8px;
+#timeline {
+  margin-top: 14px;
 }
-
-#stitch {
-  grid-area: stitch;
-  padding: 10px var(--side) 0;
+.details .hash {
+  grid-column: 1 / -1;
 }
 
 /* On most phones held upright, the picture, the counters and Play fit on the first screen. On shorter
@@ -106,22 +101,28 @@
 @media (max-width: 900px) {
   #player {
     grid-template:
-      "intro" auto
+      "title" auto
       "picture" auto
       "counters" auto
-      "about-cloth" auto
       "timeline" auto
       "controls" auto
-      "stitch" auto
+      "lead" auto
       "notes" auto / minmax(0, 1fr);
   }
+  /* The picture comes first, and the words about it below. */
   .intro {
-    padding: 10px var(--side) 0;
+    display: contents;
+  }
+  .intro h1 {
+    grid-area: title;
+    padding: 10px var(--side) 4px;
   }
   .intro p {
+    grid-area: lead;
+    padding: 14px var(--side) 0;
+    margin: 0;
     font-size: 17px;
     line-height: 1.3;
-    margin-top: 6px;
   }
   #picture {
     height: clamp(190px, calc(100svh - 448px), 480px);
@@ -158,14 +159,8 @@
     font-size: 15px;
     line-height: 1.2;
   }
-  .counters small {
-    grid-column: 1 / -1;
-    font-size: 15px;
-    line-height: 1.2;
-  }
-  .about-cloth {
-    padding: 0 var(--side) 4px;
-    font-size: 14px;
+  #timeline {
+    margin-top: 6px;
   }
   .notes {
     padding: 10px var(--side) 0;
