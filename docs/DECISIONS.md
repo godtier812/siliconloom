@@ -381,6 +381,18 @@ The site felt like plain reading, so the owner asked for pages that explain them
 - **No claims about "every browser".** The site names the ones that were tested.
 - **An address can name a seed,** such as `/studio/?seed=17`, so that other pages can open a certain chip there.
 
+### D-51 How the page about placement tells its story
+
+The owner chose from sketches on December 28, 2026: the chip fills the window, and a camera zooms in on what is being explained.
+
+- **One picture, five steps:** the random start, the box around a net, two real moves, the cooling, and the result next to the start. The chip and the texts have fixed places of their own on the screen, and only empty marks scroll. So the chip cannot slide under the menu or under a text, on any screen. A test scrolls through the page on four screens and looks for overlaps.
+- **Everything comes from the recording** of a build on the visitor's device, and the page asks for another seed on demand. Tests read the recording a second time and compare all numbers, the places of the gates in the picture, and both halves of the last one.
+- **Which two moves show why bad ones are kept.** In the sketch, a bad move was followed by a good one, but the good one would have helped just as much alone. Now the page looks for two swaps in a row that only help together: each one alone makes the wires longer. Of all such pairs while the chip is hot, it takes the clearest one. Seeds 1 to 100 all have one.
+- **What was left out:** the replay step by step with its timeline, speed and seed box. The studio has all of that. Moves that the placer turned down do not show, because the recording does not hold them.
+- **The thermometer** only shows in the two steps that use it.
+- **Without JavaScript,** or if the engine cannot start, the same five steps stand one below the other, with still pictures of the same chip.
+- **The place is kept.** While its script starts, the page is much shorter, so a browser cannot scroll back after a reload. The page remembers the place in the storage of the tab, which the browser forgets when the tab is closed.
+
 ## How unclear parts of the plan are read
 
 - **R-1 M0 finish line.** The plan states it twice. The stricter version counts: the same hash in Node and three browsers, not only the same result twice.

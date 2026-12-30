@@ -13,6 +13,10 @@
 .text .more + .more {
   margin-top: 0;
 }
+.text.more-parts {
+  padding-left: 0;
+  padding-right: 0;
+}
 .text h1 {
   margin-bottom: 26px;
 }

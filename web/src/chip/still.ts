@@ -5,7 +5,7 @@
  */
 import type { ChipResult, GateId, Layout, Moment, NetId, Nm, Point } from "@siliconloom/engine";
 import { factory } from "./factory.ts";
-import { boxOf, cornerOf, endPlace } from "./places.ts";
+import { boxOf, cornerOf, endPlace, endsOf, positionsOf } from "./places.ts";
 import { LAYERS } from "./run.ts";
 
 const UNIT: Nm = 10;
@@ -88,6 +88,65 @@ export function boxPicture(
       ...[from, ...ends].map((at) => `<circle cx="${x(at.x)}" cy="${y(at.y)}" r="22"/>`),
     ],
   );
+}
+
+/** The gates at some moment before any wire exists. Loose threads join the ones that belong together. */
+export function threadPicture(
+  layout: Layout,
+  now: Moment,
+  id: string,
+  label: string,
+  marked: readonly GateId[] = [],
+): string {
+  const height = layout.floorplan.core.y2 / UNIT;
+  const at = (point: Point) => `${x(point.x)} ${height - point.y / UNIT}`;
+  const positions = positionsOf(layout, now);
+  const ends = layout.design.nets.map((net) => endsOf(layout, positions, net.id));
+  const threads = ends.flatMap(([from, ...to]) => to.map((end) => `M${at(from)}L${at(end)}`));
+  const dots = ends.flat().map((end) => `M${at(end)}h0`);
+  const gates = layout.design.gates.map((gate) => ({
+    cell: gate.cell,
+    ...cornerOf(layout, now, gate.id),
+  }));
+  const marks = marked.map((gate) => {
+    const { cell, x: left, y: bottom } = gates[gate];
+    const wide = factory.cells[cell].width / UNIT - 10;
+    const top = height - bottom / UNIT - HEIGHT + RAIL + 5;
+    return `<rect class="marked" x="${x(left) + 5}" y="${top}" width="${wide}" height="${HEIGHT - 2 * RAIL - 10}" rx="16"/>`;
+  });
+  return frame(
+    layout,
+    gates,
+    id,
+    label,
+    [],
+    [
+      ...marks,
+      `<path class="loose" d="${threads.join("")}"/>`,
+      `<path class="ends" d="${dots.join("")}"/>`,
+    ],
+  );
+}
+
+/** How the wire estimate falls while the chip cools down: one point for each temperature, from hot to cold. */
+export function coolingPicture(
+  coolings: readonly { readonly estimate: Nm }[],
+  label: string,
+): string {
+  const [width, height] = [400, 220];
+  const most = Math.max(...coolings.map(({ estimate }) => estimate));
+  const points = coolings.map(({ estimate }, i) => {
+    const across = (width * i) / (coolings.length - 1);
+    return `${across.toFixed(1)} ${(height * (1 - estimate / most)).toFixed(1)}`;
+  });
+  return [
+    `<svg class="still cooling" role="img" aria-label="${escaped(label)}"`,
+    ` viewBox="-8 -8 ${width + 16} ${height + 46}">`,
+    `<path class="area" d="M0 ${height}L${points.join("L")}L${width} ${height}z"/>`,
+    `<path class="line" d="M${points.join("L")}"/>`,
+    `<text x="0" y="${height + 28}">hot</text>`,
+    `<text class="end" x="${width}" y="${height + 28}">cold</text></svg>`,
+  ].join("");
 }
 
 /** The empty chip with its gates and the names of its ports. `onTop` lies above the gates. */

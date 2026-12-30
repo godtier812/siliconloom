@@ -1,0 +1,200 @@
+/* A story: one picture stays on the screen while the page scrolls, and the texts next to it take turns. The
+   picture and the texts have fixed places of their own, so they never overlap, and nothing slides under the
+   menu. Only empty marks scroll by. They say which step it is. */
+
+.story {
+  position: relative;
+  --words: min(430px, 33vw);
+}
+.bench {
+  position: sticky;
+  top: 0;
+  height: 100svh;
+}
+.marks {
+  margin-top: -100svh;
+  pointer-events: none;
+}
+.marks > * {
+  height: 100svh;
+}
+
+/* --- The texts, all at the same place. Only the one of this step shows. */
+
+.cards {
+  position: absolute;
+  left: var(--side);
+  bottom: 72px; /* the first screen also holds the menu, and nothing may be cut off there */
+  width: var(--words);
+}
+.card {
+  position: absolute;
+  inset: auto 0 0;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.15s;
+}
+.card.on {
+  opacity: 1;
+  pointer-events: auto;
+  transition: opacity 0.35s 0.15s; /* first the old one goes, then the new one comes */
+}
+.card h2 {
+  margin: 0;
+  font-size: clamp(30px, 3vw, 44px);
+}
+.card h2 + p {
+  margin-top: 14px;
+  color: var(--dim);
+  font-size: 19px;
+  line-height: 1.42;
+  text-wrap: pretty;
+}
+.card button {
+  margin-top: 20px;
+}
+.card b {
+  font-weight: 400;
+  color: var(--text);
+  font-variant-numeric: tabular-nums;
+}
+.hint {
+  margin-top: 14px;
+  color: var(--dim);
+}
+.card > .still {
+  display: none;
+}
+
+/* --- One dot for each step, on the right edge */
+
+.dots {
+  position: absolute;
+  z-index: 2;
+  right: 8px;
+  top: 50%;
+  translate: 0 -50%;
+  display: grid;
+}
+.dots a {
+  display: grid;
+  place-items: center;
+  width: 24px;
+  height: 28px;
+  border-radius: 8px;
+}
+.dots a::before {
+  content: "";
+  width: 11px;
+  height: 11px;
+  border: 1.6px solid var(--thread);
+  border-radius: 50%;
+}
+.dots a:hover::before {
+  border-color: var(--text);
+}
+.dots [aria-current]::before {
+  border-color: var(--text);
+  background: var(--text);
+}
+
+/* --- Before the script has built its chip, and on pages without it, the steps lie one below the other. They wait
+   a moment, so that they do not flash up just before the story starts. */
+
+html:not([data-ready]) {
+  .bench {
+    position: static;
+    height: auto;
+    padding: 24px var(--side) 0;
+  }
+  .marks,
+  .bench > :not(h1, .cards),
+  .card :is(button, .hint) {
+    display: none;
+  }
+  .cards,
+  .card {
+    position: static;
+    width: auto;
+    opacity: 1;
+    pointer-events: auto;
+  }
+  .card {
+    display: grid;
+    grid-template: auto auto auto 1fr / minmax(0, 380px) minmax(0, 30em);
+    gap: 0 44px;
+    margin-top: 40px;
+  }
+  .card > .still {
+    display: block;
+    grid-row: 1 / 5;
+  }
+  .card > :not(.still) {
+    grid-column: 2;
+  }
+}
+@media (scripting: enabled) {
+  html:not([data-ready], [data-failed]) .bench {
+    animation: appear 0s 2.5s both;
+  }
+}
+
+@media (max-width: 900px) {
+  .story {
+    /* The lower part of the screen belongs to the texts. */
+    --texts: 238px;
+  }
+  .cards {
+    left: var(--side);
+    right: var(--side);
+    bottom: 0;
+    width: auto;
+    height: var(--texts);
+  }
+  .card {
+    inset: 0;
+    padding-top: 10px;
+  }
+  .card h2 {
+    font-size: 26px;
+  }
+  .card h2 + p {
+    margin-top: 6px;
+    font-size: 17px;
+    line-height: 1.36;
+  }
+  .card button {
+    height: 44px;
+    margin-top: 12px;
+  }
+  .card button + .hint {
+    display: inline-block;
+    margin: 0 0 0 14px;
+  }
+  .dots {
+    right: 0;
+    top: calc((100% - var(--texts)) / 2);
+  }
+  .dots a {
+    width: 18px;
+    height: 24px;
+  }
+  .dots a::before {
+    width: 8px;
+    height: 8px;
+  }
+
+  html:not([data-ready]) {
+    .bench {
+      padding-top: 10px;
+    }
+    .cards {
+      height: auto;
+    }
+    .card {
+      display: block;
+      margin-top: 28px;
+      padding: 0;
+    }
+  }
+}

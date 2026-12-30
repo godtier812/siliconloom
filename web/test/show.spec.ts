@@ -25,6 +25,10 @@ const PAGES: { path: string; states: State[] }[] = [
   { path: "studio/", states: [{}] },
   { path: "learn/what-a-chip-is/", states: LESSON },
   { path: "toy/", states: [{}, { click: "#next" }] },
+  {
+    path: "algorithms/placement/",
+    states: ["start", "net", "swap", "cool", "result"].map((at) => ({ at })),
+  },
 ];
 const ABOUT_40 = 44;
 const SCREENS = [
@@ -58,7 +62,9 @@ function partsOf(page: Page): Promise<{ parts: Part[]; outside: string[] }> {
       const words = (walker.currentNode as Text).data.match(/\p{L}[\p{L}'’-]*/gu) ?? [];
       if (words.length === 0 || element.closest(SKIPPED) !== null || !isSeen(element)) continue;
       if (element.tagName === "H1") continue; // the title of the page
-      const section = element.closest("section") ?? undefined;
+      // The labels of a shared picture count for the part that shows next to it.
+      const shared = element.closest("[data-picture]")?.querySelectorAll("section") ?? [];
+      const section = element.closest("section") ?? [...shared].find(isSeen);
       const own = texts.get(section) ?? { words: [], tops: [] };
       texts.set(section, own);
       own.words.push(...words);
@@ -93,9 +99,15 @@ for (const { name, viewport } of SCREENS) {
       test(`every part of /${path} shows something first, and needs about 40 words`, async ({
         page,
       }) => {
+        // Without motion, each step of a story shows its end at once, with all of its words.
+        await page.emulateMedia({ reducedMotion: "reduce" });
         await openPage(page, path);
         for (const { at, click } of states) {
-          if (at !== undefined) await page.evaluate((id) => (location.hash = id), at);
+          if (at !== undefined) {
+            await page.evaluate((id) => (location.hash = id), at);
+            await expect(page.locator(`[data-step="${at}"]`)).toHaveCount(1);
+            await page.waitForTimeout(550); // one text fades out, and the next one in
+          }
           if (click !== undefined) await page.locator(click).click();
           const { parts, outside } = await partsOf(page);
           expect(parts.length).toBeGreaterThanOrEqual(at === undefined ? 2 : 1);

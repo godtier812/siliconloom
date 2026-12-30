@@ -145,6 +145,7 @@ const simple = (text: string) =>
 for (const path of WITH_SCRIPT) {
   test(`on /${path}, no drawing depends on what was drawn before`, async ({ page }) => {
     await page.addInitScript(EXACT_DRAWINGS);
+    await page.emulateMedia({ reducedMotion: "reduce" }); // or a story would move on by itself
     await openPage(page, path);
     const timeline = page.locator("#timeline");
     if ((await timeline.count()) > 0) {

@@ -23,6 +23,9 @@
   --close: #86c95a;
   --there: #ffd94f;
   --pink: #ff6a7e;
+  /* The temperature while gates look for their places. */
+  --hot: #ff8a45;
+  --cold: #5f86ad;
   /* The metal layers, from bottom to top. The same in every picture of a chip. */
   --met1: #2f9bff;
   --met2: #f4512c;

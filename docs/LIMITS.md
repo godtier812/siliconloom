@@ -57,6 +57,8 @@ The page has its own limits:
 - **The cloth rounds.** One stitch stands for some micrometers of wire, and a white one for several conflicts. The caption below it says how many.
 - **The side view in the lesson** shows one net rolled out flat. Lengths are to scale, heights are not.
 
+- **On the page about placement, gates glide.** The recording only knows where a gate is before and after a move. While the chip cools down, thousands of moves pass in nine seconds, so the picture shows the place of each gate at the end of every temperature and skips what lies between.
+
 ## What the opening shot simplifies
 
 - **The gates make far more moves than the shot shows.** It takes their places at some temperatures, and between them the gates glide in a low bow.

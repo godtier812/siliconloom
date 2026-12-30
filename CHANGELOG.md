@@ -31,3 +31,4 @@ What changed in each release. Nothing has been released yet.
 - Keep the 3D view on the start page sharp on phones in low-power mode.
 - Remove the page about limits and the credits from the website. Both documents stay in the repo, and a new page holds all licenses that the website needs.
 - Show the studio with fewer words: longer texts open on click. An address such as `/studio/?seed=17` opens a certain chip.
+- Tell the page about placement as a story: the chip stays on the screen, and five steps show the random start, the box around a net, real moves, the cooling and the result. Math, code and numbers open on click.
