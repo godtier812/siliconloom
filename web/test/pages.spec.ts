@@ -231,11 +231,19 @@ const leaves = (value: unknown, name = ""): { name: string; value: unknown }[] =
     ? Object.entries(value).flatMap(([key, inner]) => leaves(inner, `${name}.${key}`))
     : [{ name, value }];
 
-test("the results page shows every number in the file, and says what nobody has measured", async ({
+/** Opens the results page with all of its numbers. */
+async function openNumbers(page: Page): Promise<void> {
+  await goTo(page, "results/");
+  await page.evaluate(() => {
+    for (const part of document.querySelectorAll("details")) part.open = true;
+  });
+}
+
+test("the results page shows every number in the file on a click, and nothing that is not measured", async ({
   page,
 }) => {
-  await goTo(page, "results/");
-  const text = await textOf(page, "article");
+  await openNumbers(page);
+  const text = await textOf(page, ".more-parts");
   const all = [
     ...leaves(results.designs),
     ...leaves(results.builtInMath.functions),
@@ -254,9 +262,9 @@ test("the results page shows every number in the file, and says what nobody has 
     const whole = new RegExp(`(?<![\\d.,])${shown.replaceAll(".", "\\.")}(?![\\d]|[.,]\\d)`);
     expect(text, `${name} = ${shown}`).toMatch(whole);
   }
-  const missing = all.filter(({ value }) => value === null);
-  expect(missing.length).toBeGreaterThan(5);
-  await expect(page.getByRole("cell", { name: "not measured yet" })).toHaveCount(missing.length);
+  // Rows for what is still missing come back once somebody has measured it.
+  expect(all.filter(({ value }) => value === null).length).toBeGreaterThan(5);
+  await expect(page.getByText("not measured yet")).toHaveCount(0);
   // Every check, with its result, for both chips.
   const checks = results.designs.flatMap(({ checks: own }) => Object.values(own));
   await expect(page.locator("[data-status]")).toHaveCount(checks.length);
@@ -268,26 +276,20 @@ test("the results page shows every number in the file, and says what nobody has 
 });
 
 test("on the results page, every number stands under its own label", async ({ page }) => {
-  await goTo(page, "results/");
-  /** The tables below a title: for each one, its column titles, and its cells by the label of the row. */
+  await openNumbers(page);
+  /** The tables of a part: for each one, its column titles, and its cells by the label of the row. */
   const tables = (id: string) =>
     page.evaluate((id) => {
-      const found: { columns: string[]; rows: Record<string, string[]> }[] = [];
-      let next = document.getElementById(id)!.nextElementSibling;
-      for (; next !== null && next.tagName !== "H2"; next = next.nextElementSibling) {
-        if (!(next instanceof HTMLTableElement)) continue;
-        const text = (cell: Element) => cell.textContent.trim();
-        found.push({
-          columns: [...next.querySelectorAll("thead th")].slice(1).map(text),
-          rows: Object.fromEntries(
-            [...next.querySelectorAll("tbody tr")].map((row) => [
-              text(row.querySelector("th")!),
-              [...row.querySelectorAll("td")].map(text),
-            ]),
-          ),
-        });
-      }
-      return found;
+      const text = (cell: Element) => cell.textContent.trim();
+      return [...document.querySelectorAll(`#numbers-${id} table`)].map((table) => ({
+        columns: [...table.querySelectorAll("thead th")].slice(1).map(text),
+        rows: Object.fromEntries(
+          [...table.querySelectorAll("tbody tr")].map((row) => [
+            text(row.querySelector("th")!),
+            [...row.querySelectorAll("td")].map(text),
+          ]),
+        ),
+      }));
     }, id);
   const [adder, multiplier] = results.designs;
   expect([adder.name, multiplier.name]).toEqual(["adder4", "mult8"]);
@@ -312,7 +314,6 @@ test("on the results page, every number stands under its own label", async ({ pa
         "Vias between two layers of metal": each(({ vias }) => short(vias)),
         "Contacts to the gates": each(({ contacts }) => short(contacts)),
         "Routing rounds": each(({ routing_rounds }) => short(routing_rounds)),
-        "Delay of the slowest path": ["not measured yet", "not measured yet"],
       },
     },
   ]);
@@ -322,7 +323,7 @@ test("on the results page, every number stands under its own label", async ({ pa
   await expect(figures.nth(0).locator("svg > use")).toHaveCount(adder.gates);
   await expect(figures.nth(1).locator("svg > use")).toHaveCount(multiplier.gates);
 
-  await expect(page.locator("#seeds ~ h3")).toHaveText(
+  await expect(page.locator("#numbers-seeds h3")).toHaveText(
     [adder, multiplier].map(({ seeds }, i) => `${both[i]}, seeds ${seeds.first} to ${seeds.last}`),
   );
   type Spread = { low: number; median: number; high: number };

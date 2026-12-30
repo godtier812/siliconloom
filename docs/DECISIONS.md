@@ -371,6 +371,7 @@ The site felt like plain reading, so the owner asked for pages that explain them
 
 - **The page about limits.** [LIMITS.md](LIMITS.md) stays in the repo, and so does the table in the README.
 - **The credits on `/about/`.** [CREDITS.md](CREDITS.md) stays in the repo. One small link in the footer leads to `/licenses/`, which holds the full text of every license that the site itself needs: two fonts, Three.js, the SKY130 data, the borrowed math and the constants of the random numbers. A test compares each text with its file.
+- **Rows and tables that say "not measured yet"** (D-52).
 - **The row "Not built yet" in the studio.** The stages that are still missing show on `/about/` instead, on the road from code to a finished chip, marked as planned. In the studio, one short line stays: these chips cannot be manufactured yet.
 
 ### D-50 Showing before telling
@@ -392,6 +393,17 @@ The owner chose from sketches on December 28, 2026: the chip fills the window, a
 - **The thermometer** only shows in the two steps that use it.
 - **Without JavaScript,** or if the engine cannot start, the same five steps stand one below the other, with still pictures of the same chip.
 - **The place is kept.** While its script starts, the page is much shorter, so a browser cannot scroll back after a reload. The page remembers the place in the storage of the tab, which the browser forgets when the tab is closed.
+
+### D-52 How the results page shows its numbers
+
+The owner chose from sketches on December 28, 2026: the chips themselves become the charts.
+
+- **A wall of 100 adders,** seeds 1 to 100, built on the visitor's device by up to four workers. While the page scrolls, the same chips line up as a histogram, then turn into threads that compare the random start with the result. The last step shows the multiplier next to the adder, at the same scale. A click opens a chip, which builds itself again.
+- **What a chip hands to the page** is small: its numbers, its gates and its wires. The recording stays in the worker, because 100 of them would need a lot of memory. An opened chip is built once more, with its recording.
+- **Words about the check** say what it looks for: shorts and torn nets, but not the spacing that the factory demands. If a chip has a fault, the counter, the title and a cross on the chip say so. A test plants such faults.
+- **"The same as the saved chips"** is counted live, by comparing 100 hashes. So the page speaks about the visitor's own browser instead of all browsers.
+- **Tables open on click.** They still come from `bench/results.json`, and tests compare every number and every label. Rows for what nobody has measured are gone. If a script writes such a number into the file one day, the site does not build until the page has a place for it.
+- **A column of the histogram** stands for 1.5 µm of wire. Of five widths that were tried, this one gives the chips the most room.
 
 ## How unclear parts of the plan are read
 

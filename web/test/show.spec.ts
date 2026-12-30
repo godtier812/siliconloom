@@ -29,6 +29,10 @@ const PAGES: { path: string; states: State[] }[] = [
     path: "algorithms/placement/",
     states: ["start", "net", "swap", "cool", "result"].map((at) => ({ at })),
   },
+  {
+    path: "results/",
+    states: ["chips", "faults", "luck", "placing", "size"].map((at) => ({ at })),
+  },
 ];
 const ABOUT_40 = 44;
 const SCREENS = [
@@ -102,6 +106,7 @@ for (const { name, viewport } of SCREENS) {
         // Without motion, each step of a story shows its end at once, with all of its words.
         await page.emulateMedia({ reducedMotion: "reduce" });
         await openPage(page, path);
+        if (path === "results/") await page.locator("html[data-done]").waitFor();
         for (const { at, click } of states) {
           if (at !== undefined) {
             await page.evaluate((id) => (location.hash = id), at);

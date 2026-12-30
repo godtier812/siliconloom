@@ -42,6 +42,7 @@
 .card h2 {
   margin: 0;
   font-size: clamp(30px, 3vw, 44px);
+  text-wrap: balance;
 }
 .card h2 + p {
   margin-top: 14px;
@@ -109,7 +110,7 @@ html:not([data-ready]) {
   }
   .marks,
   .bench > :not(h1, .cards),
-  .card :is(button, .hint) {
+  .card :is(button, .hint, .live) {
     display: none;
   }
   .cards,

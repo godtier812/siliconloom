@@ -4,11 +4,12 @@ interface Props {
   title: string;
   /** Something short behind the title. */
   note?: string;
+  id?: string;
 }
-const { title, note } = Astro.props;
+const { title, note, id } = Astro.props;
 ---
 
-<details class="more">
+<details class="more" id={id}>
   <summary>
     <span>{title}</span>
     {note !== undefined && <small>{note}</small>}
