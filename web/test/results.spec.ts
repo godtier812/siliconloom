@@ -290,6 +290,9 @@ test.describe("without motion", () => {
       await expect(tile(page, seed), key).toBeFocused();
     }
     await expect(page.locator('.tile[tabindex="0"]')).toHaveCount(1);
+    await page.setViewportSize({ width: 1100, height: 700 }); // which arranges all chips anew
+    await expect(tile(page, 11)).toBeFocused();
+    await expect(page.locator('.tile[tabindex="0"]')).toHaveCount(1);
     await page.keyboard.press("Enter");
     await expect(page.getByRole("dialog").getByRole("heading")).toHaveText("Adder 11");
     await page.keyboard.press("Escape");
@@ -332,6 +335,34 @@ test("the chips appear as soon as they are built, and an opened one builds itsel
     timeout: 20_000,
   });
   expect(await wires()).toBeGreaterThan(early + 2000);
+});
+
+test("a phone's address bar that comes and goes does not start the threads anew", async ({
+  page,
+}) => {
+  await openBuilt(page);
+  await goToStep(page, "placing");
+  /** How many pixels of the threads are bright. They get fewer while the threads shrink. */
+  const bright = () =>
+    page.evaluate(() => {
+      const canvas = document.querySelector<HTMLCanvasElement>("#over")!;
+      const { data } = canvas.getContext("2d")!.getImageData(0, 0, canvas.width, canvas.height);
+      let count = 0;
+      for (let i = 0; i < data.length; i += 4) if (data[i] > 180) count++;
+      return count;
+    });
+  const start = await bright();
+  await page.waitForTimeout(2300);
+  const end = await bright();
+  expect(end).toBeLessThan(0.7 * start);
+  await page.evaluate(() => {
+    dispatchEvent(new Event("resize"));
+  });
+  await page.waitForTimeout(150);
+  expect(await bright()).toBe(end);
+  // A real change of the size draws everything anew.
+  await page.setViewportSize({ width: 1000, height: 700 });
+  await expect.poll(bright).not.toBe(end);
 });
 
 test("a chip with a fault is counted, marked, and changes the title, and one that differs is noticed", async ({

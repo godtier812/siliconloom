@@ -65,12 +65,21 @@ function comeBack(): void {
   const visits = performance.getEntriesByType("navigation") as PerformanceNavigationTiming[];
   const kind = visits.at(0)?.type;
   const isReturn = kind === "reload" || kind === "back_forward";
-  const place = isReturn ? sessionStorage.getItem(key) : null;
-  if (place !== null) scrollTo({ top: Number(place), behavior: "instant" });
+  const memory = memoryOfTab();
+  const place = isReturn ? memory?.getItem(key) : undefined;
+  if (typeof place === "string") scrollTo({ top: Number(place), behavior: "instant" });
   else if (location.hash !== "") {
     document.getElementById(location.hash.slice(1))?.scrollIntoView({ behavior: "instant" });
   }
   addEventListener("pagehide", () => {
-    sessionStorage.setItem(key, String(scrollY));
+    memory?.setItem(key, String(scrollY));
   });
+}
+/** The storage of this tab. A visitor can forbid it, and then a browser throws an error. */
+function memoryOfTab(): Storage | undefined {
+  try {
+    return sessionStorage;
+  } catch {
+    return undefined;
+  }
 }

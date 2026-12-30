@@ -63,9 +63,10 @@ let split: number | undefined;
 /** What the camera looks at. Undefined is the whole chip. */
 let target: Rect | undefined;
 
-function forget(): void {
+/** Takes away everything that the last scene has added to the chip. */
+function forget({ keepsFaded = false } = {}): void {
   const { gates, nets } = story.run.chip.layout.design;
-  clear = { gates: gates.map(() => 1), nets: nets.map(() => 1) };
+  if (!keepsFaded) clear = { gates: gates.map(() => 1), nets: nets.map(() => 1) };
   marked = { gates: new Set(), strength: 0 };
   [boxes, lift, split] = [[], new Map(), undefined];
 }
@@ -161,10 +162,12 @@ function fade(
 async function settle({ move }: Scene, at: number, milliseconds: number): Promise<void> {
   const [from, to] = [positions, story.positionsAt(at)];
   const [before, after] = [estimate, story.estimateOf(to)];
-  forget();
+  const see = fade(new Set(), new Set(), [1, 1]);
+  forget({ keepsFaded: true });
   const look = aim();
   await move(milliseconds, (share) => {
     look(share);
+    see(share);
     positions = between(from, to, share);
     estimate = Math.round(before + (after - before) * share);
     draw();

@@ -300,8 +300,9 @@ test.describe("the five steps show what the recording holds", () => {
         },
         [one, other, side, at] as const,
       );
-    expect(await different("both", "start", "left")).toBe(0);
-    expect(await different("both", "result", "right")).toBe(0);
+    // Of about a million pixels, a few on the edges of cut threads may differ.
+    expect(await different("both", "start", "left")).toBeLessThan(10);
+    expect(await different("both", "result", "right")).toBeLessThan(10);
     for (const side of ["left", "right"] as const) {
       expect(await different("start", "result", side)).toBeGreaterThan(500);
     }
@@ -540,6 +541,71 @@ test("the dots lead to the steps, and a reload or the Back button keeps the plac
   await page.goto(`${PATH}#result`);
   await page.locator("html[data-ready]").waitFor();
   await expect(story(page)).toHaveAttribute("data-step", "result");
+});
+
+test("a browser that forbids all storage shows the story as well", async ({ page }) => {
+  await page.addInitScript(() => {
+    Object.defineProperty(window, "sessionStorage", {
+      get: () => {
+        throw new DOMException("Access is denied.", "SecurityError");
+      },
+    });
+  });
+  await openPage(page, PATH);
+  await goToStep(page, "net");
+  await page.reload();
+  await page.locator("html[data-ready]").waitFor();
+  await expect(story(page)).toHaveAttribute("data-step", "net"); // from the address
+});
+
+test.describe("with a finger", () => {
+  test.use({ viewport: { width: 390, height: 664 }, hasTouch: true });
+
+  test("a swipe up over the chip scrolls on, and one sideways moves the thermometer or the line", async ({
+    page,
+    browserName,
+  }) => {
+    test.skip(browserName !== "chromium", "Playwright can only swipe for real in Chromium");
+    await page.emulateMedia({ reducedMotion: "reduce" });
+    await openPage(page, PATH);
+    const client = await page.context().newCDPSession(page);
+    const swipe = async (from: { x: number; y: number }, across: number, up: number) => {
+      const touch = (type: "touchStart" | "touchMove", part: number) =>
+        client.send("Input.dispatchTouchEvent", {
+          type,
+          touchPoints: [{ x: from.x + across * part, y: from.y - up * part }],
+        });
+      await touch("touchStart", 0);
+      for (let i = 1; i <= 15; i++) await touch("touchMove", i / 15);
+      await client.send("Input.dispatchTouchEvent", { type: "touchEnd", touchPoints: [] });
+    };
+    const top = () => page.evaluate(() => scrollY);
+    const middleOf = async (selector: string) => {
+      const { x, y, width, height } = (await page.locator(selector).boundingBox())!;
+      return { x: x + width / 2, y: y + height / 2 };
+    };
+    const value = async (slider: ReturnType<typeof line>) =>
+      Number(await slider.getAttribute("aria-valuenow"));
+
+    await goToStep(page, "cool");
+    const hot = { ...(await middleOf("#thermometer")) };
+    const before = await top();
+    await swipe(hot, 90, 0);
+    const warm = await value(thermometer(page));
+    expect(warm).toBeGreaterThan(110);
+    expect(await top()).toBe(before);
+
+    await goToStep(page, "result");
+    const place = await top();
+    await swipe(await middleOf(".compare"), -80, 0);
+    const moved = await value(line(page));
+    expect(moved).toBeLessThan(40);
+    expect(await top()).toBe(place);
+    // Up and down belongs to the page, also over the chip and its line.
+    await swipe(await middleOf(".compare"), 0, 180);
+    await expect.poll(top).toBeGreaterThan(place + 60);
+    expect(await value(line(page))).toBe(moved);
+  });
 });
 
 // --- The parts that open on click

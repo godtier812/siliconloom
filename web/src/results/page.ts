@@ -109,6 +109,10 @@ function placesNow(): Places {
   return { of: inOrder(order, cells) };
 }
 
+function setTabStop(stop: HTMLButtonElement): void {
+  for (const tile of tiles.values()) tile.tabIndex = tile === stop ? 0 : -1;
+}
+
 /** The adder and the multiplier at the same scale: side by side, or one below the other if there is no width. */
 function bothPlaces(): { adder: Tile; multiplier: Tile; scale: number } {
   const { width, height } = area();
@@ -137,18 +141,16 @@ function bothPlaces(): { adder: Tile; multiplier: Tile; scale: number } {
 function arrange(): void {
   const { of, histogram: made } = placesNow();
   const canOpen = step === "chips" || step === "faults" || step === "luck";
-  let first = true;
-  for (const seed of [...of.keys(), ...chips.keys()]) {
-    const tile = tiles.get(seed)!;
+  for (const [seed, tile] of tiles) {
     const place = of.get(seed);
     tile.classList.toggle("gone", place === undefined);
     tile.disabled = !canOpen || place === undefined;
     if (place === undefined) continue;
     tile.style.transform = `translate(${place.x}px, ${place.y}px) scale(${place.size / PAINTED})`;
-    // Only one of them can be reached with the Tab key. The arrow keys lead to the others.
-    if (tile !== document.activeElement) tile.tabIndex = first ? 0 : -1;
-    first = false;
   }
+  // Only one of them can be reached with the Tab key. The arrow keys lead to the others.
+  const hasFocus = [...tiles.values()].find((tile) => tile === document.activeElement);
+  setTabStop(hasFocus ?? tiles.get([...of.keys()][0])!);
   drawAxis(made);
   drawOver();
 }
@@ -356,9 +358,8 @@ wall.addEventListener("keydown", (event) => {
     if (best === undefined || far < best.far) best = { seed: other, far };
   }
   if (best === undefined) return;
-  for (const tile of tiles.values()) tile.tabIndex = -1;
   const next = tiles.get(best.seed)!;
-  next.tabIndex = 0;
+  setTabStop(next);
   next.focus({ preventScroll: true });
 });
 
@@ -443,12 +444,18 @@ function show(): void {
     step = name;
     arrange();
   });
+  // On phones, the browser reports a new size whenever its address bar comes or goes, although the wall keeps its
+  // own. Then nothing may start anew.
+  const sizeNow = () => [wall.clientWidth, wall.clientHeight, devicePixelRatio].join();
+  let size = sizeNow();
   const redraw = () => {
+    if (size === sizeNow()) return;
+    size = sizeNow();
     arrange();
-    redrawOpened?.();
   };
   new ResizeObserver(redraw).observe(wall);
   addEventListener("resize", redraw); // also when the page is zoomed or moves to another screen
+  new ResizeObserver(() => redrawOpened?.()).observe(find("#large"));
 }
 crew.build(
   [
