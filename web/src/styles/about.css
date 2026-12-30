@@ -209,7 +209,8 @@
   }
   #woven {
     grid-area: auto;
-    height: min(56svh, 100vw);
+    /* The words and the button below it need the rest of the first screen. */
+    height: clamp(220px, 100svh - 340px, 100vw);
     min-height: 0;
     margin: 0 calc(-0.5 * var(--side));
   }

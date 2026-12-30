@@ -172,9 +172,10 @@ for (const [name, size] of [
       ["#woven", ".says"].map(async (part) => (await page.locator(part).boundingBox())!),
     );
     expect(chip.x >= words.x + words.width - 1 || chip.y + chip.height <= words.y + 1).toBe(true);
-    // The whole first part fits on the screen.
-    expect(Math.max(chip.y + chip.height, words.y + words.height)).toBeLessThanOrEqual(
-      size.height + 60,
+    // The whole first part fits on the screen, down to the button.
+    const button = (await page.locator("#skip").boundingBox())!;
+    expect(Math.max(chip.y + chip.height, button.y + button.height)).toBeLessThanOrEqual(
+      size.height,
     );
 
     const steps = await page.locator(".road li").evaluateAll((all) =>
