@@ -43,7 +43,7 @@ The same tests run in Node, Chromium, Firefox and WebKit, and every chip has to 
 
 The page has its own limits:
 
-- On a real phone, only one thing was tried. On December 25, 2026, the owner swiped up on the cloth with a finger: the page scrolled, and the step stayed the same. The phone, its system and its browser were not noted.
+- On a real phone, only one thing was tried. On December 25, 2026, the owner swiped up on the cloth with a finger: the page scrolled, and the step stayed the same. The phone, its system and its browser were not noted. The pages that tell a story while they scroll came later, and nobody has tried them on a real phone or in Safari yet.
 - In Safari on a computer, only the check above was made. The tests use screens of phone size in the three test browsers. A real swipe runs in Chromium only, because Playwright cannot swipe in the other two.
 - Nobody has tried it with a screen reader. The tests only check the names and values that a screen reader would read.
 - All commands have run on macOS. On Ubuntu, only those in `.github/workflows/checks.yml` have run. On Windows, `pnpm build`, `pnpm preview`, `pnpm dev` and `pnpm check` probably fail, because they set a variable in a way that its usual command line does not understand.

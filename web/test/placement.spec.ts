@@ -312,7 +312,9 @@ test.describe("the five steps show what the recording holds", () => {
 // --- Motion
 
 test("it plays each step by itself, and the visitor can always take over", async ({ page }) => {
-  await page.clock.install();
+  // The clock stands still from the start, however long the page takes to load.
+  await page.clock.install({ time: 0 });
+  await page.clock.pauseAt(1000);
   await openPage(page, PATH);
   const estimate = async () => parseFloat(await page.locator("#estimate").innerText());
   // The gates come down one after the other, so the wires grow.
@@ -361,7 +363,9 @@ test("it plays each step by itself, and the visitor can always take over", async
 });
 
 test("a click on a gate shows the box around its net", async ({ page }) => {
-  await page.clock.install();
+  // The camera must not move on by itself between a look at the page and the click.
+  await page.clock.install({ time: 0 });
+  await page.clock.pauseAt(1000);
   await openPage(page, PATH);
   await goToStep(page, "net");
   await page.clock.runFor(700); // the whole chip is in view, before the first box

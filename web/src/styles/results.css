@@ -242,7 +242,8 @@ dialog::backdrop {
 }
 .opened {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) 270px;
+  /* The picture takes the room that is there, and never makes the room larger. */
+  grid-template: minmax(0, 1fr) / minmax(0, 1fr) 270px;
   height: 100%;
 }
 #large {

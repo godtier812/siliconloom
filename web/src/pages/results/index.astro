@@ -175,8 +175,8 @@ const perSecond = shot.browsers.map(({ name, median_ms }) => ({ name, count: 100
             {faulty === 0 ? "No shorts, no torn nets" : `${faulty} of ${many} chips have a fault`}
           </h2>
           <p>
-            Our own check follows the metal of every chip: no two nets touch, and every net reaches
-            all its pins.
+            Our own check follows the metal of every chip. It looks for nets that touch, and for
+            nets that miss a pin.
           </p>
           <p class="limit">
             Factory spacing rules are not checked yet, so these chips cannot be manufactured.

@@ -78,7 +78,7 @@ test.describe("without motion", () => {
       "With it, your browser has built 100 of 100 chips exactly like the saved ones.",
     );
     await expect(page.locator("#giant")).toHaveText(
-      /^Your device built it in \d+\.\d s, without shorts or torn nets\.$/,
+      /^Your device built it in \d+\.\d\ss, without shorts or torn nets\.$/,
     );
   });
 
@@ -87,7 +87,7 @@ test.describe("without motion", () => {
     await goToStep(page, "faults");
     await expect(page.locator("#verdict")).toHaveText("No shorts, no torn nets");
     const card = page.locator('[data-for="faults"]').filter({ has: page.locator("#verdict") });
-    await expect(card).toContainText("no two nets touch, and every net reaches all its pins.");
+    await expect(card).toContainText("It looks for nets that touch, and for nets that miss a pin.");
     await expect(card).toContainText(
       "Factory spacing rules are not checked yet, so these chips cannot be manufactured.",
     );
