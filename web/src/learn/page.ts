@@ -7,8 +7,9 @@ import {
   type Point,
 } from "@siliconloom/engine";
 import { Builder } from "../chip/builder.ts";
-import { ChipPicture, frameFor, type View, xIn, yIn } from "../chip/draw.ts";
+import { ChipPicture, frameFor, type View } from "../chip/draw.ts";
 import { chipColors, chipFonts } from "../chip/look.ts";
+import { xIn, yIn } from "../chip/parts.ts";
 import { ChipRun, LAYERS } from "../chip/run.ts";
 import { find, setText } from "../player/dom.ts";
 import { Playback } from "../player/playback.ts";
