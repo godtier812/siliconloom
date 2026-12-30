@@ -95,17 +95,19 @@ async function misplaced(page: Page, step: string, { gates }: Played) {
     }
   }
   expect(spots.length).toBeGreaterThan(40);
-  // Nine points around each spot. Threads cross some of them, but never most.
+  // 25 points around each spot. A thread only makes a point lighter, so the darkest ones show what lies below. On a
+  // patch, not even these are as dark as the empty chip.
+  const OFFSETS = [-1, -0.5, 0, 0.5, 1];
   const points = spots.flatMap((spot) =>
-    [-1, 0, 1].flatMap((dx) =>
-      [-1, 0, 1].map((dy) => place(spot.x + dx * (spot.isGate ? 700 : 150), spot.y + dy * 330)),
+    OFFSETS.flatMap((dx) =>
+      OFFSETS.map((dy) => place(spot.x + dx * (spot.isGate ? 700 : 150), spot.y + dy * 330)),
     ),
   );
   const colors = await colorsAt(page, "#chip", points);
   const bright = ([r, g, b]: number[]) => (r + g + b) / 3;
   return spots.filter(({ isGate }, i) => {
-    const nine = colors.slice(9 * i, 9 * i + 9).map(bright);
-    return nine.sort((a, b) => a - b)[4] > 23 !== isGate;
+    const own = colors.slice(25 * i, 25 * i + 25).map(bright);
+    return own.sort((a, b) => a - b)[3] > 23 !== isGate;
   });
 }
 

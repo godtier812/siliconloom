@@ -630,14 +630,30 @@ test("the keys and the mouse wheel still scroll the page", async ({ page }) => {
   await openPaused(page);
   await page.evaluate(() => (document.activeElement as HTMLElement).blur());
   const top = () => page.evaluate(() => scrollY);
+  /** Waits until the page stands still. After a key, some browsers let it glide for a while. */
+  const still = () =>
+    page.evaluate(
+      () =>
+        new Promise<number>((resolve) => {
+          let [last, times] = [scrollY, 0];
+          const look = () => {
+            times = scrollY === last ? times + 1 : 0;
+            last = scrollY;
+            if (times === 10) resolve(last);
+            else requestAnimationFrame(look);
+          };
+          look();
+        }),
+    );
   await page.keyboard.press("Space");
   await expect.poll(top).toBeGreaterThan(100);
   await page.keyboard.press("ArrowRight");
   expect(await stepOf(page)).toBe(0);
+  await still();
   await page.evaluate(() => scrollTo(0, 0));
   await timeline(page).scrollIntoViewIfNeeded();
-  const before = await top();
   await timeline(page).hover();
+  const before = await still();
   await page.mouse.wheel(0, 200);
   await expect.poll(top).toBeGreaterThan(before);
   expect(await stepOf(page)).toBe(0);
