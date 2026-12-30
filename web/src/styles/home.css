@@ -116,45 +116,94 @@
   }
 }
 
+/* --- A picture for each page. The whole entry is one link. */
+
 .index {
   margin: 44px var(--side) 0;
-  padding: 30px 0 48px;
+  padding: 34px 0 48px;
   background: repeating-linear-gradient(90deg, var(--thread) 0 11px, transparent 11px 18px) top /
     100% 2px no-repeat;
 }
 .index ul {
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 30px clamp(28px, 4vw, 64px);
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 30px clamp(18px, 2.4vw, 40px);
   padding: 0;
+  list-style: none;
 }
-.index a {
-  font-size: 25px;
-  text-decoration: none;
-  border-bottom: 2px solid var(--thread);
+.index li {
+  position: relative;
 }
-.index a:hover {
+.index .picture {
+  aspect-ratio: 1;
+  display: grid;
+  place-items: center;
+  margin-bottom: 14px;
+  overflow: hidden;
+  border: 1.5px solid var(--rail);
+  border-radius: 14px;
+  transition: border-color 0.15s;
+}
+.index li:hover .picture {
   border-color: var(--text);
 }
+/* The names of the ports would be too small to read, and so their room is not needed. */
+.index .still text {
+  display: none;
+}
+.index .still {
+  width: 116%;
+  margin: -8%;
+}
+.index #to-results,
+.index li:last-child .still {
+  width: 94%;
+  margin: 0;
+}
+.index a {
+  font-size: 23px;
+  text-decoration: none;
+}
+.index a::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: 14px;
+}
 .index p {
-  margin-top: 8px;
+  margin-top: 4px;
   color: var(--dim);
-  text-wrap: pretty;
+  text-wrap: balance;
 }
 
 @media (max-width: 900px) {
+  /* First the name, then the chip, and then the words. */
   .opening {
-    grid-template-columns: minmax(0, 1fr);
-    padding: 20px 0 0;
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    padding: 14px 0 0;
   }
   .words {
-    padding: 0 var(--side);
+    display: contents;
+  }
+  .words > * {
+    margin-left: var(--side);
+    margin-right: var(--side);
+  }
+  .words h1 {
+    order: -2;
+    margin-left: calc(var(--side) - 0.04em); /* the S has some room of its own */
+  }
+  #shot {
+    order: -1;
   }
   .words h1 {
     font-size: clamp(48px, 15vw, 96px);
   }
   .lead {
-    margin: 14px 0 22px;
+    margin-top: 16px;
+    margin-bottom: 22px;
     font-size: 20px;
   }
   .stage {
@@ -171,6 +220,15 @@
   }
   .index ul {
     grid-template-columns: minmax(0, 1fr);
-    gap: 24px;
+    gap: 16px;
+  }
+  .index li {
+    display: grid;
+    grid-template-columns: 112px minmax(0, 1fr);
+    align-items: center;
+    gap: 18px;
+  }
+  .index .picture {
+    margin: 0;
   }
 }

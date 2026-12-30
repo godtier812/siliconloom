@@ -18,6 +18,7 @@ import {
   pilePicture,
   signalPicture,
   stillOf,
+  wallPicture,
 } from "../src/chip/still.ts";
 
 /** Everything in the picture, read back from its text and turned into nanometers again. */
@@ -102,6 +103,34 @@ describe("the pictures along the road", () => {
     [...svg.matchAll(new RegExp(`<path class="${name}" d="([^"]*)"`, "g"))]
       .flatMap(([, path]) => path.match(/[hv]-?\d+/g) ?? [])
       .reduce((sum, part) => sum + 10 * Math.abs(Number(part.slice(1))), 0);
+
+  test("a chip can be shown without its upper layers", () => {
+    const [all, lower] = [stillOf(chip, "t", ""), stillOf(chip, "t", "", 1)];
+    expect(read(lower, chip).wires).toEqual(
+      read(all, chip).wires.filter(({ layer }) => layer === "met1"),
+    );
+    expect(read(lower, chip).wires.length).toBeGreaterThan(20);
+    expect(read(lower, chip).gates).toEqual(read(all, chip).gates);
+  });
+
+  test("a wall shows the metal of several chips, each one in its own place", () => {
+    const chips = [1, 2, 3, 4].map((seed) => buildChip({ design: adder4, factory: sky130, seed }));
+    const svg = wallPicture(chips, 2, "t", "");
+    const parts = svg.split('<g transform="translate(').slice(1);
+    expect(parts).toHaveLength(4);
+    expect(new Set(parts.map((part) => part.slice(0, part.indexOf(")")))).size).toBe(4);
+    chips.forEach(({ stats }, i) => {
+      expect(lengthIn(parts[i], "met1 thin") + lengthIn(parts[i], "met2 thin")).toBe(
+        stats.wireLength - upper(chips[i]),
+      );
+    });
+  });
+  /** The length of the few wires on met3 and met4. */
+  const upper = ({ layout }: ChipResult) =>
+    layout.routes
+      .flatMap(({ wires }) => wires)
+      .filter(({ layer }) => layer === "met3" || layer === "met4")
+      .reduce((sum, { from, to }) => sum + (to.x - from.x) + (to.y - from.y), 0);
 
   test("before the floorplan, there is a pile with every gate of the design", () => {
     const svg = pilePicture(layout.design, "t", "");

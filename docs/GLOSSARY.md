@@ -49,6 +49,8 @@ Plain meanings of the terms used in this project.
 | WebGL | The way a browser draws in 3D with the graphics card |
 | Shader | A small program on the graphics card. It decides where a shape goes and which color each pixel gets |
 | Median | The middle one of several values: half of them are smaller, and half are larger |
+| Histogram | A chart with one column for each range of values. The more values lie in a range, the higher its column |
+| Low-power mode | A setting that lets a phone save its battery. Browsers then show fewer pictures per second |
 | Pixel density | How many real screen pixels make up one layout pixel. Many phones have 3 |
 | Time scrubber | A bar you drag to move through a recording, as in a video player |
 | Reduced motion | A setting in the operating system that asks apps and websites to avoid animation |

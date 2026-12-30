@@ -335,7 +335,7 @@ The owner chose from still pictures of real builds on December 27, 2026.
 
 - **Nothing is written down twice.** `/results/` is made from `bench/results.json`, `/licenses/` from the license files, and the code on `/algorithms/placement/` is cut out of the source file. All of that happens when the site is built. If a part cannot be found, the build stops. The limits and the credits had pages as well, until M1.5 (D-49).
 - **Still pictures** of finished chips are SVG, made by the real engine when the site is built. So they show without JavaScript. The build also stops if such a chip differs from the saved one.
-- **The start page** has the multiplier as a still picture for everyone who cannot see the 3D scene (D-47).
+- **The start page** has the multiplier as a still picture for everyone who cannot see the 3D scene (D-47). Since M1.5, a small picture of a real chip also leads to each other page. All of them are made when the site is built.
 - **The lesson** keeps one picture in view, and its five steps change what the picture shows. Each step has an address, so links and the Back button work. Without JavaScript, all steps can be read one after the other.
 - **Taking out a via** in the lesson uses the independent checker and the simulator, not a list of prepared answers. Values that nobody can know are shown as unknown.
 - **Code** is shown in the font of the device. In B612 Mono, a dot stands so far left that file names seem to have gaps.
@@ -378,6 +378,7 @@ The site felt like plain reading, so the owner asked for pages that explain them
 
 - **The rule for every page:** each part starts with a picture, an animation or something to try, and shows about 40 words at most. A test counts the words of every part and measures what comes first, on a desktop screen and on a phone.
 - **Longer texts** open on click, with the browser's own element for that. So they work with the keyboard and without JavaScript.
+- **On phones, the chip of the start page** comes right after the name, and the words follow below it.
 - **What must not hide:** a fault. If a check fails, the studio opens the list of findings by itself.
 - **No claims about "every browser".** The site names the ones that were tested.
 - **An address can name a seed,** such as `/studio/?seed=17`, so that other pages can open a certain chip there.

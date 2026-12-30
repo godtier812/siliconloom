@@ -29,9 +29,17 @@ const HEIGHT = factory.site.height / UNIT;
 
 const x = (nm: Nm) => nm / UNIT;
 
-/** `id` goes in front of all names inside the picture, so that a page can hold several pictures. */
-export function stillOf({ layout }: ChipResult, id: string, label: string): string {
-  const metal = LAYERS.map((layer) => ({ layer, ...metalOn(layout, layer) }));
+/**
+ * `id` goes in front of all names inside the picture, so that a page can hold several pictures. `layers` leaves out
+ * the metal above that many layers.
+ */
+export function stillOf(
+  { layout }: ChipResult,
+  id: string,
+  label: string,
+  layers: number = LAYERS.length,
+): string {
+  const metal = LAYERS.slice(0, layers).map((layer) => ({ layer, ...metalOn(layout, layer) }));
   const use = (name: string, looks: readonly string[]) =>
     looks.map((look) => `<use href="#${id}-${name}" class="${look}"/>`).join("");
   const shapes = metal.flatMap(({ layer, wires, knots }) => [
@@ -68,6 +76,36 @@ function metalOn(
     .filter((via) => via.lower === lower)
     .map(({ at }) => `M${x(at.x)} ${y(at.y)}h0`);
   return { wires: wires.join(""), knots: knots.join("") };
+}
+
+/** Several chips in rows, so small that only their gates and wires show. */
+export function wallPicture(
+  chips: readonly ChipResult[],
+  perRow: number,
+  id: string,
+  label: string,
+): string {
+  const { x2, y2 } = chips[0].layout.floorplan.core;
+  const [wide, high] = [1.12 * x(x2), 1.12 * x(y2)];
+  const rows = Math.ceil(chips.length / perRow);
+  const size = `${Math.round(perRow * wide - 0.12 * x(x2))} ${Math.round(rows * high - 0.12 * x(y2))}`;
+  const all = chips.map(({ layout }, i) => {
+    const place = [(i % perRow) * wide, Math.floor(i / perRow) * high].map(Math.round);
+    const top = layout.floorplan.core.y2 / UNIT;
+    const patches = layout.gates.map(({ cell, x: left, y: bottom }) => {
+      const { width } = factory.cells[cell];
+      return `M${x(left)} ${top - x(bottom) - RAIL}h${x(width) - 10}v${2 * RAIL - HEIGHT}h${10 - x(width)}z`;
+    });
+    const threads = LAYERS.map(
+      (layer) => `<path class="${layer} thin" d="${metalOn(layout, layer).wires}"/>`,
+    );
+    return [
+      `<g transform="translate(${place.join()})">`,
+      `<rect class="ground" width="${x(x2)}" height="${x(y2)}"/>`,
+      `<path class="still-patch" d="${patches.join("")}"/>${threads.join("")}</g>`,
+    ].join("");
+  });
+  return `<svg class="still" id="${id}" role="img" aria-label="${escaped(label)}" viewBox="0 0 ${size}">${all.join("")}</svg>`;
 }
 
 /** All gates of a design in a pile, before anybody has decided where they go. */

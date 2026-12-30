@@ -1,6 +1,6 @@
 # Status
 
-Updated December 28, 2026. Current milestone: **M1, first chip**.
+Updated December 30, 2026. Current milestone: **M1.5, show, don't tell**. It comes between M1 and M2, and makes the website explain itself with pictures and motion.
 
 ## What works
 
@@ -20,9 +20,15 @@ Updated December 28, 2026. Current milestone: **M1, first chip**.
 - The router works, in `engine/src/route/`: it joins the pins of every net on four metal layers. For the adder with seeds 1 to 100 and the multiplier with three seeds, the independent checker finds no short, no open and no illegal wire. It noticed all of 400 faults that a test planted at random in ten finished adders.
 - One function builds a whole chip, in `engine/src/chip/`: it runs all stages and returns the layout, the results of the checks, a hash and, if asked, a recording of every change. Signals run only through a chip whose checks have passed. The recording never changes the result, and its last moment equals the finished chip.
 - The website is live at <https://godtier812.github.io/siliconloom/>. GitHub publishes it from `main`, and only after every check has passed there.
-- The studio page works, at `/studio/`. It builds the adder on the visitor's device and replays how it came about: play, pause, step, drag to any moment, jump to a stage, change the speed and the seed, all with the keyboard too. It shows live numbers, the result of every check, the time of each stage and the hash. If the engine crashes, it names the stage and offers a report to copy. Tests drive the page in three browsers. They compare playing to a random step with jumping there, pixel by pixel, and the drawn metal with a second reading of the recording.
-- The other pages work. `/learn/what-a-chip-is/` is the first lesson: take a chip apart, watch its wires grow, and take out a via to see what stops working. `/algorithms/placement/` explains the placer with a replay, the math and its real code. `/results/` shows everything in `bench/results.json`, `/about/` says what the project is, and `/licenses/` holds every license that the site needs. Tests open every page in three browsers, follow every link under the final address, and compare what a page shows with where it comes from.
-- The start page shows the multiplier building itself in 3D, from its recording: gates find their places, wires grow, conflicts clear, and a signal runs to the outputs. It can be skipped, replayed and turned. Where 3D is missing, a still picture of the same chip shows. Tests compare the drawn pixels with a second reading of the recording, block 3D, take the graphics context away, and keep the size budgets. `pnpm shot:measure` measures how smoothly it plays.
+- The studio page works, at `/studio/`. It builds the adder on the visitor's device and replays how it came about: play, pause, step, drag to any moment, jump to a stage, change the speed and the seed, all with the keyboard too. It shows live numbers, the result of every check, the time of each stage and the hash. An address such as `/studio/?seed=17` opens a certain chip. If the engine crashes, it names the stage and offers a report to copy. Tests drive the page in three browsers. They compare playing to a random step with jumping there, pixel by pixel, and the drawn metal with a second reading of the recording.
+- **Every page shows before it tells.** Each part starts with a picture, an animation or something to try, and has about 40 words at most. Longer texts open on click. A test counts the words of every part and measures what comes first, on a desktop screen and on a phone.
+- The first lesson works, at `/learn/what-a-chip-is/`: take a chip apart, watch its wires grow, and take out a via to see what stops working.
+- The page about placement works, at `/algorithms/placement/`. It tells in five steps how the gates find their places, with one chip that stays on the screen: the random start, the box around a net, two real moves, the cooling, and the result next to the start. Tests compare its numbers, the places of the gates and both halves of the last picture with a second reading of the recording. The math and the real code open on click.
+- The results page works, at `/results/`. The visitor's device builds 100 adders and a multiplier there. The chips line up as charts, and a click opens one. Everything in `bench/results.json` that somebody has measured opens on click. Tests compare the charts with the engine, and every table with the file.
+- The page about the project works, at `/about/`: the wires of a real chip are pulled in like threads, then the chip tilts and shows its floors. A road leads from code to a finished chip. Steps that work have a picture, and all others say "planned".
+- `/licenses/` holds the full text of every license that the site needs.
+- Without JavaScript, or if the engine cannot start, every page still shows its texts, and all pages but the studio and the toy also show still pictures of real chips. Tests open every page in three browsers and follow every link under the final address.
+- The start page shows the multiplier building itself in 3D, from its recording: gates find their places, wires grow, conflicts clear, and a signal runs to the outputs. It can be skipped, replayed and turned. Where 3D is missing, a still picture of the same chip shows. Below, a picture of a real chip leads to each other page. Tests compare the drawn pixels with a second reading of the recording, block 3D, take the graphics context away, and keep the size budgets. `pnpm shot:measure` measures how smoothly it plays. On phones in low-power mode, it keeps all of its pixels.
 - `pnpm pictures:make` makes a moving picture for the README and a still one for link previews from the real start page. A test fails if they show another chip than the website.
 - A toy algorithm works, in `engine/src/toy/`: settling dots. It is not a chip stage. It uses the random streams, all four math functions, the hash and the event log together. Its hashes are saved too. Run `pnpm toy:show` to see its results.
 - A page shows the toy, at `/toy/`: play, pause, step, drag to any step, change the speed and the seed, all with the keyboard too. It shows the run's hash and says whether it matches the saved one. Tests drive the built page in Chromium, Firefox and WebKit, and compare playing to a random step with jumping there, pixel by pixel. They also check at several steps that the picture shows what the recording says and nothing else. To open it, run `pnpm build`, then `pnpm preview`.
@@ -39,9 +45,22 @@ Nothing that is known. What has not been tested, and what is simplified, is in [
 
 ## Next step
 
-The owner looks at the finished M1 and closes it. After that comes M2, which is planned.
+The owner looks at the new pages. If they are approved, the branch `m1.5-show-dont-tell` goes into `main`, and GitHub publishes them. After that comes M2, which is planned. A content security policy for the website is left for later.
 
-## M1 tasks
+## M1.5 tasks
+
+- [x] Take the limits, the credits and everything "not built yet" or "not measured yet" off the website
+- [x] The page about placement, as a story with one chip
+- [x] The results page, with 100 chips built live
+- [x] The page about the project, with a woven chip and the road from code to chip
+- [x] About 40 words for each part, on all pages
+- [x] A sharp 3D view on phones in low-power mode
+- [x] Ideas to decide on after M6, and more time for the five slowest tests
+- [ ] The owner's approval, and the merge into `main`
+
+## M1, closed
+
+The owner closed M1 on December 28, 2026.
 
 - [x] 1. Close M0 and start M1
 - [x] 2. Shared types, IDs, units and errors
@@ -59,7 +78,7 @@ The owner looks at the finished M1 and closes it. After that comes M2, which is 
 - [x] 14. GIF and still image
 - [x] 15. Proof, explanation, audit
 
-**M1 is finished when** all of these are true:
+**M1 was finished when** all of these were true:
 
 - [x] Seeds 1 to 100 give zero overlaps, shorts and opens, judged by the independent checker from the metal shapes.
 - [x] Node, Chromium, Firefox and WebKit give the same hash, with the recording on or off.
@@ -80,6 +99,7 @@ Before that, every check passed in a fresh copy of the GitHub repo. Bugs planted
 | --- | --- |
 | M0 | Skeleton: repeatable math, event log, tests, one page |
 | M1 | First chip: place and route a fixed 4-bit adder |
+| M1.5 | Show, don't tell: a website that explains itself with pictures and motion |
 | M2 | Code to gates: a Verilog subset, simplified and proved unchanged |
 | M3 | Timing, linked views, share links |
 | M4 | Real chip files that pass outside checks. Version 1.0 |

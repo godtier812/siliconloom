@@ -3,6 +3,7 @@ import { describe, expect, test } from "vitest";
 import adder4 from "../../designs/adder4.json" with { type: "json" };
 import sky130 from "../../pdk/sky130/sky130.json" with { type: "json" };
 import { cameraAt, grownAt, showsGates } from "../src/about/weave.ts";
+import { tiltedPicture } from "../src/about/still.ts";
 import { FLOORS, viewOf } from "../src/about/tilt.ts";
 
 const chip = buildChip({ design: adder4, factory: sky130, seed: 1 });
@@ -50,6 +51,21 @@ describe("the threads are pulled in", () => {
       expect(bottom - scale * core.y2).toBeGreaterThan(5);
     }
   });
+});
+
+test("the still picture of the tilted chip holds every wire and every via", () => {
+  const svg = tiltedPicture(chip, "A chip from the side");
+  const count = (name: string) =>
+    (new RegExp(`<path class="${name}" d="([^"]*)"`).exec(svg)![1].match(/M/g) ?? []).length;
+  const { routes } = chip.layout;
+  for (const layer of ["met1", "met2"]) {
+    const wires = routes.flatMap((route) => route.wires).filter((wire) => wire.layer === layer);
+    expect(count(`${layer} side`)).toBe(wires.length);
+  }
+  const vias = routes.flatMap((route) => route.vias);
+  const posts = [...svg.matchAll(/<path class="post" d="([^"]*)"/g)];
+  expect(posts.flatMap(([, path]) => path.match(/M/g) ?? [])).toHaveLength(vias.length);
+  expect(svg.match(/<path class="plate"/g)).toHaveLength(1);
 });
 
 describe("the tilted chip", () => {

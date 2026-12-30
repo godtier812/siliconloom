@@ -397,7 +397,14 @@ test("on the results page, every number stands under its own label", async ({ pa
 test("the start page leads to the studio and to every other page", async ({ page }) => {
   await goTo(page, "");
   for (const { path, name } of PAGES) {
-    await expect(page.locator(`.index a[href$="/${path}"]`)).toHaveText(name);
+    const entry = page.locator(".index li", { has: page.locator(`a[href$="/${path}"]`) });
+    await expect(entry.getByRole("link")).toHaveText(name);
+    // Each page has a picture of its own, and a click on it leads there, too.
+    const { width, height } = (await entry.locator("svg").boundingBox())!;
+    expect(Math.min(width, height)).toBeGreaterThan(80);
+    await entry.locator("svg").click({ force: true }); // the link lies over the picture
+    await expect(page).toHaveURL(new RegExp(`/${path}$`));
+    await goTo(page, "");
   }
   await page.getByRole("link", { name: "Build a chip" }).click();
   await expect(page).toHaveURL(/\/studio\/$/);

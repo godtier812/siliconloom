@@ -172,3 +172,27 @@
   stroke: var(--text);
   stroke-width: calc(0.42 * var(--wide));
 }
+
+/* --- Small pictures that lead to other pages */
+
+.still .thin {
+  stroke: var(--color);
+  stroke-width: 34px;
+}
+.still .plate {
+  fill: var(--ground);
+}
+.still .patches {
+  fill: var(--patch);
+  stroke: var(--thread);
+  stroke-width: 0.8px;
+}
+.still .post {
+  fill: none;
+  stroke: #8d8879;
+  stroke-width: 1.8px;
+}
+.still .side {
+  stroke: var(--color);
+  stroke-width: 4px;
+}

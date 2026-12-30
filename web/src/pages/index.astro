@@ -1,8 +1,14 @@
 ---
-/** The start page: what this is, a real chip that builds itself, and the way to all other pages. */
+/** The start page: what this is, a real chip that builds itself, and a picture that leads to each other page. */
+import { buildChip } from "@siliconloom/engine";
+import adder4 from "../../../designs/adder4.json";
 import shown from "../../../designs/shown.json";
+import sky130 from "../../../pdk/sky130/sky130.json";
+import { tiltedPicture } from "../about/still.ts";
+import { PlacingStory } from "../algorithms/story.ts";
+import { ChipRun } from "../chip/run.ts";
 import { shownChip } from "../chip/shown.ts";
-import { stillOf } from "../chip/still.ts";
+import { stillOf, threadPicture, wallPicture } from "../chip/still.ts";
 import Page from "../layouts/Page.astro";
 import { address, PAGES } from "../layouts/pages.ts";
 import "../styles/home.css";
@@ -15,6 +21,25 @@ const { seed } = shown.opening;
 const millimeters = (chip.stats.wireLength / 1e6).toFixed(1);
 const what = `an 8 × 8 multiplier with ${gates.length} gates and ${millimeters} mm of wire, seed ${seed}`;
 const about = `The finished layout of a multiplier. ${gates.length} gates stand in ${rows.length} rows, and wires in up to four colors cover them like cloth. Each color is one layer of metal.`;
+
+/** A small picture for each page. All of them show real chips. */
+const adder = shownChip("studio");
+const { run, start } = new PlacingStory(new ChipRun(adder));
+const wall = [1, 2, 3, 4, 5, 6, 7, 8, 9].map((seed) =>
+  buildChip({ design: adder4, factory: sky130, seed }),
+);
+const pictures: Record<(typeof PAGES)[number]["path"], string> = {
+  "studio/": stillOf(adder, "to-studio", ""),
+  "learn/what-a-chip-is/": stillOf(adder, "to-learn", "", 1),
+  "algorithms/placement/": threadPicture(
+    adder.layout,
+    run.replay.momentAt(start),
+    "to-placement",
+    "",
+  ),
+  "results/": wallPicture(wall, 3, "to-results", ""),
+  "about/": tiltedPicture(adder, ""),
+};
 ---
 
 <Page
@@ -22,12 +47,12 @@ const about = `The finished layout of a multiplier. ${gates.length} gates stand 
   description="A chip compiler for the browser, in early development. It places and wires a small chip on your own device, and you can replay every change."
   path=""
 >
-  <div class="opening">
+  <section class="opening" aria-label="A real chip">
     <div class="words">
       <h1>SiliconLoom</h1>
       <p class="lead">
-        A chip compiler for the browser, in early development: it places and wires a small chip on
-        your own device, and you can replay every change.
+        A chip compiler for the browser, in early development. Build a small chip on your own device
+        and replay every change.
       </p>
       <p>
         <a class="button" href={address("studio/")}>
@@ -51,7 +76,7 @@ const about = `The finished layout of a multiplier. ${gates.length} gates stand 
       <figcaption class="note">
         <p class="flat">A finished layout: {what}. Each color is one layer of metal.</p>
         <p class="deep" id="about-shot">
-          Replay of a real build: {what}. The layers are pulled apart so that you can see them.
+          Replay of a real build: {what}. Layers pulled apart.
         </p>
         <p id="now"></p>
         <button id="skip" type="button" hidden>
@@ -59,17 +84,22 @@ const about = `The finished layout of a multiplier. ${gates.length} gates stand 
         </button>
       </figcaption>
     </figure>
-  </div>
-  <nav class="index" aria-label="What is here">
-    <ul>
-      {PAGES.map(({ path, name, about }) => (
-        <li>
-          <a href={address(path)}>{name}</a>
-          <p>{about}</p>
-        </li>
-      ))}
-    </ul>
-  </nav>
+  </section>
+  <section class="index">
+    <nav aria-label="What is here">
+      <ul>
+        {PAGES.map(({ path, name, about }) => (
+          <li>
+            <div class="picture" aria-hidden="true" set:html={pictures[path]} />
+            <div>
+              <a href={address(path)}>{name}</a>
+              <p>{about}</p>
+            </div>
+          </li>
+        ))}
+      </ul>
+    </nav>
+  </section>
 </Page>
 
 <script>

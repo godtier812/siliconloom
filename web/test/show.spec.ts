@@ -5,8 +5,8 @@
 import { expect, type Page, test } from "playwright/test";
 import { goTo, openPage } from "./open.ts";
 
-/** Pages without a script never say that they are ready. */
-const WITHOUT_SCRIPT = ["licenses/"];
+/** These pages never say that they are ready. The first one starts with a still picture until 3D is there. */
+const ALWAYS_READY = ["", "licenses/"];
 
 interface State {
   /** The part of the page to go to, if it does not show all of them at once. */
@@ -25,6 +25,7 @@ const LESSON: State[] = [
   { at: "break", click: "#another" },
 ];
 const PAGES: { path: string; states: State[] }[] = [
+  { path: "", states: [{}] },
   { path: "studio/", states: [{}] },
   { path: "learn/what-a-chip-is/", states: LESSON },
   { path: "toy/", states: [{}, { click: "#next" }] },
@@ -59,7 +60,7 @@ function partsOf(page: Page): Promise<{ parts: Part[]; outside: string[] }> {
       element.checkVisibility({ opacityProperty: true, visibilityProperty: true });
     /** Words on buttons and in menus are something to try, and those inside a picture belong to it. */
     const SKIPPED =
-      "script, style, svg, button, select, label, input, summary, .ways, .ways-on, #ways, #hash, .hidden";
+      "script, style, svg, button, .button, select, label, input, summary, .ways, .ways-on, #ways, #hash, .hidden";
     const SHOWS =
       "canvas, svg, button, select, input, summary, [role=slider], .chart, .legend i, .stop, .button";
     const main = document.querySelector("main")!;
@@ -110,8 +111,9 @@ for (const { name, viewport } of SCREENS) {
       }) => {
         // Without motion, each step of a story shows its end at once, with all of its words.
         await page.emulateMedia({ reducedMotion: "reduce" });
-        await (WITHOUT_SCRIPT.includes(path) ? goTo : openPage)(page, path);
+        await (ALWAYS_READY.includes(path) ? goTo : openPage)(page, path);
         if (path === "results/") await page.locator("html[data-done]").waitFor();
+        if (path === "") await page.locator('#shot:not([data-state="waiting"])').waitFor();
         for (const { at, click } of states) {
           if (at !== undefined) {
             await page.evaluate((id) => (location.hash = id), at);

@@ -34,3 +34,4 @@ What changed in each release. Nothing has been released yet.
 - Tell the page about placement as a story: the chip stays on the screen, and five steps show the random start, the box around a net, real moves, the cooling and the result. Math, code and numbers open on click.
 - Show the results as pictures: the page builds 100 chips on the visitor's device and lines them up as charts. A click opens a chip, and all tables open on click. Rows for what nobody has measured are gone until they are real.
 - Show what the project is with two pictures: a real chip that is woven, then tilts and shows its floors, and the road from code to a finished chip, with every planned step marked.
+- Lead from the start page to each other page with a picture of a real chip, and show about 40 words at most for each part of every page.
