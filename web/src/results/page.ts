@@ -281,7 +281,7 @@ function count(): void {
 function arrive(chip: SmallChip): void {
   if (chip.design === "mult8") {
     large = chip;
-    const faults = chip.checks.failed === 0 ? "no fault found" : "with a fault";
+    const faults = chip.checks.failed === 0 ? "without shorts or torn nets" : "with a fault";
     setText(
       "#giant",
       `Your device built it in ${(chip.milliseconds / 1000).toFixed(1)} s, ${faults}.`,

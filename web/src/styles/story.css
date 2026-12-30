@@ -177,8 +177,8 @@ html:not([data-ready]) {
     top: calc((100% - var(--texts)) / 2);
   }
   .dots a {
-    width: 18px;
-    height: 24px;
+    width: 24px; /* large enough for a finger */
+    height: 26px;
   }
   .dots a::before {
     width: 8px;

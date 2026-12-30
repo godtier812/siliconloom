@@ -34,6 +34,9 @@ const tilesOf = (page: Page) =>
     }),
   );
 
+// Every test here builds more than 100 chips, and a slow computer needs its time for that.
+test.describe.configure({ timeout: 90_000 });
+
 test.afterEach(({ page }) => {
   expect(problems.get(page) ?? []).toEqual([]);
 });
@@ -75,7 +78,7 @@ test.describe("without motion", () => {
       "With it, your browser has built 100 of 100 chips exactly like the saved ones.",
     );
     await expect(page.locator("#giant")).toHaveText(
-      /^Your device built it in \d+\.\d s, no fault found\.$/,
+      /^Your device built it in \d+\.\d s, without shorts or torn nets\.$/,
     );
   });
 
@@ -331,8 +334,10 @@ test("the chips appear as soon as they are built, and an opened one builds itsel
   expect(await wires()).toBeGreaterThan(early + 2000);
 });
 
-test("a chip with a fault is counted, marked, and changes the title", async ({ page }) => {
-  // No real build has a fault, so this changes the answers of two workers on their way to the page.
+test("a chip with a fault is counted, marked, and changes the title, and one that differs is noticed", async ({
+  page,
+}) => {
+  // No real build does that, so this changes the answers of the workers on their way to the page.
   await page.addInitScript(() => {
     const Real = window.Worker;
     window.Worker = class extends Real {
@@ -343,6 +348,9 @@ test("a chip with a fault is counted, marked, and changes the title", async ({ p
               checks: { passed: 5, failed: 1, "not run": 3 },
             });
           }
+          if (event.data.kind === "chip" && event.data.chip.seed === 77) {
+            Object.assign(event.data.chip satisfies SmallChip, { hash: "0".repeat(64) });
+          }
           listener?.(event);
         };
       }
@@ -351,6 +359,7 @@ test("a chip with a fault is counted, marked, and changes the title", async ({ p
   await openBuilt(page);
   await expect(page.locator("#faulty")).toHaveText("2");
   await expect(page.locator("#verdict")).toHaveText("2 of 100 chips have a fault");
+  await expect(page.locator("#same")).toContainText("99 of 100 chips exactly like the saved ones");
   await expect(page.locator('.tile[data-state="failed"]')).toHaveCount(2);
   await expect(tile(page, 5)).toHaveAttribute("aria-label", /, with a fault$/);
   const sign = await tile(page, 5).evaluate((one) => getComputedStyle(one, "::after").content);

@@ -115,7 +115,9 @@ function draw(): void {
     for (const [name, value] of Object.entries(places)) {
       compare.style.setProperty(`--${name}`, String(name === "bottom" ? value + 34 : value));
     }
-    line.setAttribute("aria-valuenow", String(Math.round(100 * split)));
+    const percent = Math.round(100 * split);
+    line.setAttribute("aria-valuenow", String(percent));
+    line.setAttribute("aria-valuetext", `The random start covers ${percent}% of the chip.`);
   }
   setText("#estimate", estimate === 0 ? "–" : `${inMicrometers(estimate, 0)} µm`);
   const most = Math.max(coolings[0].estimate, estimate);

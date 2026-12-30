@@ -263,7 +263,7 @@ function test(): void {
   setText(
     "#found",
     isWhole
-      ? "The check finds nothing wrong."
+      ? "The check finds no torn net."
       : `The check notices it: ${broken.opens.map(({ message }) => message).join(" ")}`,
   );
   setText(

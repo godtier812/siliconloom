@@ -109,6 +109,7 @@ for (const { name, viewport } of SCREENS) {
       test(`every part of /${path} shows something first, and needs about 40 words`, async ({
         page,
       }) => {
+        test.slow(path === "results/", "A slow computer needs some time to build all chips.");
         // Without motion, each step of a story shows its end at once, with all of its words.
         await page.emulateMedia({ reducedMotion: "reduce" });
         await (ALWAYS_READY.includes(path) ? goTo : openPage)(page, path);

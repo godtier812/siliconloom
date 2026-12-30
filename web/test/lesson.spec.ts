@@ -159,7 +159,7 @@ test("5. break it: every missing via is found, and the page says what nobody can
   await openPage(page, PATH);
   await step(page, "Break it").click();
   await expect(page.locator("#reads")).toHaveText("The outputs read 16.");
-  await expect(page.locator("#found")).toHaveText("The check finds nothing wrong.");
+  await expect(page.locator("#found")).toHaveText("The check finds no torn net.");
   await expect(page.getByRole("button", { name: "Put it back" })).toBeDisabled();
   expect(await seen(page, "--pink")).toBe(0);
   await expect(page.locator("#break")).toContainText(`This chip has ${plugs.length} vias`);

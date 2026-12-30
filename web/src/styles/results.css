@@ -285,7 +285,7 @@ dialog::backdrop {
     font-size: 22px;
   }
   #wall {
-    inset: 48px 22px calc(var(--texts) + 6px) var(--side);
+    inset: 48px 26px calc(var(--texts) + 6px) var(--side);
   }
   #axis span {
     font-size: 14px;

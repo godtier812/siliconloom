@@ -68,6 +68,47 @@ const openAll = (page: Page) =>
 const textOf = async (page: Page) =>
   (await page.locator(".more-parts").innerText()).replaceAll(/\s+/g, " ");
 
+/**
+ * Compares the drawn chip with the recording: the places in the picture where a gate is missing, or where one
+ * stands that should not be there. In the picture, a patch is a little lighter than the empty chip.
+ */
+async function misplaced(page: Page, step: string, { gates }: Played) {
+  const { design, floorplan } = chipFor(1).layout;
+  const { width, height } = (await chip(page).boundingBox())!;
+  const camera = cameraFor(floorplan.core, { width, height }, roomAround(step, false));
+  const place = (x: number, y: number) =>
+    [
+      width / 2 + (x - camera.x) * camera.scale,
+      height / 2 - (y - camera.y) * camera.scale,
+    ] as const;
+  const covered = new Set<string>();
+  const spots: { x: number; y: number; isGate: boolean }[] = [];
+  gates.forEach(({ site, row }, id) => {
+    const wide = design.gates[id].cell === "xor2_1" ? 7 : 5;
+    for (let k = 0; k < wide; k++) covered.add(`${row} ${site + k}`);
+    spots.push({ x: (site + wide / 2) * 460, y: (row + 0.36) * 2720, isGate: true });
+  });
+  for (let row = 0; row < floorplan.rows.length; row++) {
+    for (let site = 1; site < floorplan.sitesPerRow - 1; site++) {
+      if ([-1, 0, 1].some((k) => covered.has(`${row} ${site + k}`))) continue;
+      spots.push({ x: (site + 0.5) * 460, y: (row + 0.36) * 2720, isGate: false });
+    }
+  }
+  expect(spots.length).toBeGreaterThan(40);
+  // Nine points around each spot. Threads cross some of them, but never most.
+  const points = spots.flatMap((spot) =>
+    [-1, 0, 1].flatMap((dx) =>
+      [-1, 0, 1].map((dy) => place(spot.x + dx * (spot.isGate ? 700 : 150), spot.y + dy * 330)),
+    ),
+  );
+  const colors = await colorsAt(page, "#chip", points);
+  const bright = ([r, g, b]: number[]) => (r + g + b) / 3;
+  return spots.filter(({ isGate }, i) => {
+    const nine = colors.slice(9 * i, 9 * i + 9).map(bright);
+    return nine.sort((a, b) => a - b)[4] > 23 !== isGate;
+  });
+}
+
 test.afterEach(({ page }) => {
   expect(problems.get(page) ?? []).toEqual([]);
 });
@@ -200,58 +241,22 @@ test.describe("the five steps show what the recording holds", () => {
     await page.setViewportSize({ width: 1600, height: 1000 });
     await openPage(page, PATH);
     await goToStep(page, "cool");
-    const { design, floorplan } = chipFor(1).layout;
-    const { width, height } = (await chip(page).boundingBox())!;
-    const { scale, ...middle } = cameraFor(
-      floorplan.core,
-      { width, height },
-      roomAround("cool", false),
-    );
-    const place = (x: number, y: number) =>
-      [width / 2 + (x - middle.x) * scale, height / 2 - (y - middle.y) * scale] as const;
     for (const index of [199, Math.floor(Math.random() * 199)]) {
       await heatTo(page, index);
-      const { gates } = playedTo(1, lastOf(1, index));
-      const covered = new Set<string>();
-      const spots: { x: number; y: number; isGate: boolean }[] = [];
-      gates.forEach(({ site, row }, id) => {
-        const wide = design.gates[id].cell === "xor2_1" ? 7 : 5;
-        for (let k = 0; k < wide; k++) covered.add(`${row} ${site + k}`);
-        spots.push({ x: (site + wide / 2) * 460, y: (row + 0.36) * 2720, isGate: true });
-      });
-      for (let row = 0; row < floorplan.rows.length; row++) {
-        for (let site = 1; site < floorplan.sitesPerRow - 1; site++) {
-          if ([-1, 0, 1].some((k) => covered.has(`${row} ${site + k}`))) continue;
-          spots.push({ x: (site + 0.5) * 460, y: (row + 0.36) * 2720, isGate: false });
-        }
-      }
-      // Nine points around each spot. Threads cross some of them, but never most.
-      const points = spots.flatMap((spot) =>
-        [-1, 0, 1].flatMap((dx) =>
-          [-1, 0, 1].map((dy) => place(spot.x + dx * (spot.isGate ? 700 : 150), spot.y + dy * 330)),
-        ),
-      );
-      const colors = await colorsAt(page, "#chip", points);
-      const bright = ([r, g, b]: number[]) => (r + g + b) / 3;
-      const wrong = spots.filter(({ isGate }, i) => {
-        const nine = colors.slice(9 * i, 9 * i + 9).map(bright);
-        const isLight = nine.sort((a, b) => a - b)[4] > 23; // a patch is lighter than the empty chip
-        return isLight !== isGate;
-      });
-      expect(spots.length).toBeGreaterThan(40);
-      expect(wrong, `temperature ${index}`).toEqual([]);
+      const played = playedTo(1, lastOf(1, index));
+      expect(await misplaced(page, "cool", played), `temperature ${index}`).toEqual([]);
     }
   });
 
   test("5. result: the start on the left of the line, and the result on the right", async ({
     page,
   }) => {
+    await page.setViewportSize({ width: 1600, height: 1000 });
     await page.addInitScript(EXACT_DRAWINGS);
     await openPage(page, PATH);
     await goToStep(page, "result");
-    const [first, last] = [atRandom(1), stageOf(1, "place").last].map((step) =>
-      estimateOf(1, playedTo(1, step)),
-    );
+    const states = [atRandom(1), stageOf(1, "place").last].map((step) => playedTo(1, step));
+    const [first, last] = states.map((state) => estimateOf(1, state));
     await expect(page.locator("#before")).toHaveText(`Start: ${um(first, 0)}`);
     await expect(page.locator("#after")).toHaveText(`Result: ${um(last, 0)}`);
     const saved = Math.round(100 * (1 - last / first));
@@ -267,8 +272,10 @@ test.describe("the five steps show what the recording holds", () => {
         ((window as unknown as Kept).kept ??= {})[name] = data;
       }, name);
     await line(page).press("End");
+    expect(await misplaced(page, "result", states[0])).toEqual([]);
     await keep("start");
     await line(page).press("Home");
+    expect(await misplaced(page, "result", states[1])).toEqual([]);
     await keep("result");
     for (let i = 0; i < 11; i++) await page.keyboard.press("ArrowRight");
     await expect(line(page)).toHaveAttribute("aria-valuenow", "44");

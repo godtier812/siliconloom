@@ -181,7 +181,7 @@ describe("the data for the opening shot, compared with the recording", () => {
       const words = model.describe(time);
       shown.set(words, (shown.get(words) ?? 0) + 0.01);
     }
-    expect([...shown.keys()]).toContain("Separate code checks the metal and finds no fault.");
+    expect([...shown.keys()]).toContain("Our own check finds no shorts and no torn nets.");
     for (const [words, seconds] of shown) {
       if (!/^Round [345]/.test(words)) expect(seconds, words).toBeGreaterThan(0.75);
     }
