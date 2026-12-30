@@ -3,7 +3,17 @@
  * it shows without any script. Its numbers are in steps of 10 nanometers, from the upper left corner of
  * the chip. The colors and widths are in still.css.
  */
-import type { ChipResult, GateId, Layout, Moment, NetId, Nm, Point } from "@siliconloom/engine";
+import type {
+  ChipResult,
+  Design,
+  GateId,
+  Layout,
+  MetalLayer,
+  Moment,
+  NetId,
+  Nm,
+  Point,
+} from "@siliconloom/engine";
 import { factory } from "./factory.ts";
 import { boxOf, cornerOf, endPlace, endsOf, positionsOf } from "./places.ts";
 import { LAYERS } from "./run.ts";
@@ -21,26 +31,7 @@ const x = (nm: Nm) => nm / UNIT;
 
 /** `id` goes in front of all names inside the picture, so that a page can hold several pictures. */
 export function stillOf({ layout }: ChipResult, id: string, label: string): string {
-  const { floorplan, gates, routes } = layout;
-  const height = floorplan.core.y2 / UNIT;
-  const y = (nm: Nm) => height - nm / UNIT;
-
-  const metal = LAYERS.map((layer, l) => {
-    const wires = routes
-      .flatMap((route) => route.wires)
-      .filter((wire) => wire.layer === layer)
-      .map(({ from, to }) => {
-        const by = from.y === to.y ? `h${x(to.x) - x(from.x)}` : `v${y(to.y) - y(from.y)}`;
-        return `M${x(from.x)} ${y(from.y)}${by}`;
-      });
-    const lower = l === 0 ? "li1" : LAYERS[l - 1];
-    const knots = routes
-      .flatMap((route) => route.vias)
-      .filter((via) => via.lower === lower)
-      .map(({ at }) => `M${x(at.x)} ${y(at.y)}h0`);
-    return { layer, wires: wires.join(""), knots: knots.join("") };
-  });
-
+  const metal = LAYERS.map((layer) => ({ layer, ...metalOn(layout, layer) }));
   const use = (name: string, looks: readonly string[]) =>
     looks.map((look) => `<use href="#${id}-${name}" class="${look}"/>`).join("");
   const shapes = metal.flatMap(({ layer, wires, knots }) => [
@@ -52,7 +43,94 @@ export function stillOf({ layout }: ChipResult, id: string, label: string): stri
     ({ layer }) =>
       `<g class="${layer}">${use(layer, ["edge", "thread", "twist"])}${use(`${layer}-knots`, ["knot-edge", "knot", "knot-core"])}</g>`,
   );
-  return frame(layout, gates, id, label, shapes, threads);
+  return frame(layout, layout.gates, id, label, shapes, threads);
+}
+
+/** The metal of a layer as two paths: its wires, and the knots that hold it to the layer below. */
+function metalOn(
+  { floorplan, routes }: Layout,
+  layer: MetalLayer,
+  hasNet: (net: number) => boolean = () => true,
+): { wires: string; knots: string } {
+  const height = floorplan.core.y2 / UNIT;
+  const y = (nm: Nm) => height - nm / UNIT;
+  const own = routes.filter((_, net) => hasNet(net));
+  const wires = own
+    .flatMap((route) => route.wires)
+    .filter((wire) => wire.layer === layer)
+    .map(({ from, to }) => {
+      const by = from.y === to.y ? `h${x(to.x) - x(from.x)}` : `v${y(to.y) - y(from.y)}`;
+      return `M${x(from.x)} ${y(from.y)}${by}`;
+    });
+  const lower = layer === "met1" ? "li1" : LAYERS[LAYERS.indexOf(layer) - 1];
+  const knots = own
+    .flatMap((route) => route.vias)
+    .filter((via) => via.lower === lower)
+    .map(({ at }) => `M${x(at.x)} ${y(at.y)}h0`);
+  return { wires: wires.join(""), knots: knots.join("") };
+}
+
+/** All gates of a design in a pile, before anybody has decided where they go. */
+export function pilePicture({ gates }: Design, id: string, label: string): string {
+  const [perRow, gap] = [4, 40];
+  const wide = Math.max(...gates.map(({ cell }) => factory.cells[cell].width)) / UNIT;
+  const rows = Math.ceil(gates.length / perRow);
+  const kinds = [...new Set(gates.map(({ cell }) => cell))].sort();
+  const [width, height] = [perRow * (wide + gap), rows * HEIGHT];
+  return [
+    `<svg class="still" role="img" aria-label="${escaped(label)}" viewBox="${-gap} ${-gap}`,
+    ` ${width + gap} ${height + 2 * gap}"><defs>`,
+    ...kinds.map((cell) => patch(`${id}-${cell}`, cell)),
+    "</defs>",
+    ...gates.map(({ cell }, i) => {
+      const [left, top] = [(i % perRow) * (wide + gap), Math.floor(i / perRow) * HEIGHT];
+      return `<use href="#${id}-${cell}" x="${left}" y="${top}"/>`;
+    }),
+    "</svg>",
+  ].join("");
+}
+
+/** The empty chip: its rows and its ports. */
+export const emptyPicture = (layout: Layout, id: string, label: string): string =>
+  frame(layout, [], id, label, [], []);
+
+/** What the check has looked at: the metal alone, and every pin that it reaches. */
+export function checkedPicture({ layout, checks }: ChipResult, id: string, label: string): string {
+  if (checks.some(({ status }) => status === "failed")) {
+    throw new Error("The check has found a fault, so this chip cannot be shown as checked.");
+  }
+  const metal = LAYERS.map((layer) => metalOn(layout, layer));
+  const pins = metal[0].knots;
+  return frame(
+    layout,
+    [],
+    id,
+    label,
+    [],
+    [
+      `<path class="plain" d="${metal.map(({ wires }) => wires).join("")}"/>`,
+      `<path class="reached" d="${pins}"/><path class="inside" d="${pins}"/>`,
+    ],
+  );
+}
+
+/** The finished chip with signals. Nets at 1 are bright, and all others dark. */
+export function signalPicture(
+  layout: Layout,
+  value: ArrayLike<number>,
+  id: string,
+  label: string,
+): string {
+  const threads = LAYERS.map((layer) => {
+    const [zero, one] = [0, 1].map((bit) => metalOn(layout, layer, (net) => value[net] === bit));
+    return [
+      `<g class="${layer}"><path class="edge" d="${zero.wires}${one.wires}"/>`,
+      `<path class="thread zero" d="${zero.wires}"/><path class="thread one" d="${one.wires}"/>`,
+      `<path class="core" d="${one.wires}"/>`,
+      `<path class="knot zero" d="${zero.knots}"/><path class="knot" d="${one.knots}"/></g>`,
+    ].join("");
+  });
+  return frame(layout, layout.gates, id, label, [], threads);
 }
 
 /** One net at some moment: its ends, the box around them, and the half of the box's edge that counts. */

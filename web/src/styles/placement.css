@@ -190,56 +190,6 @@
   gap: 28px;
   max-width: 880px;
 }
-.still .loose {
-  fill: none;
-  stroke: var(--text);
-  stroke-width: 6px;
-  opacity: 0.6;
-}
-.still .ends {
-  fill: none;
-  stroke: var(--text);
-  stroke-width: 20px;
-  stroke-linecap: round;
-}
-.still .marked {
-  fill: none;
-  stroke: var(--there);
-  stroke-width: 12px;
-}
-.still .box {
-  fill: var(--there);
-  fill-opacity: 0.09;
-  stroke: var(--there);
-  stroke-width: 6px;
-  stroke-dasharray: 8 22;
-}
-/* The half of the way around that counts: one width and one height. */
-.still .half {
-  fill: none;
-  stroke: var(--there);
-  stroke-width: 16px;
-  stroke-linejoin: round;
-}
-.still circle {
-  fill: var(--text);
-}
-.cooling .area {
-  fill: var(--rail);
-}
-.cooling .line {
-  fill: none;
-  stroke: var(--hot);
-  stroke-width: 3px;
-}
-.still.cooling text {
-  font-size: 20px;
-  text-anchor: start;
-}
-.still.cooling .end {
-  text-anchor: end;
-}
-
 .formula {
   padding: 6px 0 6px 1.2em;
   font-size: 1.25em;

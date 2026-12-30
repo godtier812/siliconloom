@@ -59,6 +59,9 @@ The page has its own limits:
 
 - **On the page about placement, gates glide.** The recording only knows where a gate is before and after a move. While the chip cools down, thousands of moves pass in nine seconds, so the picture shows the place of each gate at the end of every temperature and skips what lies between.
 
+- **On the page about the project,** the order in which the threads are pulled in is made up. The wires are those of a real chip. The floors of the tilted chip are pulled apart, and its wires are drawn a little wider than they are.
+- **On the results page,** the small chips show their gates and wires without vias, and thin wires are drawn wider than they are.
+
 ## What the opening shot simplifies
 
 - **The gates make far more moves than the shot shows.** It takes their places at some temperatures, and between them the gates glide in a low bow.

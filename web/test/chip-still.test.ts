@@ -1,10 +1,24 @@
-import { buildChip, type ChipResult, type MetalLayer } from "@siliconloom/engine";
-import { expect, test } from "vitest";
+import {
+  buildChip,
+  ChipReplay,
+  type ChipResult,
+  inputBits,
+  type MetalLayer,
+  readDesign,
+  readFactory,
+} from "@siliconloom/engine";
+import { describe, expect, test } from "vitest";
 import adder4 from "../../designs/adder4.json" with { type: "json" };
 import mult8 from "../../designs/mult8.json" with { type: "json" };
 import sky130 from "../../pdk/sky130/sky130.json" with { type: "json" };
 import { LAYERS } from "../src/chip/run.ts";
-import { stillOf } from "../src/chip/still.ts";
+import {
+  checkedPicture,
+  emptyPicture,
+  pilePicture,
+  signalPicture,
+  stillOf,
+} from "../src/chip/still.ts";
 
 /** Everything in the picture, read back from its text and turned into nanometers again. */
 function read(svg: string, { layout }: ChipResult) {
@@ -69,6 +83,72 @@ test.each([
   },
   30_000, // enough for a slow computer that runs three browsers
 );
+
+describe("the pictures along the road", () => {
+  const signals = [inputBits(readDesign(adder4, readFactory(sky130)), { a: 15, b: 0, cin: 1 })];
+  const chip = buildChip({ design: adder4, factory: sky130, seed: 1, record: true, signals });
+  const { layout } = chip;
+  /** All places of a path that is made of dots, in nanometers. */
+  const dotsIn = (svg: string, name: string) => {
+    const path = new RegExp(`<path class="${name}" d="([^"]*)"`).exec(svg)![1];
+    const top = layout.floorplan.core.y2;
+    return [...path.matchAll(/M(-?\d+) (-?\d+)h0/g)].map(([, x, y]) => ({
+      x: 10 * Number(x),
+      y: top - 10 * Number(y),
+    }));
+  };
+  /** The length of all lines in the paths of a class, in nanometers. */
+  const lengthIn = (svg: string, name: string) =>
+    [...svg.matchAll(new RegExp(`<path class="${name}" d="([^"]*)"`, "g"))]
+      .flatMap(([, path]) => path.match(/[hv]-?\d+/g) ?? [])
+      .reduce((sum, part) => sum + 10 * Math.abs(Number(part.slice(1))), 0);
+
+  test("before the floorplan, there is a pile with every gate of the design", () => {
+    const svg = pilePicture(layout.design, "t", "");
+    const uses = [...svg.matchAll(/<use href="#t-(\w+_1)"/g)].map(([, cell]) => cell);
+    expect(uses.sort()).toEqual(layout.design.gates.map(({ cell }) => cell).sort());
+  });
+
+  test("the empty chip has rows and ports, but no gate and no metal", () => {
+    const svg = emptyPicture(layout, "t", "");
+    expect(svg).not.toContain("<use");
+    const rails = /<path class="rail" d="([^"]*)"/.exec(svg)![1].match(/M/g)!;
+    expect(rails).toHaveLength(layout.floorplan.rows.length + 1);
+    expect(svg.match(/<text/g)).toHaveLength(layout.floorplan.ports.length);
+  });
+
+  test("the checked chip marks every pin that the metal reaches", () => {
+    const svg = checkedPicture(chip, "t", "");
+    const contacts = layout.routes
+      .flatMap(({ vias }) => vias)
+      .filter(({ lower }) => lower === "li1")
+      .map(({ at }) => at);
+    expect(contacts).toHaveLength(60);
+    expect(sorted(dotsIn(svg, "reached"))).toEqual(sorted(contacts));
+    expect(lengthIn(svg, "plain")).toBe(chip.stats.wireLength);
+  });
+
+  test("it refuses to draw a checked chip if the check has found a fault", () => {
+    const [first, ...others] = chip.checks;
+    const broken = { ...chip, checks: [{ ...first, status: "failed" as const }, ...others] };
+    expect(() => checkedPicture(broken, "t", "")).toThrow("fault");
+  });
+
+  test("with signals, the nets at 1 are bright and the others dark", () => {
+    const replay = new ChipReplay(layout.design, chip.log!);
+    const { value } = replay.momentAt(replay.length);
+    const svg = signalPicture(layout, value, "t", "");
+    const lengthOf = (wanted: number) =>
+      layout.routes
+        .filter((_, net) => value[net] === wanted)
+        .flatMap(({ wires }) => wires)
+        .reduce((sum, { from, to }) => sum + (to.x - from.x) + (to.y - from.y), 0);
+    expect(lengthOf(1)).toBeGreaterThan(20_000);
+    expect(lengthOf(0)).toBeGreaterThan(20_000);
+    expect(lengthIn(svg, "thread one")).toBe(lengthOf(1));
+    expect(lengthIn(svg, "thread zero")).toBe(lengthOf(0));
+  });
+});
 
 test("each kind of gate has its own weave: across, upright or slanted", () => {
   const svg = stillOf(buildChip({ design: adder4, factory: sky130, seed: 4 }), "t", "");

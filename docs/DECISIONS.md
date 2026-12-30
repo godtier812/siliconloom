@@ -405,6 +405,15 @@ The owner chose from sketches on December 28, 2026: the chips themselves become 
 - **Tables open on click.** They still come from `bench/results.json`, and tests compare every number and every label. Rows for what nobody has measured are gone. If a script writes such a number into the file one day, the site does not build until the page has a place for it.
 - **A column of the histogram** stands for 1.5 µm of wire. Of five widths that were tried, this one gives the chips the most room.
 
+### D-53 How the page about the project looks
+
+The owner chose from sketches on December 28, 2026: the animation of one of them, and the road of the other.
+
+- **"It looks woven. It's stacked."** The wires of a real adder, built on the visitor's device, are pulled in like threads. Then the chip tilts, and its layers show as floors that are pulled apart. After that, the visitor can turn it. It plays once, can be skipped, and stops as soon as nobody sees it.
+- **A flat drawing** instead of the 3D library of the start page, because lines on floors need nothing more. The page stays small, and it also works where 3D is switched off.
+- **The road from code to a finished chip** has eleven steps. The six that work have a picture, and each picture is a moment of the same real build. The five others are small dashed dots marked "planned". A step gets its picture once it works.
+- **The picture of the check** shows what the check looks at: the metal alone, with a ring around every pin that it reaches. In the sketch it looked like the picture of the finished wires. If the check had found a fault, the site would not build.
+
 ## How unclear parts of the plan are read
 
 - **R-1 M0 finish line.** The plan states it twice. The stricter version counts: the same hash in Node and three browsers, not only the same result twice.

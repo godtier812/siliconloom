@@ -1,44 +1,196 @@
 ---
-/** What this project is. */
+/**
+ * What this project is, in two pictures: a real chip whose wires are pulled in like threads until it tilts and shows
+ * its floors, and the road from code to a finished chip. The words open on click.
+ */
+import shown from "../../../../designs/shown.json";
+import { ChipRun } from "../../chip/run.ts";
+import { shownChip } from "../../chip/shown.ts";
+import {
+  checkedPicture,
+  emptyPicture,
+  pilePicture,
+  signalPicture,
+  stillOf,
+  threadPicture,
+} from "../../chip/still.ts";
+import More from "../../components/More.astro";
 import Page from "../../layouts/Page.astro";
 import { address, REPO } from "../../layouts/pages.ts";
+import "../../styles/about.css";
+import "../../styles/still.css";
 import "../../styles/text.css";
+
+// Every picture along the road is a moment of the same real build.
+const chip = shownChip("studio");
+const { replay } = new ChipRun(chip);
+const { layout } = chip;
+const { design, floorplan } = layout;
+const placed = replay.momentAt(replay.stages.find(({ stage }) => stage === "place")!.end);
+const { value } = replay.momentAt(replay.length);
+
+/** The sum that the finished chip works out, read from its ports. */
+const { a, b, cin } = shown.studio.inputs.at(-1)!;
+const sum = design.ports
+  .filter(({ direction }) => direction === "out")
+  .reduce((total, { net }, i) => total + value[net] * 2 ** i, 0);
+if (sum !== a + b + cin) throw new Error("The shown adder gives a wrong sum.");
+const isWhole = ["short", "open"].every(
+  (id) => chip.checks.find((check) => check.id === id)?.status === "passed",
+);
+if (!isWhole) throw new Error("The check has not passed this chip.");
+
+/** A step has a picture as soon as it works. All others are planned. */
+const road: { name: string; text?: string; picture?: string }[] = [
+  { name: "Code" },
+  { name: "Simplify" },
+  {
+    name: "Gates",
+    text: `${design.gates.length} in a list`,
+    picture: pilePicture(design, "road-gates", "All gates of the adder in a pile"),
+  },
+  {
+    name: "Floorplan",
+    text: `${floorplan.rows.length} empty rows`,
+    picture: emptyPicture(layout, "road-floorplan", "The empty chip with its rows and ports"),
+  },
+  {
+    name: "Place",
+    text: "close together",
+    picture: threadPicture(layout, placed, "road-place", "Every gate at its place"),
+  },
+  { name: "Clock" },
+  {
+    name: "Route",
+    text: "joined by wires",
+    picture: stillOf(chip, "road-route", "Wires on two layers join the gates"),
+  },
+  {
+    name: "Check",
+    text: "no shorts, no torn nets",
+    picture: checkedPicture(
+      chip,
+      "road-check",
+      "The metal alone, with a ring at every pin it reaches",
+    ),
+  },
+  {
+    name: "Signals",
+    text: `${a} + ${b} + ${cin} = ${sum}`,
+    picture: signalPicture(layout, value, "road-signals", "Bright wires carry a 1, dark ones a 0"),
+  },
+  { name: "Speed" },
+  { name: "Chip file" },
+];
 ---
 
 <Page
   title="About"
-  description="What SiliconLoom is, where it stands, and where its name comes from."
+  description="What SiliconLoom is: a chip compiler for the browser in early development. See the wires of a real chip from above and from the side, and which steps from code to a chip already work."
   path="about/"
 >
-  <article class="text">
-    <h1>About</h1>
-    <p>
-      SiliconLoom turns a list of logic gates into the drawing of a chip. It decides where every
-      gate goes and draws the metal wires between them. Then separate code checks the drawing. All
-      of this runs in the browser, and it can be replayed, because the engine records every change
-      it makes.
-    </p>
-    <p>
-      The project is in early development. Two small designs go all the way from gates to checked
-      wires, and they cannot be manufactured yet. Reading Verilog, simplifying the logic, measuring
-      speed and writing a real chip file are planned.
-    </p>
-    <h2 id="name">The name</h2>
-    <p>
-      On a loom, some threads run up and down and others run across, and they pass over and under
-      each other. The wires of a chip do the same. On one layer of metal they run sideways, and on
-      the next one up and down.
-    </p>
-    <h2 id="more">More to see</h2>
-    <p>
-      The <a href={address("toy/")}>toy</a> came before the first chip. In it, dots settle on a
-      ring. It tests the tools that every stage shares: random numbers that repeat, and a recording
-      that can jump to any moment.
-    </p>
-    <p>
-      The code is <a href={REPO}>on GitHub</a>, under the Apache License 2.0. The documents there
-      explain <a href={`${REPO}/blob/main/docs/HOW_IT_WORKS.md`}>how it works</a> and{" "}
-      <a href={`${REPO}/blob/main/docs/DECISIONS.md`}>why it was built this way</a>.
-    </p>
-  </article>
+  <section class="woven" aria-labelledby="about-title">
+    <figure id="woven" data-state="waiting">
+      <Fragment
+        set:html={stillOf(
+          chip,
+          "still-about",
+          "A finished adder from above. Its wires cross like threads.",
+        )}
+      />
+      <canvas
+        role="slider"
+        aria-label="Turn the chip"
+        aria-valuemin="-180"
+        aria-valuemax="180"
+        aria-valuenow="0"
+        tabindex="-1"
+      ></canvas>
+    </figure>
+    <div class="says">
+      <h1 id="about-title">It looks woven. It's stacked.</h1>
+      <p>
+        From above, a chip looks like cloth. Tilt it: the wires lie on different floors. SiliconLoom
+        builds such chips in your browser.
+      </p>
+      <div class="try">
+        <button id="skip" type="button" hidden>
+          Skip
+        </button>
+        <span id="turn">Drag to turn it.</span>
+      </div>
+    </div>
+  </section>
+
+  <section class="road" aria-labelledby="about-road">
+    <h2 id="about-road">From code to chip</h2>
+    <ol>
+      {road.map(({ name, text, picture }) => (
+        <li class={picture === undefined ? "planned" : "lit"}>
+          {picture === undefined ? <i class="stop" /> : <div class="stop" set:html={picture} />}
+          <div>
+            <b>{name}</b>
+            <small>{picture === undefined ? "planned" : text}</small>
+          </div>
+        </li>
+      ))}
+    </ol>
+  </section>
+
+  <section class="ways" aria-label="More to see">
+    <a href={REPO}>Code on GitHub</a>
+    <a href={`${REPO}/blob/main/docs/HOW_IT_WORKS.md`}>How it works</a>
+    <a href={address("toy/")}>The first toy</a>
+  </section>
+
+  <section class="more-parts" aria-label="Read more">
+    <More title="What it does today">
+      <p>
+        SiliconLoom turns a list of logic gates into the drawing of a chip. It decides where every
+        gate goes and draws the metal wires between them. Then separate code checks the drawing. All
+        of this runs in the browser, and it can be replayed, because the engine records every change
+        it makes.
+      </p>
+      <p>
+        The project is in early development. Two small designs go all the way from gates to checked
+        wires, and they cannot be manufactured yet. Reading Verilog, simplifying the logic, a clock,
+        measuring speed and writing a real chip file are planned.
+      </p>
+    </More>
+    <More title="The name">
+      <p>
+        On a loom, some threads run up and down and others run across, and they pass over and under
+        each other. The wires of a chip do the same. On one layer of metal they run sideways, and on
+        the next one up and down.
+      </p>
+    </More>
+    <More title="What the pictures show">
+      <p>
+        All of them show the same real chip, the 4-bit adder of the{" "}
+        <a href={address("studio/")}>studio</a>. In the first one, your device has just built it.
+        The order in which its threads come in is made up, and its floors are pulled apart so that
+        you can see them. On a real chip, they lie close together.
+      </p>
+      <p>
+        Along the road, each picture is a moment of this build. On the picture of the check, a ring
+        marks every pin that the metal reaches.
+      </p>
+    </More>
+    <More title="More to read">
+      <p>
+        The <a href={address("toy/")}>toy</a> came before the first chip. In it, dots settle on a
+        ring. It tests the tools that every stage shares: random numbers that repeat, and a
+        recording that can jump to any moment.
+      </p>
+      <p>
+        The code is <a href={REPO}>on GitHub</a>, under the Apache License 2.0. The documents there
+        explain <a href={`${REPO}/blob/main/docs/HOW_IT_WORKS.md`}>how it works</a> and{" "}
+        <a href={`${REPO}/blob/main/docs/DECISIONS.md`}>why it was built this way</a>.
+      </p>
+    </More>
+  </section>
 </Page>
+
+<script>
+  import "../../about/page.ts";
+</script>

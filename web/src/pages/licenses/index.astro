@@ -64,12 +64,8 @@ const parts = [
   description="The work of others that the website of SiliconLoom carries, each with the full text of its license."
   path="licenses/"
 >
-  <article class="text">
+  <section class="text">
     <h1>Licenses</h1>
-    <p>
-      The work of others that this site carries. Everything else is in the{" "}
-      <a href={`${REPO}/blob/main/docs/CREDITS.md`}>credits on GitHub</a>.
-    </p>
     {parts.map(({ name, license, use, text }) => (
       <More title={name} note={license}>
         <p>{use}</p>
@@ -77,5 +73,10 @@ const parts = [
         <pre set:text={`\n${text}`} />
       </More>
     ))}
-  </article>
+    <p class="note">
+      This is the work of others that the site carries. The{" "}
+      <a href={`${REPO}/blob/main/docs/CREDITS.md`}>credits on GitHub</a> name everything that the
+      project uses.
+    </p>
+  </section>
 </Page>

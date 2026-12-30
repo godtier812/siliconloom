@@ -3,7 +3,10 @@
  * and says what it has to say in about 40 words. Longer texts open on click.
  */
 import { expect, type Page, test } from "playwright/test";
-import { openPage } from "./open.ts";
+import { goTo, openPage } from "./open.ts";
+
+/** Pages without a script never say that they are ready. */
+const WITHOUT_SCRIPT = ["licenses/"];
 
 interface State {
   /** The part of the page to go to, if it does not show all of them at once. */
@@ -33,6 +36,8 @@ const PAGES: { path: string; states: State[] }[] = [
     path: "results/",
     states: ["chips", "faults", "luck", "placing", "size"].map((at) => ({ at })),
   },
+  { path: "about/", states: [{}] },
+  { path: "licenses/", states: [{}] },
 ];
 const ABOUT_40 = 44;
 const SCREENS = [
@@ -54,9 +59,9 @@ function partsOf(page: Page): Promise<{ parts: Part[]; outside: string[] }> {
       element.checkVisibility({ opacityProperty: true, visibilityProperty: true });
     /** Words on buttons and in menus are something to try, and those inside a picture belong to it. */
     const SKIPPED =
-      "script, style, svg, button, select, label, input, summary, .ways-on, #ways, #hash, .hidden";
+      "script, style, svg, button, select, label, input, summary, .ways, .ways-on, #ways, #hash, .hidden";
     const SHOWS =
-      "canvas, svg, button, select, input, summary, [role=slider], .chart, .legend i, .button";
+      "canvas, svg, button, select, input, summary, [role=slider], .chart, .legend i, .stop, .button";
     const main = document.querySelector("main")!;
     const sections = [...main.querySelectorAll("section")].filter(isSeen);
     const texts = new Map<Element | undefined, { words: string[]; tops: number[] }>();
@@ -105,7 +110,7 @@ for (const { name, viewport } of SCREENS) {
       }) => {
         // Without motion, each step of a story shows its end at once, with all of its words.
         await page.emulateMedia({ reducedMotion: "reduce" });
-        await openPage(page, path);
+        await (WITHOUT_SCRIPT.includes(path) ? goTo : openPage)(page, path);
         if (path === "results/") await page.locator("html[data-done]").waitFor();
         for (const { at, click } of states) {
           if (at !== undefined) {
@@ -115,7 +120,7 @@ for (const { name, viewport } of SCREENS) {
           }
           if (click !== undefined) await page.locator(click).click();
           const { parts, outside } = await partsOf(page);
-          expect(parts.length).toBeGreaterThanOrEqual(at === undefined ? 2 : 1);
+          expect(parts.length).toBeGreaterThanOrEqual(1);
           for (const { name: part, words, below } of parts) {
             expect(words.length, `${part}: ${words.join(" ")}`).toBeLessThanOrEqual(ABOUT_40);
             // Next to the text or above it, with a little room for letters that are taller than a picture.

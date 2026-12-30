@@ -10,7 +10,15 @@ import { EXACT_DRAWINGS, goTo, NO_3D, openPage, problems } from "./open.ts";
 
 const read = (path: string) => readFileSync(new URL(`../../${path}`, import.meta.url), "utf8");
 const PATHS = ["", "toy/", "licenses/", ...PAGES.map(({ path }) => path)];
-const WITH_SCRIPT = ["toy/", "studio/", "learn/what-a-chip-is/", "algorithms/placement/"];
+/** Pages that draw their pictures anew all the time. The small chips on the results page are painted only once. */
+const WITH_DRAWINGS = [
+  "toy/",
+  "studio/",
+  "learn/what-a-chip-is/",
+  "algorithms/placement/",
+  "about/",
+];
+const WITH_SCRIPT = [...WITH_DRAWINGS, "results/"];
 /** The only other websites that a page may link to. The tests never go there. */
 const OUTSIDE = [
   "github.com",
@@ -142,7 +150,7 @@ const simple = (text: string) =>
 
 // --- Drawings
 
-for (const path of WITH_SCRIPT) {
+for (const path of WITH_DRAWINGS) {
   test(`on /${path}, no drawing depends on what was drawn before`, async ({ page }) => {
     await page.addInitScript(EXACT_DRAWINGS);
     await page.emulateMedia({ reducedMotion: "reduce" }); // or a story would move on by itself
