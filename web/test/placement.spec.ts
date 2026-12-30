@@ -388,6 +388,8 @@ for (const [name, size] of [
   ["a small desktop window", { width: 1000, height: 640 }],
   ["a phone", { width: 390, height: 664 }],
   ["a small phone", { width: 360, height: 600 }],
+  ["a phone held sideways", { width: 844, height: 390 }],
+  ["a small phone held sideways", { width: 667, height: 340 }],
 ] as const) {
   test(`on ${name}, the chip never slides under the menu or a text`, async ({ page }) => {
     await page.setViewportSize(size);
@@ -419,6 +421,11 @@ for (const [name, size] of [
             ),
         );
       });
+    // Whatever the screen, the picture stays large enough to see something in it.
+    const box = (await page.locator("#chip").boundingBox())!;
+    expect(Math.min(box.width, box.height)).toBeGreaterThan(
+      0.5 * Math.min(size.width, size.height),
+    );
     const { scrollHeight, height } = await page.evaluate(() => ({
       scrollHeight: document.querySelector("#story")!.scrollHeight,
       height: innerHeight,

@@ -20,6 +20,7 @@ import { ChipRun, inMicrometers } from "../chip/run.ts";
 import { color, find, setText, write } from "../player/dom.ts";
 import { styled } from "../player/styled.ts";
 import { Director, evenly, type Scene, softly } from "../story/director.ts";
+import { STACKED } from "../story/stacked.ts";
 import { followSteps } from "../story/steps.ts";
 import { between, halfAround, PlacingStory, roomAround } from "./story.ts";
 
@@ -41,7 +42,7 @@ const line = find("#line");
 const colors = { ...chipColors(), hot: color("--hot") };
 const chip = new MovingChip(canvas, colors);
 const director = new Director();
-const isNarrow = matchMedia("(max-width: 900px)");
+const isNarrow = matchMedia(STACKED);
 
 let story: PlacingStory;
 let step = "start";

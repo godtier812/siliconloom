@@ -140,7 +140,7 @@ html:not([data-ready]) {
   }
 }
 
-@media (max-width: 900px) {
+@media (max-width: 900px) and (orientation: portrait), (max-width: 560px) {
   .story {
     /* The lower part of the screen belongs to the texts. */
     --texts: 238px;
@@ -197,5 +197,38 @@ html:not([data-ready]) {
       margin-top: 28px;
       padding: 0;
     }
+  }
+}
+
+/* --- A phone held sideways: little height, so everything gets smaller, and the texts stay next to the picture. */
+
+@media (max-height: 560px) and (min-width: 561px) and (orientation: landscape) {
+  .story {
+    --words: 40vw;
+  }
+  .cards {
+    bottom: 12px;
+  }
+  .card h2 {
+    font-size: 23px;
+  }
+  .card h2 + p {
+    margin-top: 5px;
+    font-size: 15.5px;
+    line-height: 1.32;
+  }
+  .card button {
+    height: 40px;
+    margin-top: 8px;
+    padding: 0 16px;
+    font-size: 16px;
+  }
+  .hint {
+    margin-top: 6px;
+    font-size: 15px;
+  }
+  .card button + .hint {
+    display: inline-block;
+    margin: 0 0 0 12px;
   }
 }

@@ -161,6 +161,7 @@ for (const [name, size] of [
   ["a narrow window", { width: 901, height: 640 }],
   ["a phone", { width: 390, height: 664 }],
   ["a small phone", { width: 340, height: 600 }],
+  ["a phone held sideways", { width: 844, height: 390 }],
 ] as const) {
   test(`on ${name}, the picture and the words are apart, and planned steps are small`, async ({
     page,
@@ -206,8 +207,8 @@ for (const [name, size] of [
     for (const { area } of planned) {
       expect(area).toBeLessThan(Math.min(...lit.map((step) => step.area)) / 8);
     }
-    // On a phone, the first picture shows on the same screen as the title of the road.
-    if (size.width < 900) expect(steps[0].height + steps[1].height).toBeLessThan(110);
+    // On an upright phone, the first picture shows on the same screen as the title of the road.
+    if (size.width < 500) expect(steps[0].height + steps[1].height).toBeLessThan(110);
   });
 }
 

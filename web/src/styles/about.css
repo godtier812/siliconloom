@@ -26,7 +26,7 @@
   grid-column: 2;
   grid-row: 1;
   height: calc(100svh - 84px);
-  min-height: 420px;
+  min-height: 260px;
   max-height: 980px;
 }
 #woven > :is(canvas, .still) {
@@ -202,7 +202,7 @@
   border-color: var(--text);
 }
 
-@media (max-width: 900px) {
+@media (max-width: 900px) and (orientation: portrait), (max-width: 560px) {
   .woven {
     grid-template-columns: minmax(0, 1fr);
     gap: 10px;
@@ -274,5 +274,19 @@
     align-items: baseline;
     gap: 10px;
     margin: 0;
+  }
+}
+
+@media (max-height: 560px) and (min-width: 561px) and (orientation: landscape) {
+  .says h1 {
+    font-size: 28px;
+  }
+  .says p {
+    margin-top: 8px;
+    font-size: 16px;
+    line-height: 1.35;
+  }
+  .try {
+    margin-top: 10px;
   }
 }

@@ -207,7 +207,7 @@
     font-size: 20px;
   }
   .stage {
-    height: 92vw;
+    height: min(92vw, 80svh);
     min-height: 0;
     margin-top: 14px;
   }

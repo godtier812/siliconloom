@@ -279,7 +279,7 @@ dialog::backdrop {
   font-size: 19px;
 }
 
-@media (max-width: 900px) {
+@media (max-width: 900px) and (orientation: portrait), (max-width: 560px) {
   .wall-story h1 {
     top: 9px;
     font-size: 22px;
@@ -341,5 +341,49 @@ dialog::backdrop {
   #facts dd {
     margin: 0;
     font-size: 18px;
+  }
+}
+
+@media (max-height: 560px) and (min-width: 561px) and (orientation: landscape) {
+  .wall-story h1 {
+    top: 10px;
+    font-size: 19px;
+  }
+  #wall {
+    inset: 8px 40px 10px var(--beside);
+  }
+  .live {
+    gap: 2px 16px;
+    margin-top: 8px;
+  }
+  .live dt {
+    font-size: 14px;
+  }
+  .live dd {
+    font-size: 24px;
+  }
+  .limit {
+    margin-top: 6px;
+    font-size: 15px;
+    line-height: 1.3;
+  }
+  .facts {
+    gap: 6px;
+    padding: 14px 22px 14px 4px;
+  }
+  .facts h2 {
+    font-size: 24px;
+  }
+  #facts {
+    grid-template-columns: auto 1fr;
+    gap: 0 12px;
+  }
+  #facts dd {
+    margin: 0;
+    font-size: 17px;
+  }
+  .facts :is(button, .button) {
+    height: 42px;
+    font-size: 17px;
   }
 }

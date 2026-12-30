@@ -378,6 +378,7 @@ The site felt like plain reading, so the owner asked for pages that explain them
 
 - **The rule for every page:** each part starts with a picture, an animation or something to try, and shows about 40 words at most. A test counts the words of every part and measures what comes first, on a desktop screen and on a phone.
 - **Longer texts** open on click, with the browser's own element for that. So they work with the keyboard and without JavaScript.
+- **Upright phones** show the picture above the words, and phones held sideways show both next to each other. One media query decides that for scripts and style sheets, and a test compares them.
 - **On phones, the chip of the start page** comes right after the name, and the words follow below it.
 - **What must not hide:** a fault. If a check fails, the studio opens the list of findings by itself.
 - **No claims about "every browser".** The site names the ones that were tested.
