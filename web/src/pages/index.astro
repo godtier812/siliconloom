@@ -19,7 +19,7 @@ const { gates } = chip.layout.design;
 const { rows } = chip.layout.floorplan;
 const { seed } = shown.opening;
 const millimeters = (chip.stats.wireLength / 1e6).toFixed(1);
-const what = `an 8 × 8 multiplier with ${gates.length} gates and ${millimeters} mm of wire, seed ${seed}`;
+const what = `an 8 × 8 multiplier with ${gates.length} gates and ${millimeters} mm of wire, seed\u00a0${seed}`;
 const about = `The finished layout of a multiplier. ${gates.length} gates stand in ${rows.length} rows, and wires in up to four colors cover them like cloth. Each color is one layer of metal.`;
 
 /** A small picture for each page. All of them show real chips. */

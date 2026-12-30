@@ -411,6 +411,26 @@ test("the start page leads to the studio and to every other page", async ({ page
   await expect(page.locator("h1")).toHaveText("A 4-bit adder");
 });
 
+test("on phones, the start page shows the chip first, and the words begin on the same screen", async ({
+  page,
+}) => {
+  for (const [width, height, last] of [
+    [390, 664, ".lead"],
+    [390, 844, ".words .button"], // on a taller phone, there is room for all of it
+  ] as const) {
+    await page.setViewportSize({ width, height });
+    await goTo(page, "");
+    const [title, chip, words] = await Promise.all(
+      ["h1", "#shot .stage", last].map(async (part) => (await page.locator(part).boundingBox())!),
+    );
+    expect(title.y + title.height).toBeLessThanOrEqual(chip.y + 1);
+    expect(chip.height).toBeGreaterThan(0.4 * height);
+    expect(chip.y + chip.height).toBeLessThan(words.y);
+    const end = last === ".lead" ? words.y + 24 : words.y + words.height;
+    expect(end, `${last} at ${width} x ${height}`).toBeLessThanOrEqual(height);
+  }
+});
+
 for (const javaScriptEnabled of [true, false]) {
   test.describe(javaScriptEnabled ? "without 3D" : "without JavaScript", () => {
     test.use({ javaScriptEnabled });

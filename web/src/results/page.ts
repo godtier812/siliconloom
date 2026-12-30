@@ -286,7 +286,7 @@ function arrive(chip: SmallChip): void {
     const faults = chip.checks.failed === 0 ? "without shorts or torn nets" : "with a fault";
     setText(
       "#giant",
-      `Your device built it in ${(chip.milliseconds / 1000).toFixed(1)} s, ${faults}.`,
+      `Your device built it in ${(chip.milliseconds / 1000).toFixed(1)}\u00a0s, ${faults}.`,
     );
     if (step === "size") arrange();
     return;

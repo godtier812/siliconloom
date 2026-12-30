@@ -207,7 +207,7 @@
     font-size: 20px;
   }
   .stage {
-    height: min(92vw, 80svh);
+    height: min(92vw, 46svh); /* so that the words begin on the first screen */
     min-height: 0;
     margin-top: 14px;
   }
@@ -230,5 +230,11 @@
   }
   .index .picture {
     margin: 0;
+  }
+}
+/* A phone held sideways has little height, so the chip gets most of it. */
+@media (max-width: 900px) and (orientation: landscape) {
+  .stage {
+    height: 80svh;
   }
 }
