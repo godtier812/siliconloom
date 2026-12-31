@@ -9,6 +9,7 @@ import results from "../../bench/results.json" with { type: "json" };
 import { roomAround } from "../src/algorithms/story.ts";
 import { cameraFor } from "../src/chip/moving.ts";
 import { chipFor, type Played, playedTo, stageOf } from "./chip-played.ts";
+import { letPass, lookOften, stopClock } from "./clock.ts";
 import { EXACT_DRAWINGS, goTo, openPage, problems } from "./open.ts";
 import { colorsAt } from "./pixels.ts";
 
@@ -314,26 +315,24 @@ test.describe("the five steps show what the recording holds", () => {
 // --- Motion
 
 test("it plays each step by itself, and the visitor can always take over", async ({ page }) => {
-  // The clock stands still from the start, however long the page takes to load.
-  await page.clock.install({ time: 0 });
-  await page.clock.pauseAt(1000);
+  await stopClock(page);
   await openPage(page, PATH);
   const estimate = async () => parseFloat(await page.locator("#estimate").innerText());
   // The gates come down one after the other, so the wires grow.
-  await page.clock.runFor(700);
+  await letPass(page, 700);
   const early = await estimate();
-  await page.clock.runFor(700);
+  await letPass(page, 700);
   const later = await estimate();
   expect(early).toBeGreaterThan(0);
   expect(later).toBeGreaterThan(early);
-  await page.clock.runFor(1500);
+  await letPass(page, 1500);
   await expect(chip(page)).toHaveAttribute("aria-label", /All gates stand at random places/);
   expect(await estimate()).toBeGreaterThan(later);
 
   await goToStep(page, "cool");
   const button = page.locator("#cooling");
   await expect(button).toHaveText("Pause");
-  await page.clock.runFor(4000);
+  await letPass(page, 4000);
   const heat = async () => Number(await thermometer(page).getAttribute("aria-valuenow"));
   const half = await heat();
   expect(half).toBeGreaterThan(60);
@@ -341,17 +340,17 @@ test("it plays each step by itself, and the visitor can always take over", async
   await button.click();
   await expect(button).toHaveText("Play");
   const paused = await heat();
-  await page.clock.runFor(2000);
+  await letPass(page, 2000);
   expect(await heat()).toBe(paused);
   await button.click();
-  await page.clock.runFor(9000);
+  await letPass(page, 9000);
   expect(await heat()).toBe(0);
   await expect(button).toHaveText("Play again");
   await expect(page.locator("#estimate")).toHaveText(um(adder.wire_estimate_um * 1000, 0));
 
   // A drag stops whatever plays.
   await button.click();
-  await page.clock.runFor(2000);
+  await letPass(page, 2000);
   const { x, y, width, height } = (await thermometer(page).boundingBox())!;
   await page.mouse.move(x + width / 2, y + height * 0.3);
   await page.mouse.down();
@@ -359,15 +358,14 @@ test("it plays each step by itself, and the visitor can always take over", async
   await page.mouse.up();
   const dragged = await heat();
   expect(Math.abs(dragged - 99)).toBeLessThanOrEqual(1);
-  await page.clock.runFor(2000);
+  await letPass(page, 2000);
   expect(await heat()).toBe(dragged);
   await expect(button).toHaveText("Play");
 });
 
 test("a click on a gate shows the box around its net", async ({ page }) => {
   // The camera must not move on by itself between a look at the page and the click.
-  await page.clock.install({ time: 0 });
-  await page.clock.pauseAt(1000);
+  await stopClock(page);
   await openPage(page, PATH);
   await goToStep(page, "net");
   await page.clock.runFor(700); // the whole chip is in view, before the first box
@@ -407,10 +405,9 @@ for (const [name, size] of [
 ] as const) {
   test(`on ${name}, the chip never slides under the menu or a text`, async ({ page }) => {
     await page.setViewportSize(size);
-    await page.clock.install();
+    await stopClock(page);
     await openPage(page, PATH);
-    /** Every pair of a part of the picture and a text or the menu that overlap. */
-    const overlaps = () =>
+    const look = () =>
       page.evaluate(() => {
         const isSeen = (element: Element) =>
           element.checkVisibility({ opacityProperty: true, visibilityProperty: true });
@@ -418,22 +415,33 @@ for (const [name, size] of [
           [...document.querySelectorAll(selector)]
             .filter(isSeen)
             .map((element) => ({ element, box: element.getBoundingClientRect() }));
+        const start = (element: Element) => element.outerHTML.slice(0, 40);
         const pictures = boxes("#chip, .heat.on, .dots");
         const texts = boxes("header, #story h1, .reading, .card.on > *");
-        return pictures.flatMap(({ element, box }) =>
-          texts
-            .filter(
-              ({ box: text }) =>
-                box.left < text.right - 1 &&
-                text.left < box.right - 1 &&
-                box.top < text.bottom - 1 &&
-                text.top < box.bottom - 1,
-            )
-            .map(
-              ({ element: text }) =>
-                `${element.id || element.className} and ${text.outerHTML.slice(0, 40)}`,
-            ),
-        );
+        const own = [...document.querySelectorAll(".card.on > :not(.still)")];
+        return {
+          step: document.querySelector<HTMLElement>("#story")!.dataset["step"]!,
+          isHeat: document.querySelector(".heat")!.classList.contains("on"),
+          /** Every pair of a part of the picture and a text or the menu that overlap. */
+          overlaps: pictures.flatMap(({ element, box }) =>
+            texts
+              .filter(
+                ({ box: text }) =>
+                  box.left < text.right - 1 &&
+                  text.left < box.right - 1 &&
+                  box.top < text.bottom - 1 &&
+                  text.top < box.bottom - 1,
+              )
+              .map(({ element: text }) => `${element.id || element.className} and ${start(text)}`),
+          ),
+          /** Texts and buttons of the step that are not inside the window. */
+          hidden: own
+            .filter((part) => {
+              const { top, bottom } = part.getBoundingClientRect();
+              return top < 0 || bottom > innerHeight;
+            })
+            .map(start),
+        };
       });
     // Whatever the screen, the picture stays large enough to see something in it.
     const box = (await page.locator("#chip").boundingBox())!;
@@ -450,23 +458,16 @@ for (const [name, size] of [
         scrollTo({ top, behavior: "instant" });
         dispatchEvent(new Event("scroll")); // the browser sends its own one only with the next picture
       }, top);
-      await page.clock.runFor(900);
-      expect(await overlaps(), `scrolled by ${Math.round(top)}`).toEqual([]);
-      seen.add((await story(page).getAttribute("data-step"))!);
-      // The texts and the buttons of a step are inside the window, once the menu has scrolled away.
-      const hidden = await page.evaluate(() =>
-        [...document.querySelectorAll(".card.on > :not(.still)")]
-          .filter((part) => {
-            const { top, bottom } = part.getBoundingClientRect();
-            return top < 0 || bottom > innerHeight;
-          })
-          .map((part) => part.outerHTML.slice(0, 40)),
-      );
-      if (top > 80) expect(hidden, `scrolled by ${Math.round(top)}`).toEqual([]);
-      // The thermometer shows only in the steps that use it.
-      const step = await story(page).getAttribute("data-step");
-      const isHeat = await page.locator(".heat").evaluate((heat) => heat.classList.contains("on"));
-      expect(isHeat).toBe(step === "swap" || step === "cool");
+      const where = `scrolled by ${Math.round(top)}`;
+      await lookOften(page, 900, async () => {
+        const { step, isHeat, overlaps, hidden } = await look();
+        expect(overlaps, where).toEqual([]);
+        // The texts and the buttons of a step are inside the window, once the menu has scrolled away.
+        if (top > 80) expect(hidden, where).toEqual([]);
+        // The thermometer shows only in the steps that use it.
+        expect(isHeat, where).toBe(step === "swap" || step === "cool");
+        seen.add(step);
+      });
     }
     expect([...seen]).toEqual(["start", "net", "swap", "cool", "result"]);
   });

@@ -3,6 +3,7 @@ import { expect, type Page, test } from "playwright/test";
 import { viewOf, FLOORS } from "../src/about/tilt.ts";
 import { cameraAt } from "../src/about/weave.ts";
 import { chipFor } from "./chip-played.ts";
+import { letPass, stopClock } from "./clock.ts";
 import { goTo, openPage, problems } from "./open.ts";
 import { colorsAt, countColor } from "./pixels.ts";
 
@@ -44,9 +45,7 @@ test.afterEach(({ page }) => {
 test("the threads are the wires of a real chip, each one at its place and in its color", async ({
   page,
 }) => {
-  // The clock stands still from the start, however long the page takes to load.
-  await page.clock.install({ time: 0 });
-  await page.clock.pauseAt(1000);
+  await stopClock(page);
   await openPage(page, PATH);
   await expect(stage(page)).toHaveAttribute("data-state", "playing");
   // At first there is nothing, then blue threads, then red ones across them.
@@ -129,7 +128,7 @@ test("it plays by itself, can be skipped and replayed, and then be turned", asyn
 
   await button.click();
   await expect(stage(page)).toHaveAttribute("data-state", "playing");
-  await page.clock.runFor(19_000); // it also ends by itself
+  await letPass(page, 19_000); // it also ends by itself
   await expect(stage(page)).toHaveAttribute("data-state", "done");
   expect(await turned(page)).toBe(36);
 });
