@@ -179,6 +179,7 @@ test("a failed check is shown as failed, and then no signals run", async ({ page
   await openPaused(page);
   const row = page.locator("#findings tr", { hasText: "Opens" });
   await expect(row.locator("td")).toHaveText("failed");
+  await expect(row).toBeVisible(); // the part with the findings has opened by itself
   await expect(row).toContainText(FAULT);
   await expect(page.locator("#findings td", { hasText: "failed" })).toHaveCount(1);
   await expect(page.locator("#findings td", { hasText: "passed" })).toHaveCount(5);
@@ -200,12 +201,31 @@ test("a failed check is shown as failed, and then no signals run", async ({ page
   await expect(page.locator("#reads")).toHaveText("–");
 });
 
-test("stages that do not exist say so", async ({ page }) => {
+test("one short line says that these chips cannot be manufactured yet", async ({ page }) => {
   await openPaused(page);
-  await expect(page.locator("#later")).toHaveText(
-    "Not built yet: read Verilog, simplify the logic, clock, timing, chip file.",
+  await expect(page.locator("footer > p").first()).toHaveText(
+    "These chips cannot be manufactured yet.",
   );
-  await expect(page.locator("footer")).toContainText("This chip cannot be manufactured yet.");
+  await expect(page.locator("footer > p").first()).toBeVisible();
+});
+
+test("an address with a seed opens that chip", async ({ page }) => {
+  await openPage(page, "studio/?seed=17");
+  await expect(page.locator("#seed")).toHaveValue("17");
+  await expect(page.locator("#hash")).toHaveText(chipFor(17).hash);
+  await expect(page.locator("#verdict")).toHaveText("Same as the saved chip for seed 17.");
+});
+
+test("an address with something else than a seed opens the first chip, and says so", async ({
+  page,
+}) => {
+  for (const wrong of ["seventeen", "-3", "1.5", "99999999999999999999", ""]) {
+    await openPage(page, `studio/?seed=${wrong}`);
+    await expect(page.locator("#hash"), wrong).toHaveText(chipFor(1).hash);
+    await expect(page.locator("#seed-problem"), wrong).toContainText(
+      "The seed must be a whole number",
+    );
+  }
 });
 
 test("jumping to a random step shows exactly the same as playing to that step", async ({
@@ -885,15 +905,17 @@ test("the cloth shows what its caption says, and nothing of the future", async (
   const [, place, route, check] = run.track.sections;
 
   await jumpTo(page, 1, stageOf(1, "place").last);
-  await expect(page.locator("#about-cloth")).toContainText(
-    "The height of the cloth is the wire estimate.",
+  await expect(page.locator("#about-cloth")).toHaveText(
+    /^Height of the cloth: the wire estimate, \d+\.\d µm for each stitch\.$/,
   );
   expect(await colorsIn(place.from + 0.01, place.to - 0.01)).toContain(PLAIN);
   expect(await colorsIn(route.from + 0.01, 1)).not.toContain(MET2);
   expect(await colorsIn(check.from + 0.01, 1)).not.toContain(PLAIN);
 
   await jumpTo(page, 1, stageOf(1, "route").last);
-  await expect(page.locator("#about-cloth")).toContainText("Colored stitches are wires,");
+  await expect(page.locator("#about-cloth")).toHaveText(
+    /^Colored stitches: wires, \d+\.\d µm each\. White: conflicts, one each\.$/,
+  );
   const routed = await colorsIn(route.from + 0.01, route.to - 0.01);
   for (const color of [MET1, MET2, WHITE]) expect(routed).toContain(color);
   expect(await colorsIn(check.from + 0.01, 1)).not.toContain(PLAIN);
@@ -919,10 +941,24 @@ test("the keyboard alone can do everything", async ({ page, browserName }) => {
     );
   }
   const own = reached.filter((name) => !name.endsWith("link"));
+  const parts = [
+    "What happens in each stage",
+    "What the check found",
+    "About the hash",
+    "Keyboard",
+  ];
   expect(own).toEqual([
     ...["Floorplan", "Place", "Route", "Check", "Signals"],
     ...["timeline", "play", "back", "next", "speed", "seed", "Build"],
+    ...parts,
   ]);
+  // The longer texts open with the keyboard, too.
+  for (const title of parts) {
+    const part = page.locator("details", { has: page.locator("summary", { hasText: title }) });
+    await expect(part.locator(".inside")).toBeHidden();
+    await part.locator("summary").press("Enter");
+    await expect(part.locator(".inside")).toBeVisible();
+  }
 
   await timeline(page).press("Home");
   const stages = ["floorplan", "place", "route", "check", "signals"] as const;

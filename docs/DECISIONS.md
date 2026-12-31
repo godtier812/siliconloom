@@ -333,9 +333,9 @@ The owner chose from still pictures of real builds on December 27, 2026.
 
 ### D-46 How the other pages get their contents
 
-- **Nothing is written down twice.** `/limits/` and the credits on `/about/` are made from the documents, `/results/` from `bench/results.json`, and the code on `/algorithms/placement/` is cut out of the source file. All of that happens when the site is built. If a part cannot be found, the build stops.
+- **Nothing is written down twice.** `/results/` is made from `bench/results.json`, `/licenses/` from the license files, and the code on `/algorithms/placement/` is cut out of the source file. All of that happens when the site is built. If a part cannot be found, the build stops. The limits and the credits had pages as well, until M1.5 (D-49).
 - **Still pictures** of finished chips are SVG, made by the real engine when the site is built. So they show without JavaScript. The build also stops if such a chip differs from the saved one.
-- **The start page** has the multiplier as a still picture for everyone who cannot see the 3D scene (D-47).
+- **The start page** has the multiplier as a still picture for everyone who cannot see the 3D scene (D-47). Since M1.5, a small picture of a real chip also leads to each other page. All of them are made when the site is built.
 - **The lesson** keeps one picture in view, and its five steps change what the picture shows. Each step has an address, so links and the Back button work. Without JavaScript, all steps can be read one after the other.
 - **Taking out a via** in the lesson uses the independent checker and the simulator, not a list of prepared answers. Values that nobody can know are shown as unknown.
 - **Code** is shown in the font of the device. In B612 Mono, a dot stands so far left that file names seem to have gaps.
@@ -352,6 +352,7 @@ The owner chose from still pictures of real builds on December 27, 2026.
 - **Loose threads** show the connections that still need a wire, as in the studio. Without them, the first seconds were dark and empty.
 - **Without 3D,** a still picture of the same chip shows. The same happens if the data or the script cannot be loaded, or if the graphics card drops the picture. For people who asked for less motion, the shot starts with the finished chip.
 - **Speed:** it only draws while something moves and somebody can see it, and only the metal that exists by then. If the pictures come too slowly, they get fewer pixels, and then no glow until the last picture.
+- **Phones in low-power mode** show 30 pictures per second instead of 60, however little there is to draw. The shot used to take that for a slow computer and got blurry. Now it first measures how fast pictures come while nothing is drawn, and compares with that. Two other ways were left out: asking for the battery, because not every browser tells, and trying fewer pixels first, because a visitor would see it.
 - **Size budgets, kept by a test:** 200 KB for the page before the 3D part, 300 KB for the data, and 200 KB for the 3D part itself. All of them compressed.
 
 ### D-48 How the website is published (OPEN-08, decided)
@@ -363,6 +364,57 @@ The owner chose from still pictures of real builds on December 27, 2026.
 - **Rights:** this one job may write to GitHub Pages and prove to it where the files come from. Everything else still only reads the repo, and nothing uses a secret. A test checks these rules, and it refuses a second job that publishes.
 - **Price:** the browsers wait until the first job has passed. So if the linter finds something, they do not start.
 - **Address:** <https://godtier812.github.io/siliconloom/>, live since December 28, 2026.
+
+### D-49 What leaves the website in M1.5
+
+The site felt like plain reading, so the owner asked for pages that explain themselves with pictures and motion.
+
+- **The page about limits.** [LIMITS.md](LIMITS.md) stays in the repo, and so does the table in the README.
+- **The credits on `/about/`.** [CREDITS.md](CREDITS.md) stays in the repo. One small link in the footer leads to `/licenses/`, which holds the full text of every license that the site itself needs: two fonts, Three.js, the SKY130 data, the borrowed math and the constants of the random numbers. A test compares each text with its file.
+- **Rows and tables that say "not measured yet"** (D-52).
+- **The row "Not built yet" in the studio.** The stages that are still missing show on `/about/` instead, on the road from code to a finished chip, marked as planned. In the studio, one short line stays: these chips cannot be manufactured yet.
+
+### D-50 Showing before telling
+
+- **The rule for every page:** each part starts with a picture, an animation or something to try, and shows about 40 words at most. A test counts the words of every part and measures what comes first, on a desktop screen and on a phone.
+- **Longer texts** open on click, with the browser's own element for that. So they work with the keyboard and without JavaScript.
+- **Upright phones** show the picture above the words, and phones held sideways show both next to each other. One media query decides that for scripts and style sheets, and a test compares them.
+- **On phones, the chip of the start page** comes right after the name, and the words follow below it.
+- **What must not hide:** a fault. If a check fails, the studio opens the list of findings by itself.
+- **No claims about "every browser".** The site names the ones that were tested.
+- **An address can name a seed,** such as `/studio/?seed=17`, so that other pages can open a certain chip there.
+
+### D-51 How the page about placement tells its story
+
+The owner chose from sketches on December 28, 2026: the chip fills the window, and a camera zooms in on what is being explained.
+
+- **One picture, five steps:** the random start, the box around a net, two real moves, the cooling, and the result next to the start. The chip and the texts have fixed places of their own on the screen, and only empty marks scroll. So the chip cannot slide under the menu or under a text, on any screen. A test scrolls through the page on four screens and looks for overlaps.
+- **Everything comes from the recording** of a build on the visitor's device, and the page asks for another seed on demand. Tests read the recording a second time and compare all numbers, the places of the gates in the picture, and both halves of the last one.
+- **Which two moves show why bad ones are kept.** In the sketch, a bad move was followed by a good one, but the good one would have helped just as much alone. Now the page looks for two swaps in a row that only help together: each one alone makes the wires longer. Of all such pairs while the chip is hot, it takes the clearest one. Seeds 1 to 100 all have one.
+- **What was left out:** the replay step by step with its timeline, speed and seed box. The studio has all of that. Moves that the placer turned down do not show, because the recording does not hold them.
+- **The thermometer** only shows in the two steps that use it.
+- **Without JavaScript,** or if the engine cannot start, the same five steps stand one below the other, with still pictures of the same chip.
+- **The place is kept.** While its script starts, the page is much shorter, so a browser cannot scroll back after a reload. The page remembers the place in the storage of the tab, which the browser forgets when the tab is closed.
+
+### D-52 How the results page shows its numbers
+
+The owner chose from sketches on December 28, 2026: the chips themselves become the charts.
+
+- **A wall of 100 adders,** seeds 1 to 100, built on the visitor's device by up to four workers. While the page scrolls, the same chips line up as a histogram, then turn into threads that compare the random start with the result. The last step shows the multiplier next to the adder, at the same scale. A click opens a chip, which builds itself again.
+- **What a chip hands to the page** is small: its numbers, its gates and its wires. The recording stays in the worker, because 100 of them would need a lot of memory. An opened chip is built once more, with its recording.
+- **Words about the check** say what it looks for: shorts and torn nets, but not the spacing that the factory demands. If a chip has a fault, the counter, the title and a cross on the chip say so. A test plants such faults.
+- **"The same as the saved chips"** is counted live, by comparing 100 hashes. So the page speaks about the visitor's own browser instead of all browsers.
+- **Tables open on click.** They still come from `bench/results.json`, and tests compare every number and every label. Rows for what nobody has measured are gone. If a script writes such a number into the file one day, the site does not build until the page has a place for it.
+- **A column of the histogram** stands for 1.5 µm of wire. Of five widths that were tried, this one gives the chips the most room.
+
+### D-53 How the page about the project looks
+
+The owner chose from sketches on December 28, 2026: the animation of one of them, and the road of the other.
+
+- **"It looks woven. It's stacked."** The wires of a real adder, built on the visitor's device, are pulled in like threads. Then the chip tilts, and its layers show as floors that are pulled apart. After that, the visitor can turn it. It plays once, can be skipped, and stops as soon as nobody sees it.
+- **A flat drawing** instead of the 3D library of the start page, because lines on floors need nothing more. The page stays small, and it also works where 3D is switched off.
+- **The road from code to a finished chip** has eleven steps. The six that work have a picture, and each picture is a moment of the same real build. The five others are small dashed dots marked "planned". A step gets its picture once it works.
+- **The picture of the check** shows what the check looks at: the metal alone, with a ring around every pin that it reaches. In the sketch it looked like the picture of the finished wires. If the check had found a fault, the site would not build.
 
 ## How unclear parts of the plan are read
 

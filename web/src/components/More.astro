@@ -1,0 +1,20 @@
+---
+/** A part of a page that opens on click. Whoever wants to know more finds the longer texts in it. */
+interface Props {
+  title: string;
+  /** Something short behind the title. */
+  note?: string;
+  id?: string;
+}
+const { title, note, id } = Astro.props;
+---
+
+<details class="more" id={id}>
+  <summary>
+    <span>{title}</span>
+    {note !== undefined && <small>{note}</small>}
+  </summary>
+  <div class="inside">
+    <slot />
+  </div>
+</details>

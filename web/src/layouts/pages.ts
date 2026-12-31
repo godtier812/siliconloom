@@ -3,32 +3,27 @@ export const PAGES = [
   {
     path: "studio/",
     name: "Studio",
-    about: "Build a 4-bit adder and replay every change, from the empty chip to the finished sum.",
+    about: "Build a 4-bit adder and replay every change.",
   },
   {
     path: "learn/what-a-chip-is/",
     name: "Learn",
-    about: "What a chip is, in five steps. Take one apart, watch it grow, and break it.",
+    about: "Take a chip apart, then break it.",
   },
   {
     path: "algorithms/placement/",
     name: "Placement",
-    about: "How the gates find their places: the idea, the math, the real code and its results.",
+    about: "See how gates find their places.",
   },
   {
     path: "results/",
     name: "Results",
-    about: "Every number measured so far, and what nobody has measured yet.",
-  },
-  {
-    path: "limits/",
-    name: "Limits",
-    about: "What is real, what is simplified, and why these chips cannot be manufactured yet.",
+    about: "Let your device build 100 chips.",
   },
   {
     path: "about/",
     name: "About",
-    about: "What this project is, and the work of others that it uses.",
+    about: "The road from code to a chip.",
   },
 ] as const;
 

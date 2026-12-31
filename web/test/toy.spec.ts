@@ -630,14 +630,30 @@ test("the keys and the mouse wheel still scroll the page", async ({ page }) => {
   await openPaused(page);
   await page.evaluate(() => (document.activeElement as HTMLElement).blur());
   const top = () => page.evaluate(() => scrollY);
+  /** Waits until the page stands still. After a key, some browsers let it glide for a while. */
+  const still = () =>
+    page.evaluate(
+      () =>
+        new Promise<number>((resolve) => {
+          let [last, times] = [scrollY, 0];
+          const look = () => {
+            times = scrollY === last ? times + 1 : 0;
+            last = scrollY;
+            if (times === 10) resolve(last);
+            else requestAnimationFrame(look);
+          };
+          look();
+        }),
+    );
   await page.keyboard.press("Space");
   await expect.poll(top).toBeGreaterThan(100);
   await page.keyboard.press("ArrowRight");
   expect(await stepOf(page)).toBe(0);
+  await still();
   await page.evaluate(() => scrollTo(0, 0));
   await timeline(page).scrollIntoViewIfNeeded();
-  const before = await top();
   await timeline(page).hover();
+  const before = await still();
   await page.mouse.wheel(0, 200);
   await expect.poll(top).toBeGreaterThan(before);
   expect(await stepOf(page)).toBe(0);
@@ -890,12 +906,10 @@ test("the fonts and everything else come from the page's own address", async ({
     [...document.fonts].filter((font) => font.status === "loaded").map((font) => font.family),
   );
   expect(fonts.map((name) => name.replaceAll('"', "")).sort()).toEqual(["B612 Mono", "Jost"]);
-  const licenses = page.locator("footer a", { hasText: /^license$/ });
-  await expect(licenses).toHaveCount(2);
-  for (const link of await licenses.all()) {
-    const answer = await page.request.get((await link.getAttribute("href"))!);
-    expect(await answer.text()).toContain("SIL OPEN FONT LICENSE Version 1.1");
-  }
+  // Both fonts have to come with their licenses.
+  const link = page.locator("footer a", { hasText: "Licenses" });
+  const answer = await page.request.get((await link.getAttribute("href"))!);
+  expect((await answer.text()).match(/SIL OPEN FONT LICENSE Version 1\.1/g)).toHaveLength(2);
   expect(outside).toEqual([]);
 });
 
@@ -911,7 +925,7 @@ test("after going away and back, the speed is the one that the menu shows", asyn
   await openPaused(page);
   await page.getByLabel("Speed").selectOption("4");
   await page.locator("footer a").first().click();
-  await expect(page).toHaveURL(/OFL/);
+  await expect(page).toHaveURL(/licenses/);
   await page.goBack();
   await page.locator("html[data-ready]").waitFor();
   await page.clock.pauseAt(Date.now() + 60_000);

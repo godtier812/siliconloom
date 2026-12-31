@@ -3,6 +3,7 @@
  * wait for it. Where it cannot run, the still picture of the same chip stays.
  */
 import type { OpeningData } from "./data.ts";
+import { restingPace } from "./pace.ts";
 
 const root = document.querySelector<HTMLElement>("#shot")!;
 
@@ -24,12 +25,14 @@ async function load(): Promise<void> {
     return;
   }
   try {
-    const [{ startShow }, answer] = await Promise.all([
+    // While the rest loads, nothing is drawn yet, so this is the time to see how fast the screen is.
+    const [{ startShow }, answer, resting] = await Promise.all([
       import("./show.ts"),
       fetch(root.dataset["source"]!),
+      restingPace(),
     ]);
     if (!answer.ok) throw new Error(`Its data did not arrive (${answer.status}).`);
-    await startShow(root, (await answer.json()) as OpeningData, context);
+    await startShow(root, (await answer.json()) as OpeningData, context, resting);
   } catch (error) {
     stayFlat(error instanceof Error ? error.message : String(error));
   }

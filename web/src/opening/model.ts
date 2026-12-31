@@ -249,7 +249,9 @@ export class OpeningModel {
         return `Round ${round + 1} starts with ${conflicts} ${conflicts === 1 ? "conflict" : "conflicts"}.`;
       }
       case "check":
-        return `Separate code checks the metal and finds ${failed === 0 ? "no fault" : "faults"}.`;
+        return failed === 0
+          ? "Our own check finds no shorts and no torn nets."
+          : "Our own check finds faults.";
       case "signals": {
         const set = Math.max(
           0,

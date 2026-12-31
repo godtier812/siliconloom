@@ -4,7 +4,7 @@ import saved from "../../../engine/test/expected/chip-results.json" with { type:
 import { drawHash } from "../player/canvas.ts";
 import { element, find, setText, showHash, write } from "../player/dom.ts";
 import { type Now, Player } from "../player/player.ts";
-import { SeedBox } from "../player/seed.ts";
+import { parseSeed, SeedBox } from "../player/seed.ts";
 import { styled } from "../player/styled.ts";
 import { Builder, bugReport, type Built, type Failure } from "./builder.ts";
 import { ChipCloth, type Woven } from "./cloth.ts";
@@ -76,18 +76,18 @@ function aboutCloth(stage: Stage, woven: Woven): string {
   const stitch = (nm: number) => `${inMicrometers(nm)} µm`;
   switch (stage) {
     case "place":
-      return `The height of the cloth is the wire estimate. One stitch stands for ${stitch(woven.estimatePerStitch)}. Drag the cloth to replay.`;
+      return `Height of the cloth: the wire estimate, ${stitch(woven.estimatePerStitch)} for each stitch.`;
     case "route": {
       const each =
         woven.conflictsPerStitch === 1 ? "one each" : `up to ${woven.conflictsPerStitch} each`;
-      return `Colored stitches are wires, ${stitch(woven.wirePerStitch)} each. White ones at the top are conflicts, ${each}.`;
+      return `Colored stitches: wires, ${stitch(woven.wirePerStitch)} each. White: conflicts, ${each}.`;
     }
     case "check":
-      return "The height of the cloth is the share of checks that passed. The others did not run.";
+      return "Height of the cloth: the share of checks that passed. The others did not run.";
     case "signals":
-      return "Light stitches are nets at 1, and dark ones are nets at 0.";
+      return "Light stitches: nets at 1. Dark ones: nets at 0.";
     default:
-      return "The cloth will show the whole build over time. Drag it to replay.";
+      return "Drag the cloth to replay any moment.";
   }
 }
 
@@ -161,6 +161,23 @@ function showChecks(checks: readonly CheckResult[]): void {
       return row;
     }),
   );
+  // A fault must not hide in a part that is closed.
+  if (!run.isSound) find("#findings").closest("details")!.open = true;
+}
+
+/** One bar for each stage, as long as its time. The signals are only recorded, so they have none. */
+function showTimes(times: Built["times"]): void {
+  const stages = STAGES.slice(1, -1).map((stage) => ({ stage, time: times[stage] ?? 0 }));
+  const longest = Math.max(...stages.map(({ time }) => time));
+  find("#times").replaceChildren(
+    ...stages.flatMap(({ stage, time }) => {
+      const bar = document.createElement("i");
+      bar.style.setProperty("--share", String(longest === 0 ? 0 : time / longest));
+      const value = element("dd", inMilliseconds(time));
+      value.prepend(bar);
+      return [element("dt", stage.charAt(0).toUpperCase() + stage.slice(1)), value];
+    }),
+  );
 }
 
 function showBuilt(now: Built, options?: { wait: boolean }): void {
@@ -176,12 +193,7 @@ function showBuilt(now: Built, options?: { wait: boolean }): void {
   setText("#rows", String(rows.length));
   setText("#size", `${inMicrometers(core.x2, 2)} × ${inMicrometers(core.y2, 2)} µm`);
   showChecks(checks);
-  find("#times").replaceChildren(
-    ...STAGES.slice(1, -1).flatMap((stage) => [
-      element("dt", stage.charAt(0).toUpperCase() + stage.slice(1)),
-      element("dd", inMilliseconds(built.times[stage] ?? 0)),
-    ]),
-  );
+  showTimes(built.times);
   run.track.sections.forEach(({ from, to }, i) => {
     stageButtons[i].style.setProperty("--share", String(to - from));
   });
@@ -269,4 +281,9 @@ const redraw = () => {
 };
 new ResizeObserver(redraw).observe(root);
 addEventListener("resize", redraw); // also when the page is zoomed or moves to another screen
-build(1, { wait: true });
+
+/** Other pages link to a certain chip, such as "studio/?seed=17". */
+const wanted = new URLSearchParams(location.search).get("seed");
+const seed = wanted === null ? 1 : parseSeed(wanted);
+build(seed ?? 1, { wait: true });
+if (seed === undefined) seedBox.refuse("So this is the chip for seed 1.");

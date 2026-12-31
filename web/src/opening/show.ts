@@ -33,6 +33,8 @@ export async function startShow(
   root: OpeningElement,
   data: OpeningData,
   context: WebGL2RenderingContext,
+  /** The time from one picture to the next while nothing is drawn, in milliseconds. */
+  resting: number,
 ): Promise<void> {
   await styled();
   const find = <T extends Element>(selector: string) => root.querySelector<T>(selector)!;
@@ -62,7 +64,7 @@ export async function startShow(
   let quality = 1;
   let frame = 0;
   let before = 0;
-  const pace = new Pace();
+  const pace = new Pace(resting);
 
   const density = () => {
     const full = Math.min(devicePixelRatio, 2);

@@ -49,6 +49,8 @@ Plain meanings of the terms used in this project.
 | WebGL | The way a browser draws in 3D with the graphics card |
 | Shader | A small program on the graphics card. It decides where a shape goes and which color each pixel gets |
 | Median | The middle one of several values: half of them are smaller, and half are larger |
+| Histogram | A chart with one column for each range of values. The more values lie in a range, the higher its column |
+| Low-power mode | A setting that lets a phone save its battery. Browsers then show fewer pictures per second |
 | Pixel density | How many real screen pixels make up one layout pixel. Many phones have 3 |
 | Time scrubber | A bar you drag to move through a recording, as in a video player |
 | Reduced motion | A setting in the operating system that asks apps and websites to avoid animation |
@@ -70,6 +72,7 @@ Plain meanings of the terms used in this project.
 | Verilog | A language that describes hardware instead of a list of steps |
 | Netlist | A graph: logic gates are nodes and wires are edges |
 | Gate | A tiny circuit that computes one bit from others, such as "both inputs are 1" |
+| Transistor | A tiny electric switch. Every gate is made of several |
 | Pin | The spot on a gate where a wire connects |
 | Port | The spot where a signal enters or leaves the chip |
 | Net | One electrical connection that joins two or more pins |
@@ -97,6 +100,10 @@ Plain meanings of the terms used in this project.
 | Crosstalk | A signal on one wire that disturbs the wire next to it |
 | Antenna check | While a chip is made, a long wire can collect charge and damage a gate. This check looks for such wires |
 | Electromigration | Metal that slowly moves along with the current, until a wire breaks |
+| Aging | Transistors that get slower over the years |
+| Package (of a chip) | The case around a chip, with the connections that lead out of it |
+| Statistical variation | Small differences between transistors that were meant to be the same |
+| Layout-dependent effect | A change in how a transistor works because of what lies next to it |
 | Pad | The wider spot of metal around a via, on the layer above and the layer below |
 | Landing point | A grid point where a contact fits completely inside a gate's pin |
 | Power rail | A strip of metal along the edge of a row that brings power to its gates |

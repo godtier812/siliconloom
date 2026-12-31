@@ -1,0 +1,82 @@
+---
+/** The licenses of everything by others that this site carries, each one straight from its own file. */
+import random123 from "../../../../docs/licenses/random123.txt?raw";
+import math from "../../../../engine/src/core/math.ts?raw";
+import sky130 from "../../../../pdk/sky130/LICENSE?raw";
+import three from "../../../node_modules/three/LICENSE?raw";
+import b612 from "../../fonts/b612-mono/OFL.txt?raw";
+import jost from "../../fonts/jost/OFL.txt?raw";
+import More from "../../components/More.astro";
+import Page from "../../layouts/Page.astro";
+import { REPO } from "../../layouts/pages.ts";
+import "../../styles/text.css";
+
+/** Sun's notice stands at the top of the file with the borrowed functions. */
+const sun = /@license\n([\s\S]*?)\n \*\//
+  .exec(math)?.[1]
+  .split("\n")
+  .map((line) => line.replace(/^ \* ?/, ""))
+  .join("\n");
+if (sun === undefined) throw new Error("engine/src/core/math.ts has lost its license notice.");
+
+const parts = [
+  {
+    name: "Jost",
+    license: "SIL Open Font License 1.1",
+    use: "The letters on every page. The file is unchanged.",
+    text: jost,
+  },
+  {
+    name: "B612 Mono",
+    license: "SIL Open Font License 1.1",
+    use: "The letters of a hash. The file is unchanged.",
+    text: b612,
+  },
+  {
+    name: "Three.js",
+    license: "MIT License",
+    use: "Draws the 3D view on the start page. The code is unchanged.",
+    text: three,
+  },
+  {
+    name: "SKY130",
+    license: "Apache License 2.0",
+    use: "The sizes of the gates and the metal layers. Copyright 2020 The SkyWater PDK Authors. A script has trimmed and rearranged their files.",
+    text: sky130,
+  },
+  {
+    name: "fdlibm",
+    license: "Sun's own terms",
+    use: "Four math functions, translated from C to TypeScript.",
+    text: sun,
+  },
+  {
+    name: "Random123",
+    license: "BSD 3-clause license",
+    use: "Constants of the random numbers.",
+    text: random123,
+  },
+];
+---
+
+<Page
+  title="Licenses"
+  description="The work of others that the website of SiliconLoom carries, each with the full text of its license."
+  path="licenses/"
+>
+  <section class="text">
+    <h1>Licenses</h1>
+    {parts.map(({ name, license, use, text }) => (
+      <More title={name} note={license}>
+        <p>{use}</p>
+        {/* A browser leaves out the first line break in here, so it gets one more. */}
+        <pre set:text={`\n${text}`} />
+      </More>
+    ))}
+    <p class="note">
+      This is the work of others that the site carries. The{" "}
+      <a href={`${REPO}/blob/main/docs/CREDITS.md`}>credits on GitHub</a> name everything that the
+      project uses.
+    </p>
+  </section>
+</Page>

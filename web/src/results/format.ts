@@ -2,6 +2,7 @@
 
 /** What a page says instead of a number that does not exist. */
 const NOT_MEASURED = "not measured yet";
+export const isMeasured = (value: number | null): value is number => value !== null;
 
 export function number(value: number | null, unit = ""): string {
   if (value === null) return NOT_MEASURED;

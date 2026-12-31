@@ -1,9 +1,5 @@
 /* The page about placement. */
 
-.problem {
-  font-size: clamp(20px, 1.6vw, 25px);
-  line-height: 1.35;
-}
 #stopped {
   margin: 20px var(--side) 0;
   padding: 14px 18px;
@@ -11,50 +7,182 @@
   border-radius: 14px;
 }
 
-.demo {
-  display: grid;
-  grid-template:
-    "picture live" 1fr
-    "timeline timeline" auto
-    "about-cloth about-cloth" auto
-    "controls controls" auto / minmax(0, 1fr) clamp(300px, 28vw, 420px);
-  column-gap: 32px;
+/* --- The chip has its own part of the screen. While the camera is close, the chip fades out at the edges. */
+
+.placing {
+  --beside: calc(var(--side) + var(--words) + 24px);
+  --thermometer: 92px;
 }
-.demo #picture {
-  grid-area: picture;
-  width: 100%;
-  height: clamp(400px, calc(100vh - 330px), 720px);
+.placing h1 {
+  position: absolute;
+  left: var(--side);
+  top: 26px;
+  font-size: 26px;
 }
-.live {
-  grid-area: live;
-  align-self: center;
-  padding-right: var(--side);
+#chip,
+.compare {
+  position: absolute;
+  inset: 0 var(--thermometer) 56px var(--beside);
 }
-.live p {
-  font-size: 18px;
-  line-height: 1.4;
-  text-wrap: pretty;
+#chip {
+  width: calc(100% - var(--beside) - var(--thermometer));
+  height: calc(100% - 56px);
+  mask-image:
+    linear-gradient(90deg, transparent, #000 22px calc(100% - 22px), transparent),
+    linear-gradient(transparent, #000 7px calc(100% - 7px), transparent);
+  mask-composite: intersect;
 }
-.live dl {
+[data-step="net"] #chip.points {
+  cursor: pointer;
+}
+
+/* --- The number that everything is about, also as a thread */
+
+.reading {
+  position: absolute;
+  left: var(--side);
+  top: 78px;
+  width: var(--words);
+}
+.reading span {
   display: block;
-  margin-top: 22px;
+  color: var(--dim);
+}
+.reading b {
+  font-weight: 400;
+  font-size: 46px;
+  line-height: 1.1;
   font-variant-numeric: tabular-nums;
 }
-.live dt {
-  color: var(--dim);
-  line-height: 1.3;
+.yarn {
+  margin-top: 8px;
+  height: 12px;
+  border-radius: 6px;
+  background: var(--rail);
 }
-.live dd {
-  margin-bottom: 14px;
-  font-size: 32px;
-  line-height: 1.2;
+.yarn i {
+  display: block;
+  width: calc(100% * var(--share, 0));
+  height: 100%;
+  border-radius: 6px;
+  background: repeating-linear-gradient(115deg, #ece6d8 0 5px, #bdb6a6 5px 8px);
+}
+
+.verdict {
+  margin-top: 14px;
+  min-height: 2.9em;
+  color: var(--dim);
+  font-size: 19px;
+  line-height: 1.4;
+}
+.verdict b {
+  font-size: 25px;
+}
+[data-for="cool"] .verdict,
+[data-for="net"] .verdict {
+  min-height: 0;
+}
+.verdict[data-way="longer"] b:first-child {
+  color: var(--hot);
+}
+.verdict[data-way="shorter"] b:first-child {
+  color: var(--there);
+}
+
+/* --- The thermometer. It only shows in the steps that use it. */
+
+.heat {
+  position: absolute;
+  right: 40px;
+  top: 17%;
+  height: 58%;
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr) auto;
+  justify-items: center;
+  gap: 6px;
+  color: var(--dim);
+  font-size: 16px;
+}
+:is(.heat, .compare) {
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.25s;
+}
+:is(.heat, .compare).on {
+  opacity: 1;
+  pointer-events: auto;
+}
+#thermometer {
+  position: relative;
+  width: 44px;
+  cursor: ns-resize;
+  touch-action: none;
+  border-radius: 14px;
+}
+#thermometer::before,
+#thermometer i {
+  content: "";
+  position: absolute;
+  inset: 0 10px;
+  border-radius: 12px;
+}
+#thermometer::before {
+  border: 2px solid var(--thread);
+}
+#thermometer i {
+  inset: auto 10px 0;
+  height: max(24px, 100% * var(--share, 1));
+  background: color-mix(in srgb, var(--hot) calc(100% * var(--share, 1)), var(--cold));
+}
+
+/* --- The line between the random start and the result */
+
+.compare {
+  cursor: ew-resize;
+  touch-action: pan-y pinch-zoom;
+  -webkit-user-select: none;
+  user-select: none;
+}
+.compare span {
+  position: absolute;
+  top: calc(var(--bottom) * 1px);
+  white-space: nowrap;
+  color: var(--dim);
+  font-size: 18px;
+}
+#before {
+  left: calc(var(--left) * 1px);
+}
+#after {
+  right: calc(100% - var(--right) * 1px);
   color: var(--text);
 }
-#about-cloth {
-  grid-area: about-cloth;
-  padding: 8px var(--side) 0;
-  min-height: 2em;
+#line {
+  position: absolute;
+  left: calc(var(--line) * 1px - 22px);
+  top: calc(var(--top) * 1px);
+  height: calc((var(--bottom) - var(--top) - 34) * 1px);
+  width: 44px;
+  display: grid;
+  place-items: center;
+  border-radius: 14px;
 }
+#line::before {
+  content: "";
+  position: absolute;
+  inset: 0 20.5px;
+  background: var(--text);
+}
+#line svg {
+  position: relative;
+  box-sizing: content-box;
+  padding: 15px 11px;
+  border-radius: 50%;
+  background: var(--text);
+  fill: var(--background);
+}
+
+/* --- Still pictures, for the parts that open and for pages without the script */
 
 .boxes {
   display: grid;
@@ -62,30 +190,6 @@
   gap: 28px;
   max-width: 880px;
 }
-.still .loose {
-  fill: none;
-  stroke: var(--text);
-  stroke-width: 6px;
-  opacity: 0.6;
-}
-.still .box {
-  fill: var(--there);
-  fill-opacity: 0.09;
-  stroke: var(--there);
-  stroke-width: 6px;
-  stroke-dasharray: 8 22;
-}
-/* The half of the way around that counts: one width and one height. */
-.still .half {
-  fill: none;
-  stroke: var(--there);
-  stroke-width: 16px;
-  stroke-linejoin: round;
-}
-.still circle {
-  fill: var(--text);
-}
-
 .formula {
   padding: 6px 0 6px 1.2em;
   font-size: 1.25em;
@@ -114,64 +218,144 @@ var {
   --astro-code-token-string: var(--close);
   --astro-code-token-string-expression: var(--close);
   --astro-code-token-link: var(--text);
-  padding: 20px 24px;
-  border-radius: 14px;
-  font: 14.5px/1.55 var(--code);
 }
-.text .astro-code {
+.more pre.astro-code {
   max-width: 62em;
+  font-size: 14px;
 }
 .astro-code code {
   font: inherit;
 }
-.references {
-  font-size: 16px;
-}
-.keys {
-  grid-template-columns: minmax(0, 44em);
-}
 
-@media (max-width: 900px) {
-  .demo {
-    grid-template:
-      "picture" auto
-      "live" auto
-      "timeline" auto
-      "controls" auto
-      "about-cloth" auto / minmax(0, 1fr);
+@media (max-width: 900px) and (orientation: portrait), (max-width: 560px) {
+  .placing {
+    --beside: 0px;
+    --thermometer: 0px;
+    /* The thermometer lies between the chip and the text, and only in the steps that use it. */
+    --heat: 46px;
   }
-  .demo #picture {
-    height: 100vw;
+  .placing h1 {
+    top: 9px;
+    font-size: 22px;
   }
-  .live {
-    padding: 0 var(--side) 10px;
+  #chip,
+  .compare {
+    inset: 62px 0 var(--texts);
   }
-  .live p {
+  #chip {
+    width: 100%;
+    height: calc(100% - 62px - var(--texts));
+  }
+  .reading {
+    top: 8px;
+    right: var(--side);
+    width: auto;
+  }
+  .reading span {
     display: none;
   }
-  .live dl {
-    display: grid;
-    grid-template-columns: 1fr auto;
-    gap: 2px 16px;
-    margin: 0;
-    align-items: baseline;
-  }
-  .live dt {
-    font-size: 15px;
-  }
-  .live dd {
-    margin: 0;
-    font-size: 19px;
+  .reading b {
+    display: block;
+    font-size: 24px;
     text-align: right;
+  }
+  .yarn {
+    margin-top: 5px;
+    height: 9px;
+  }
+  .verdict {
+    margin-top: 8px;
+    min-height: 2.8em;
+    font-size: 16px;
+  }
+  .verdict b {
+    font-size: 19px;
+  }
+  .card .verdict + button {
+    margin-top: 8px;
+  }
+  .heat {
+    inset: auto var(--side) var(--texts);
+    height: var(--heat);
+    display: flex;
+    flex-direction: row-reverse;
+    align-items: center;
+    gap: 10px;
+    /* So the chip ends above it, also while the camera is close. */
+    background: var(--background);
+  }
+  #thermometer {
+    flex: 1;
+    width: auto;
+    height: 44px;
+    cursor: ew-resize;
+    touch-action: pan-y pinch-zoom;
+  }
+  #thermometer::before {
+    inset: 11px 0;
+  }
+  #thermometer i {
+    inset: 11px auto 11px 0;
+    height: auto;
+    width: max(22px, 100% * var(--share, 1));
+  }
+  .compare span {
+    font-size: 15px;
   }
   .boxes {
     grid-template-columns: minmax(0, 1fr);
   }
-  .astro-code {
-    margin-left: calc(-1 * var(--side));
-    margin-right: calc(-1 * var(--side));
-    padding: 16px var(--side);
-    border-radius: 0;
+  .more pre.astro-code {
     font-size: 12.5px;
+  }
+}
+
+@media (max-height: 560px) and (min-width: 561px) and (orientation: landscape) {
+  .placing {
+    --thermometer: 74px;
+  }
+  .placing h1 {
+    top: 10px;
+    font-size: 19px;
+  }
+  #chip,
+  .compare {
+    bottom: 0;
+  }
+  #chip {
+    height: 100%;
+  }
+  .reading {
+    top: 8px;
+  }
+  .reading span {
+    display: none;
+  }
+  .reading b {
+    display: block;
+    font-size: 22px;
+    text-align: right;
+  }
+  .yarn {
+    margin-top: 4px;
+    height: 8px;
+  }
+  .verdict {
+    margin-top: 6px;
+    min-height: 2.6em;
+    font-size: 15px;
+    line-height: 1.3;
+  }
+  .verdict b {
+    font-size: 18px;
+  }
+  .compare span {
+    font-size: 14px;
+  }
+  .heat {
+    right: 26px;
+    top: 12%;
+    height: 76%;
+    font-size: 14px;
   }
 }

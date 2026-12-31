@@ -43,7 +43,7 @@ The same tests run in Node, Chromium, Firefox and WebKit, and every chip has to 
 
 The page has its own limits:
 
-- On a real phone, only one thing was tried. On December 25, 2026, the owner swiped up on the cloth with a finger: the page scrolled, and the step stayed the same. The phone, its system and its browser were not noted.
+- On a real phone, only one thing was tried. On December 25, 2026, the owner swiped up on the cloth with a finger: the page scrolled, and the step stayed the same. The phone, its system and its browser were not noted. The pages that tell a story while they scroll came later, and nobody has tried them on a real phone or in Safari yet.
 - In Safari on a computer, only the check above was made. The tests use screens of phone size in the three test browsers. A real swipe runs in Chromium only, because Playwright cannot swipe in the other two.
 - Nobody has tried it with a screen reader. The tests only check the names and values that a screen reader would read.
 - All commands have run on macOS. On Ubuntu, only those in `.github/workflows/checks.yml` have run. On Windows, `pnpm build`, `pnpm preview`, `pnpm dev` and `pnpm check` probably fail, because they set a variable in a way that its usual command line does not understand.
@@ -56,6 +56,11 @@ The page has its own limits:
 - **For a few gates, the name covers a piece of wire,** because no free place is left inside the gate.
 - **The cloth rounds.** One stitch stands for some micrometers of wire, and a white one for several conflicts. The caption below it says how many.
 - **The side view in the lesson** shows one net rolled out flat. Lengths are to scale, heights are not.
+
+- **On the page about placement, gates glide.** The recording only knows where a gate is before and after a move. While the chip cools down, thousands of moves pass in nine seconds, so the picture shows the place of each gate at the end of every temperature and skips what lies between.
+
+- **On the page about the project,** the order in which the threads are pulled in is made up. The wires are those of a real chip. The floors of the tilted chip are pulled apart, and its wires are drawn a little wider than they are.
+- **On the results page,** the small chips show their gates and wires without vias, and thin wires are drawn wider than they are.
 
 ## What the opening shot simplifies
 
@@ -76,4 +81,4 @@ The page has its own limits:
 
 ## Not modeled
 
-Aging, electromigration, package effects, statistical variation and layout-dependent effects. There are no plans to model them.
+Aging, electromigration, package effects, statistical variation and layout-dependent effects. They are [ideas](IDEAS.md), not plans. The owner decides about them after M6.

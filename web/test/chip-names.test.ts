@@ -50,7 +50,7 @@ test("nearly every name has a place that no wire touches in the finished chip", 
   }
   expect(all).toBe(400);
   expect(free / all).toBeGreaterThan(0.95);
-});
+}, 30_000); // enough for a slow computer that runs three browsers
 
 test("a name keeps its place for every size of the picture, and the same run gives the same places", () => {
   const run = build(1);

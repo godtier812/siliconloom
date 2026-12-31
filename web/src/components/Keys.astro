@@ -1,17 +1,18 @@
 ---
 /** The keys of a replay, and how to reach them. */
+import More from "./More.astro";
+
 interface Props {
   bigStep: number;
 }
 const { bigStep } = Astro.props;
 ---
 
-<section aria-labelledby="about-keys">
-  <h2 id="about-keys">Keyboard</h2>
-  <p class="note">
+<More title="Keyboard">
+  <p>
     Click the cloth, or press Tab until it has a white outline (Option and Tab in Safari). Then:
   </p>
-  <dl class="note">
+  <dl>
     <dt>Space</dt>
     <dd>play or pause</dd>
     <dt>Left, Right</dt>
@@ -22,4 +23,4 @@ const { bigStep } = Astro.props;
     <dd>first or last step</dd>
     <slot />
   </dl>
-</section>
+</More>

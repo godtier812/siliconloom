@@ -23,6 +23,9 @@
   --close: #86c95a;
   --there: #ffd94f;
   --pink: #ff6a7e;
+  /* The temperature while gates look for their places. */
+  --hot: #ff8a45;
+  --cold: #5f86ad;
   /* The metal layers, from bottom to top. The same in every picture of a chip. */
   --met1: #2f9bff;
   --met2: #f4512c;
@@ -147,6 +150,22 @@ button svg {
   fill: currentColor;
 }
 
+.button {
+  display: inline-flex;
+  align-items: center;
+  height: 60px;
+  padding: 0 34px;
+  border-radius: 999px;
+  background: var(--text);
+  color: var(--background);
+  font-size: 22px;
+  font-weight: 500;
+  text-decoration: none;
+}
+.button:hover {
+  background: #fff;
+}
+
 .note {
   color: var(--dim);
   font-size: 16px;
@@ -157,6 +176,74 @@ button svg {
 :focus-visible {
   outline: 3px solid var(--text);
   outline-offset: 3px;
+}
+
+/* --- Parts that open on click */
+
+.more {
+  /* A line of stitches. */
+  background: repeating-linear-gradient(90deg, var(--thread) 0 11px, transparent 11px 18px) top /
+    100% 1px no-repeat;
+}
+.more summary {
+  display: flex;
+  align-items: baseline;
+  gap: 4px 16px;
+  padding: 13px 2px 12px;
+  font-size: 21px;
+  line-height: 1.3;
+  cursor: pointer;
+  list-style: none; /* the sign at the end replaces the triangle of the browser */
+}
+.more summary::-webkit-details-marker {
+  display: none;
+}
+.more summary small {
+  color: var(--dim);
+  font-size: 16px;
+}
+.more summary::after {
+  content: "+";
+  content: "+" / "";
+  margin-left: auto;
+  color: var(--dim);
+  font-size: 28px;
+  line-height: 1;
+}
+.more[open] > summary::after {
+  content: "−";
+  content: "−" / "";
+}
+.more summary:hover::after {
+  color: var(--text);
+}
+.more .inside {
+  padding: 4px 2px 26px;
+  color: var(--dim);
+}
+.more .inside > * + * {
+  margin-top: 14px;
+}
+.more .inside > :is(p, ul, ol, dl) {
+  max-width: 44em;
+}
+.more-parts {
+  margin: 0 var(--side) 48px;
+}
+.stories {
+  grid-template-columns: minmax(0, 1fr);
+  gap: 0;
+}
+.stories dd + dt {
+  margin-top: 14px;
+}
+.more pre {
+  overflow-x: auto;
+  padding: 16px 18px;
+  border-radius: 12px;
+  background: var(--ground);
+  color: var(--text);
+  font: 13.5px/1.55 var(--code);
 }
 
 /* --- Below the main part of a page */

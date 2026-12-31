@@ -10,6 +10,204 @@
   color: var(--pink);
   font-weight: 700;
 }
+html:not([data-ready]) .needs-script {
+  display: none;
+}
+
+/* --- The wall of chips. It has its own part of the screen, next to the texts. */
+
+.wall-story {
+  --beside: calc(var(--side) + var(--words) + 40px);
+}
+.wall-story h1 {
+  position: absolute;
+  left: var(--side);
+  top: 26px;
+  font-size: 26px;
+}
+#wall {
+  position: absolute;
+  inset: 26px 52px 72px var(--beside);
+}
+#over {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 1; /* above the chips */
+  pointer-events: none;
+}
+.tile {
+  position: absolute;
+  left: 0;
+  top: 0;
+  display: block;
+  width: 96px;
+  height: 96px;
+  padding: 0;
+  border: 0;
+  border-radius: 6px;
+  overflow: hidden;
+  transform-origin: 0 0;
+  background: none;
+  cursor: pointer;
+  animation: arrive 0.35s;
+}
+[data-complete] .tile {
+  transition:
+    transform 0.95s cubic-bezier(0.3, 0.1, 0.2, 1),
+    opacity 0.4s;
+}
+.tile canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+.tile:disabled {
+  cursor: default;
+}
+.tile.gone {
+  opacity: 0;
+}
+.tile:not(:disabled):hover,
+.tile:focus-visible {
+  z-index: 1;
+  outline: 6px solid var(--text);
+  outline-offset: 0;
+}
+/* Whether the check has found a fault, while the page is about that. */
+.tile::after {
+  content: "✓";
+  content: "✓" / "";
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  border-radius: 12px 0 0;
+  background: var(--background);
+  color: var(--text);
+  font-size: 30px;
+  line-height: 1;
+  opacity: 0;
+  transition: opacity 0.2s;
+}
+[data-step="faults"] .tile::after {
+  opacity: 1;
+  transition-delay: calc(300ms + 8ms * var(--nr));
+}
+.tile[data-state="failed"]::after {
+  content: "×";
+  content: "×" / "";
+  opacity: 1;
+  color: var(--pink);
+  font-weight: 700;
+}
+@keyframes arrive {
+  from {
+    opacity: 0;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .tile,
+  .tile::after {
+    animation: none;
+    transition: none !important;
+  }
+}
+#axis span {
+  position: absolute;
+  z-index: 2;
+  translate: -50%;
+  white-space: nowrap;
+  color: var(--dim);
+}
+#axis .tip {
+  translate: 0;
+  color: var(--there);
+}
+#axis .last {
+  translate: -100%;
+}
+.tile.end {
+  outline: 7px solid var(--there);
+}
+#axis .bright {
+  color: var(--text);
+}
+
+/* --- Live numbers and small controls in the texts */
+
+.live {
+  grid-template-columns: repeat(3, auto);
+  justify-content: start;
+  gap: 4px 30px;
+  margin-top: 24px;
+}
+.live > div {
+  display: flex;
+  flex-direction: column-reverse;
+  justify-content: flex-end;
+  max-width: 8.6em;
+}
+.live dt {
+  color: var(--dim);
+  font-size: 16px;
+  line-height: 1.25;
+}
+.live dd {
+  color: var(--text);
+  font-size: clamp(32px, 3.2vw, 48px);
+  line-height: 1.1;
+  font-variant-numeric: tabular-nums;
+}
+.limit {
+  margin-top: 14px;
+  color: var(--text);
+  text-wrap: pretty;
+}
+.sort {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+.sort [aria-pressed="true"] {
+  background: var(--text);
+  border-color: var(--text);
+  color: var(--background);
+}
+
+/* --- Charts below the story */
+
+.details h3 {
+  margin-bottom: 8px;
+  font-size: 17px;
+  font-weight: 500;
+}
+.details .note {
+  margin-top: 16px;
+}
+.two {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 20px 36px;
+}
+.hundred {
+  display: grid;
+  grid-template-columns: repeat(20, 1fr);
+  gap: 5px;
+  max-width: 420px;
+}
+.hundred i {
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: #34353f;
+}
+.hundred .odd {
+  background: var(--met2);
+}
 
 /* Both chips at the same scale. */
 .pair {
@@ -24,4 +222,169 @@
 .pair figcaption {
   margin-top: 6px;
   text-align: center;
+}
+
+/* --- An opened chip */
+
+dialog {
+  width: min(1060px, 94vw);
+  height: min(700px, 94svh);
+  margin: auto;
+  padding: 0;
+  overflow: hidden;
+  border: 1.5px solid var(--thread);
+  border-radius: 18px;
+  background: var(--background);
+  color: var(--text);
+}
+dialog::backdrop {
+  background: rgb(5 6 9 / 82%);
+}
+.opened {
+  display: grid;
+  /* The picture takes the room that is there, and never makes the room larger. */
+  grid-template: minmax(0, 1fr) / minmax(0, 1fr) 270px;
+  height: 100%;
+}
+#large {
+  width: 100%;
+  height: 100%;
+}
+.facts {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 14px;
+  padding: 30px 28px 26px 4px;
+}
+.facts h2 {
+  font-size: 36px;
+}
+#facts {
+  grid-template-columns: minmax(0, 1fr);
+  gap: 0;
+  margin: 4px 0 auto;
+}
+#facts dt {
+  color: var(--dim);
+}
+#facts dd {
+  margin-bottom: 14px;
+  color: var(--text);
+  font-size: 26px;
+  line-height: 1.2;
+}
+.facts .button {
+  height: 52px;
+  padding: 0 26px;
+  font-size: 19px;
+}
+
+@media (max-width: 900px) and (orientation: portrait), (max-width: 560px) {
+  .wall-story h1 {
+    top: 9px;
+    font-size: 22px;
+  }
+  #wall {
+    inset: 48px 26px calc(var(--texts) + 6px) var(--side);
+  }
+  #axis span {
+    font-size: 14px;
+  }
+  .live {
+    gap: 2px 18px;
+    margin-top: 10px;
+  }
+  .live dt {
+    font-size: 14px;
+  }
+  .live dd {
+    font-size: 26px;
+  }
+  .live + .hint {
+    margin-top: 8px;
+  }
+  .limit {
+    margin-top: 8px;
+    font-size: 16px;
+    line-height: 1.32;
+  }
+  .sort button {
+    height: 44px;
+    margin-top: 10px;
+    padding: 0 16px;
+  }
+  .two {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .opened {
+    display: flex;
+    flex-direction: column;
+    overflow: auto;
+  }
+  #large {
+    flex: none;
+    height: 46svh;
+  }
+  .facts {
+    flex: 1;
+    gap: 10px;
+    padding: 0 22px 20px;
+  }
+  .facts h2 {
+    font-size: 26px;
+  }
+  #facts {
+    grid-template-columns: auto 1fr;
+    gap: 2px 16px;
+    margin-bottom: 8px;
+  }
+  #facts dd {
+    margin: 0;
+    font-size: 18px;
+  }
+}
+
+@media (max-height: 560px) and (min-width: 561px) and (orientation: landscape) {
+  .wall-story h1 {
+    top: 10px;
+    font-size: 19px;
+  }
+  #wall {
+    inset: 8px 40px 10px var(--beside);
+  }
+  .live {
+    gap: 2px 16px;
+    margin-top: 8px;
+  }
+  .live dt {
+    font-size: 14px;
+  }
+  .live dd {
+    font-size: 24px;
+  }
+  .limit {
+    margin-top: 6px;
+    font-size: 15px;
+    line-height: 1.3;
+  }
+  .facts {
+    gap: 6px;
+    padding: 14px 22px 14px 4px;
+  }
+  .facts h2 {
+    font-size: 24px;
+  }
+  #facts {
+    grid-template-columns: auto 1fr;
+    gap: 0 12px;
+  }
+  #facts dd {
+    margin: 0;
+    font-size: 17px;
+  }
+  .facts :is(button, .button) {
+    height: 42px;
+    font-size: 17px;
+  }
 }

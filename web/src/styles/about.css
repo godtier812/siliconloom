@@ -1,0 +1,293 @@
+/* The page about the project. */
+
+/* --- The chip, next to the words. Both have their own part of the page. */
+
+.woven {
+  display: grid;
+  grid-template-columns: minmax(280px, 0.7fr) minmax(0, 1.5fr);
+  align-items: center;
+  gap: 20px;
+  padding: 0 var(--side);
+}
+.says h1 {
+  font-size: clamp(38px, 4.2vw, 66px);
+  text-wrap: balance;
+}
+.says p {
+  margin-top: 18px;
+  max-width: 24em;
+  color: var(--dim);
+  font-size: 19px;
+  line-height: 1.42;
+  text-wrap: pretty;
+}
+#woven {
+  position: relative;
+  grid-column: 2;
+  grid-row: 1;
+  height: calc(100svh - 84px);
+  min-height: 260px;
+  max-height: 980px;
+}
+#woven > :is(canvas, .still) {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+#woven canvas {
+  cursor: grab;
+  touch-action: pan-y; /* up and down still scrolls the page */
+  /* While the threads are close, they are longer than the picture. */
+  mask-image:
+    linear-gradient(90deg, transparent, #000 30px calc(100% - 30px), transparent),
+    linear-gradient(transparent, #000 30px calc(100% - 30px), transparent);
+  mask-composite: intersect;
+}
+#woven canvas:active {
+  cursor: grabbing;
+}
+[data-state="done"] canvas {
+  mask-image: none !important;
+}
+[data-state="playing"] canvas {
+  cursor: default !important;
+}
+:is([data-state="playing"], [data-state="done"]) .still,
+:is([data-state="waiting"], [data-state="flat"]) canvas {
+  display: none;
+}
+/* The row keeps its height, so that nothing moves when the button comes. */
+.try {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  height: 48px;
+  margin-top: 24px;
+  color: var(--dim);
+}
+#skip {
+  min-width: 96px;
+  color: var(--text);
+}
+#skip[hidden] {
+  display: none;
+}
+/* The chip can be turned once it stands still. */
+.woven:not(:has([data-state="done"])) #turn {
+  visibility: hidden;
+}
+/* The still picture waits a moment, so that it does not flash up just before the threads come. */
+@media (scripting: enabled) {
+  [data-state="waiting"] .still {
+    animation: appear 0s 2.5s both;
+  }
+}
+
+/* --- The road. One thread runs through all steps. Where it is only planned, it is a line of dashes. */
+
+.road {
+  padding: 54px var(--side) 20px;
+}
+.road h2 {
+  font-size: clamp(30px, 3vw, 44px);
+}
+.road ol {
+  display: grid;
+  grid-template-columns: repeat(9, minmax(0, 1fr));
+  gap: 40px 0;
+  margin-top: 26px;
+  padding: 0;
+  list-style: none;
+  --lit: calc((100vw - 2 * var(--side)) * 2 / 9 - 22px);
+}
+.road li {
+  position: relative;
+  display: grid;
+  grid-template-rows: var(--lit) auto;
+  justify-items: center;
+  text-align: center;
+}
+.road .lit {
+  grid-column: span 2;
+}
+.road li::before {
+  content: "";
+  position: absolute;
+  top: calc(var(--lit) / 2 - 4px);
+  left: 0;
+  right: 0;
+  height: 8px;
+  border-radius: 4px;
+  background: repeating-linear-gradient(115deg, #ece6d8 0 5px, #bdb6a6 5px 8px);
+}
+.road .planned::before {
+  height: 4px;
+  margin-top: 2px;
+  background: repeating-linear-gradient(90deg, #4b4a44 0 9px, transparent 9px 17px);
+}
+.stop {
+  position: relative;
+  align-self: center;
+}
+.lit .stop {
+  width: var(--lit);
+  height: var(--lit);
+  overflow: hidden;
+  border: 2px solid var(--text);
+  border-radius: 16px;
+  background: #0d0e13;
+}
+.lit .rail {
+  fill: #30323e;
+}
+/* The empty border around the chip is only needed for the names of its ports. */
+.lit .still {
+  width: 122%;
+  margin: -11%;
+}
+.lit .still text {
+  display: none;
+}
+.lit:nth-child(3) .still {
+  width: 100%;
+  margin: 0;
+}
+.planned .stop {
+  width: 34px;
+  height: 34px;
+  border: 2px dashed var(--thread);
+  border-radius: 50%;
+  background: var(--background);
+}
+.road b {
+  display: block;
+  margin-top: 10px;
+  font-weight: 400;
+  font-size: 22px;
+}
+.road small {
+  display: block;
+  color: var(--dim);
+  font-size: 16px;
+}
+.planned > div {
+  /* The name stands right below its small dot. */
+  margin-top: calc(var(--lit) / -2 + 24px);
+}
+.planned b {
+  font-size: 18px;
+  color: var(--dim);
+}
+.planned small {
+  font-size: 15px;
+}
+
+.ways {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 14px;
+  padding: 40px var(--side) 44px;
+}
+.ways a {
+  display: inline-flex;
+  align-items: center;
+  height: 48px;
+  padding: 0 20px;
+  border: 1.5px solid var(--thread);
+  border-radius: 999px;
+  text-decoration: none;
+}
+.ways a:hover {
+  border-color: var(--text);
+}
+
+@media (max-width: 900px) and (orientation: portrait), (max-width: 560px) {
+  .woven {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 10px;
+  }
+  #woven {
+    grid-area: auto;
+    /* The words and the button below it need the rest of the first screen. */
+    height: clamp(220px, 100svh - 340px, 100vw);
+    min-height: 0;
+    margin: 0 calc(-0.5 * var(--side));
+  }
+  .says h1 {
+    font-size: 34px;
+  }
+  .says p {
+    margin-top: 10px;
+    font-size: 17px;
+  }
+  .try {
+    margin-top: 14px;
+  }
+
+  /* From top to bottom. The small dots of the planned steps take little room. */
+  .road {
+    padding-top: 40px;
+  }
+  .road ol {
+    --lit: min(38vw, 180px);
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0;
+    margin-top: 14px;
+  }
+  .road li {
+    grid-template: auto / var(--lit) minmax(0, 1fr);
+    align-items: center;
+    gap: 18px;
+    padding: 7px 0;
+    text-align: left;
+    justify-items: start;
+  }
+  .road .lit {
+    grid-column: auto;
+  }
+  .road li::before,
+  .road .planned::before {
+    top: 0;
+    bottom: 0;
+    left: calc(var(--lit) / 2 - 4px);
+    right: auto;
+    width: 8px;
+    height: auto;
+    margin: 0;
+    background: repeating-linear-gradient(25deg, #ece6d8 0 5px, #bdb6a6 5px 8px);
+  }
+  .road .planned::before {
+    left: calc(var(--lit) / 2 - 2px);
+    width: 4px;
+    background: repeating-linear-gradient(#4b4a44 0 9px, transparent 9px 17px);
+  }
+  .road b {
+    margin: 0;
+  }
+  .planned .stop {
+    justify-self: center;
+    width: 22px;
+    height: 22px;
+  }
+  .planned > div {
+    display: flex;
+    align-items: baseline;
+    gap: 10px;
+    margin: 0;
+  }
+}
+
+@media (max-height: 560px) and (min-width: 561px) and (orientation: landscape) {
+  .says h1 {
+    font-size: 28px;
+  }
+  .says p {
+    margin-top: 8px;
+    font-size: 16px;
+    line-height: 1.35;
+  }
+  .try {
+    margin-top: 10px;
+  }
+}

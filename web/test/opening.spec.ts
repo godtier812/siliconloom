@@ -821,35 +821,55 @@ test("it plays by itself, says what happens, and can be skipped and replayed", a
   await expect(page.getByRole("button", { name: "Replay" })).toBeVisible({ timeout: 25_000 });
 });
 
-test("a slow computer gets fewer pixels, then no glow either, and at the end everything", async ({
-  page,
-}) => {
+/** Lets only every second, third or fourth picture through. On the clock of the tests, one comes every 16 ms. */
+async function showOnlyEvery(page: Page, nth: number): Promise<void> {
   await page.clock.install();
-  // Only every fourth picture comes, so each one takes 64 milliseconds on this clock.
-  await page.addInitScript(() => {
+  await page.addInitScript((nth) => {
     const next = window.requestAnimationFrame.bind(window);
     window.requestAnimationFrame = (draw) => {
-      let left = 4;
+      let left = nth;
       const wait = (time: number) => (--left === 0 ? draw(time) : next(wait));
       return next(wait);
     };
+  }, nth);
+}
+/** How sharp the shot is, and whether it glows. */
+const sharpness = (page: Page) =>
+  page.evaluate(() => {
+    const { density, scene } = document.querySelector<OpeningElement>("#shot")!.opening!;
+    return `${density / devicePixelRatio} ${scene.glow ? "with" : "without"} glow`;
   });
+
+test("a slow computer gets fewer pixels, then no glow either, and at the end everything", async ({
+  page,
+}) => {
+  await showOnlyEvery(page, 4);
   await open(page);
-  const look = () =>
-    page.evaluate(() => {
-      const { density, scene } = document.querySelector<OpeningElement>("#shot")!.opening!;
-      return `${density / devicePixelRatio} ${scene.glow ? "with" : "without"} glow`;
-    });
-  const seen = [await look()];
+  const seen = [await sharpness(page)];
   for (let i = 0; i < 20 && !seen.at(-1)!.includes("without"); i++) {
     await page.clock.runFor(500);
-    const now = await look();
+    const now = await sharpness(page);
     if (now !== seen.at(-1)) seen.push(now);
   }
   expect(seen).toEqual(["1 with glow", "0.75 with glow", "0.5625 without glow"]);
   await expect(stateOf(page)).toHaveAttribute("data-state", "playing");
   await page.getByRole("button", { name: "Skip" }).click();
-  expect(await look()).toBe("1 with glow");
+  expect(await sharpness(page)).toBe("1 with glow");
+});
+
+test("a phone in low-power mode, which shows half as many pictures, keeps the shot sharp", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 390, height: 664 });
+  await showOnlyEvery(page, 2);
+  await open(page);
+  const seen = new Set([await sharpness(page)]);
+  // It judges its pace about once per second, so it has several chances to be wrong.
+  while ((await timeNow(page)) < 5) {
+    await page.clock.runFor(500);
+    seen.add(await sharpness(page));
+  }
+  expect([...seen]).toEqual(["1 with glow"]);
 });
 
 test("the title, the text and the button are there before anything in 3D", async ({ page }) => {
@@ -1026,7 +1046,7 @@ test("the published script keeps the notice of Three.js, and its license can be 
   expect(scripts).toMatch(
     /Copyright 2010-\d+ Three\.js Authors\s*\*?\s*SPDX-License-Identifier: MIT/,
   );
-  const link = page.locator("footer a", { hasText: "Three.js license" });
+  const link = page.locator("footer a", { hasText: "Licenses" });
   const answer = await page.request.get((await link.getAttribute("href"))!);
   expect(await answer.text()).toContain("The MIT License");
 });

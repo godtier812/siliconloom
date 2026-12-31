@@ -4,7 +4,7 @@ Thank you for your interest. SiliconLoom is in early development, and one milest
 
 ## Report a problem
 
-Open an issue. For a chip that came out wrong, name the design and the seed. The same seed gives the same chip everywhere, so that is usually enough to repeat it.
+Open an issue. For a chip that came out wrong, name the design and the seed. The same seed gives the same chip in Node, Chromium, Firefox and WebKit, so that is usually enough to repeat it.
 
 ## Try a change
 

@@ -9,8 +9,16 @@ import { PAGES } from "../src/layouts/pages.ts";
 import { EXACT_DRAWINGS, goTo, NO_3D, openPage, problems } from "./open.ts";
 
 const read = (path: string) => readFileSync(new URL(`../../${path}`, import.meta.url), "utf8");
-const PATHS = ["", "toy/", ...PAGES.map(({ path }) => path)];
-const WITH_SCRIPT = ["toy/", "studio/", "learn/what-a-chip-is/", "algorithms/placement/"];
+const PATHS = ["", "toy/", "licenses/", ...PAGES.map(({ path }) => path)];
+/** Pages that draw their pictures anew all the time. The small chips on the results page are painted only once. */
+const WITH_DRAWINGS = [
+  "toy/",
+  "studio/",
+  "learn/what-a-chip-is/",
+  "algorithms/placement/",
+  "about/",
+];
+const WITH_SCRIPT = [...WITH_DRAWINGS, "results/"];
 /** The only other websites that a page may link to. The tests never go there. */
 const OUTSIDE = [
   "github.com",
@@ -140,11 +148,12 @@ async function textOf(page: Page, selector: string): Promise<string> {
 const simple = (text: string) =>
   text.replaceAll(/[“”]/g, '"').replaceAll(/[‘’]/g, "'").replaceAll(/\s+/g, " ");
 
-// --- Pages made from documents
+// --- Drawings
 
-for (const path of WITH_SCRIPT) {
+for (const path of WITH_DRAWINGS) {
   test(`on /${path}, no drawing depends on what was drawn before`, async ({ page }) => {
     await page.addInitScript(EXACT_DRAWINGS);
+    await page.emulateMedia({ reducedMotion: "reduce" }); // or a story would move on by itself
     await openPage(page, path);
     const timeline = page.locator("#timeline");
     if ((await timeline.count()) > 0) {
@@ -178,28 +187,49 @@ for (const path of WITH_SCRIPT) {
   });
 }
 
-for (const [path, source] of [
-  ["limits/", "docs/LIMITS.md"],
-  ["about/", "docs/CREDITS.md"],
-]) {
-  test(`/${path} shows all of ${source}`, async ({ page }) => {
+// --- Licenses
+
+/** Everything by others that the site carries, with the file that holds the license. */
+const LICENSES = [
+  { name: "Jost", file: "web/src/fonts/jost/OFL.txt", says: "The Jost Project Authors" },
+  { name: "B612 Mono", file: "web/src/fonts/b612-mono/OFL.txt", says: "The B612 Project Authors" },
+  { name: "Three.js", file: "web/node_modules/three/LICENSE", says: "The MIT License" },
+  { name: "SKY130", file: "pdk/sky130/LICENSE", says: "The SkyWater PDK Authors" },
+  { name: "Random123", file: "docs/licenses/random123.txt", says: "D. E. Shaw Research" },
+];
+
+test("one small link in the footer of every page leads to the full text of every license", async ({
+  page,
+}) => {
+  for (const path of PATHS) {
     await goTo(page, path);
-    const shown = (await textOf(page, "article")).replaceAll(/[ *]/g, "");
-    // Without the marks for titles, lists, bold words, code, links and tables.
-    const pieces = read(source)
-      .split(/\n|(?<!\\)\|/)
-      .map((piece) =>
-        simple(piece)
-          .replace(/^\s*(#+|-|\d+\.)\s/, "")
-          .replaceAll(/\[([^\]]*)\]\([^)]*\)/g, "$1")
-          .replaceAll(/[*`]/g, "")
-          .replaceAll(" ", ""),
-      )
-      .filter((piece) => /\w/.test(piece));
-    expect(pieces.length).toBeGreaterThan(20);
-    expect(pieces.filter((piece) => !shown.includes(piece))).toEqual([]);
-  });
-}
+    await expect(page.locator("footer a")).toHaveText(["Licenses"]);
+  }
+  await page.locator("footer a").click();
+  await expect(page).toHaveURL(/\/licenses\/$/);
+  const parts = page.locator("details");
+  await expect(parts).toHaveCount(LICENSES.length + 1); // the last one is the notice in the engine's math
+  for (const { name, file, says } of LICENSES) {
+    const part = parts.filter({ has: page.locator("summary", { hasText: name }) });
+    await expect(part.locator("pre")).toBeHidden();
+    await part.locator("summary").click();
+    await expect(part.locator("pre")).toBeVisible();
+    await expect(part).toContainText(says);
+    // A web page always ends its lines in the short way, also where a file uses the one of Windows.
+    const license = read(file).replaceAll("\r\n", "\n");
+    expect(await part.locator("pre").textContent(), file).toBe(license);
+  }
+  // Sun's notice has to stay whole. It stands at the top of the file with the borrowed functions.
+  const notice = parts.filter({ has: page.locator("summary", { hasText: "fdlibm" }) });
+  const lines = (await notice.locator("pre").textContent())!.trim().split("\n");
+  expect(lines.length).toBeGreaterThan(12);
+  const math = read("engine/src/core/math.ts").split("\n");
+  const start = math.indexOf(" * @license") + 1;
+  expect(math.slice(start, start + lines.length)).toEqual(
+    lines.map((line) => ` * ${line}`.trimEnd()),
+  );
+  expect(math[start + lines.length]).toBe(" */");
+});
 
 // --- Results
 
@@ -209,11 +239,19 @@ const leaves = (value: unknown, name = ""): { name: string; value: unknown }[] =
     ? Object.entries(value).flatMap(([key, inner]) => leaves(inner, `${name}.${key}`))
     : [{ name, value }];
 
-test("the results page shows every number in the file, and says what nobody has measured", async ({
+/** Opens the results page with all of its numbers. */
+async function openNumbers(page: Page): Promise<void> {
+  await goTo(page, "results/");
+  await page.evaluate(() => {
+    for (const part of document.querySelectorAll("details")) part.open = true;
+  });
+}
+
+test("the results page shows every number in the file on a click, and nothing that is not measured", async ({
   page,
 }) => {
-  await goTo(page, "results/");
-  const text = await textOf(page, "article");
+  await openNumbers(page);
+  const text = await textOf(page, ".more-parts");
   const all = [
     ...leaves(results.designs),
     ...leaves(results.builtInMath.functions),
@@ -232,9 +270,9 @@ test("the results page shows every number in the file, and says what nobody has 
     const whole = new RegExp(`(?<![\\d.,])${shown.replaceAll(".", "\\.")}(?![\\d]|[.,]\\d)`);
     expect(text, `${name} = ${shown}`).toMatch(whole);
   }
-  const missing = all.filter(({ value }) => value === null);
-  expect(missing.length).toBeGreaterThan(5);
-  await expect(page.getByRole("cell", { name: "not measured yet" })).toHaveCount(missing.length);
+  // Rows for what is still missing come back once somebody has measured it.
+  expect(all.filter(({ value }) => value === null).length).toBeGreaterThan(5);
+  await expect(page.getByText("not measured yet")).toHaveCount(0);
   // Every check, with its result, for both chips.
   const checks = results.designs.flatMap(({ checks: own }) => Object.values(own));
   await expect(page.locator("[data-status]")).toHaveCount(checks.length);
@@ -246,26 +284,20 @@ test("the results page shows every number in the file, and says what nobody has 
 });
 
 test("on the results page, every number stands under its own label", async ({ page }) => {
-  await goTo(page, "results/");
-  /** The tables below a title: for each one, its column titles, and its cells by the label of the row. */
+  await openNumbers(page);
+  /** The tables of a part: for each one, its column titles, and its cells by the label of the row. */
   const tables = (id: string) =>
     page.evaluate((id) => {
-      const found: { columns: string[]; rows: Record<string, string[]> }[] = [];
-      let next = document.getElementById(id)!.nextElementSibling;
-      for (; next !== null && next.tagName !== "H2"; next = next.nextElementSibling) {
-        if (!(next instanceof HTMLTableElement)) continue;
-        const text = (cell: Element) => cell.textContent.trim();
-        found.push({
-          columns: [...next.querySelectorAll("thead th")].slice(1).map(text),
-          rows: Object.fromEntries(
-            [...next.querySelectorAll("tbody tr")].map((row) => [
-              text(row.querySelector("th")!),
-              [...row.querySelectorAll("td")].map(text),
-            ]),
-          ),
-        });
-      }
-      return found;
+      const text = (cell: Element) => cell.textContent.trim();
+      return [...document.querySelectorAll(`#numbers-${id} table`)].map((table) => ({
+        columns: [...table.querySelectorAll("thead th")].slice(1).map(text),
+        rows: Object.fromEntries(
+          [...table.querySelectorAll("tbody tr")].map((row) => [
+            text(row.querySelector("th")!),
+            [...row.querySelectorAll("td")].map(text),
+          ]),
+        ),
+      }));
     }, id);
   const [adder, multiplier] = results.designs;
   expect([adder.name, multiplier.name]).toEqual(["adder4", "mult8"]);
@@ -290,7 +322,6 @@ test("on the results page, every number stands under its own label", async ({ pa
         "Vias between two layers of metal": each(({ vias }) => short(vias)),
         "Contacts to the gates": each(({ contacts }) => short(contacts)),
         "Routing rounds": each(({ routing_rounds }) => short(routing_rounds)),
-        "Delay of the slowest path": ["not measured yet", "not measured yet"],
       },
     },
   ]);
@@ -300,7 +331,7 @@ test("on the results page, every number stands under its own label", async ({ pa
   await expect(figures.nth(0).locator("svg > use")).toHaveCount(adder.gates);
   await expect(figures.nth(1).locator("svg > use")).toHaveCount(multiplier.gates);
 
-  await expect(page.locator("#seeds ~ h3")).toHaveText(
+  await expect(page.locator("#numbers-seeds h3")).toHaveText(
     [adder, multiplier].map(({ seeds }, i) => `${both[i]}, seeds ${seeds.first} to ${seeds.last}`),
   );
   type Spread = { low: number; median: number; high: number };
@@ -366,11 +397,38 @@ test("on the results page, every number stands under its own label", async ({ pa
 test("the start page leads to the studio and to every other page", async ({ page }) => {
   await goTo(page, "");
   for (const { path, name } of PAGES) {
-    await expect(page.locator(`.index a[href$="/${path}"]`)).toHaveText(name);
+    const entry = page.locator(".index li", { has: page.locator(`a[href$="/${path}"]`) });
+    await expect(entry.getByRole("link")).toHaveText(name);
+    // Each page has a picture of its own, and a click on it leads there, too.
+    const { width, height } = (await entry.locator("svg").boundingBox())!;
+    expect(Math.min(width, height)).toBeGreaterThan(80);
+    await entry.locator("svg").click({ force: true }); // the link lies over the picture
+    await expect(page).toHaveURL(new RegExp(`/${path}$`));
+    await goTo(page, "");
   }
   await page.getByRole("link", { name: "Build a chip" }).click();
   await expect(page).toHaveURL(/\/studio\/$/);
   await expect(page.locator("h1")).toHaveText("A 4-bit adder");
+});
+
+test("on phones, the start page shows the chip first, and the words begin on the same screen", async ({
+  page,
+}) => {
+  for (const [width, height, last] of [
+    [390, 664, ".lead"],
+    [390, 844, ".words .button"], // on a taller phone, there is room for all of it
+  ] as const) {
+    await page.setViewportSize({ width, height });
+    await goTo(page, "");
+    const [title, chip, words] = await Promise.all(
+      ["h1", "#shot .stage", last].map(async (part) => (await page.locator(part).boundingBox())!),
+    );
+    expect(title.y + title.height).toBeLessThanOrEqual(chip.y + 1);
+    expect(chip.height).toBeGreaterThan(0.4 * height);
+    expect(chip.y + chip.height).toBeLessThan(words.y);
+    const end = last === ".lead" ? words.y + 24 : words.y + words.height;
+    expect(end, `${last} at ${width} x ${height}`).toBeLessThanOrEqual(height);
+  }
 });
 
 for (const javaScriptEnabled of [true, false]) {

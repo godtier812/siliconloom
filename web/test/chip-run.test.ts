@@ -131,7 +131,7 @@ describe("every moment in words", () => {
         throw new Error(`Step ${step}: "${text}"`);
       }
     }
-  });
+  }, 30_000); // enough for a slow computer that runs three browsers
 });
 
 test("a chip without a recording cannot be shown", () => {

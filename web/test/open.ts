@@ -4,11 +4,12 @@ import type { Page } from "playwright/test";
 /** Problems that a visitor would only see in the browser's console. */
 export const problems = new WeakMap<Page, string[]>();
 
-/** Goes to a page of the site by its address inside the site, such as "limits/". */
+/** Goes to a page of the site by its address inside the site, such as "results/". */
 export async function goTo(page: Page, path: string): Promise<void> {
   const list: string[] = [];
   problems.set(page, list);
-  page.on("pageerror", (error) => list.push(error.message));
+  // With the stack, which says whether a script of the page has failed or the tool that drives the page.
+  page.on("pageerror", (error) => list.push(`${error.message}\n${error.stack}`));
   page.on("console", (message) => message.type() === "error" && list.push(message.text()));
   page.on("requestfailed", (request) => list.push(`failed: ${request.url()}`));
   await page.goto(path);
@@ -19,6 +20,14 @@ export async function goTo(page: Page, path: string): Promise<void> {
 export async function openPage(page: Page, path: string): Promise<void> {
   await goTo(page, path);
   await page.locator("html[data-ready]").waitFor();
+}
+
+/**
+ * Lets everything on an open page show at once instead of fading in. A browser does not count what is still
+ * invisible. So on a fast computer, a test could look before a text is there, and would miss it.
+ */
+export async function withoutFading(page: Page): Promise<void> {
+  await page.addStyleTag({ content: "* { transition: none !important }" });
 }
 
 /** The texts of all script files that the page has loaded. */

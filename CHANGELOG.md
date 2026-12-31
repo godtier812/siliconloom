@@ -28,3 +28,10 @@ What changed in each release. Nothing has been released yet.
 - Show the multiplier building itself in 3D on the start page, drawn with Three.js from the recording of a real build.
 - Add a moving picture to the README and a picture for link previews, both made by a script from the real page.
 - Publish the website from `main`, after every check there has passed.
+- Keep the 3D view on the start page sharp on phones in low-power mode.
+- Remove the page about limits and the credits from the website. Both documents stay in the repo, and a new page holds all licenses that the website needs.
+- Show the studio with fewer words: longer texts open on click. An address such as `/studio/?seed=17` opens a certain chip.
+- Tell the page about placement as a story: the chip stays on the screen, and five steps show the random start, the box around a net, real moves, the cooling and the result. Math, code and numbers open on click.
+- Show the results as pictures: the page builds 100 chips on the visitor's device and lines them up as charts. A click opens a chip, and all tables open on click. Rows for what nobody has measured are gone until they are real.
+- Show what the project is with two pictures: a real chip that is woven, then tilts and shows its floors, and the road from code to a finished chip, with every planned step marked.
+- Lead from the start page to each other page with a picture of a real chip, and show about 40 words at most for each part of every page.

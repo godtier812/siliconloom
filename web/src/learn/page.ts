@@ -7,8 +7,9 @@ import {
   type Point,
 } from "@siliconloom/engine";
 import { Builder } from "../chip/builder.ts";
-import { ChipPicture, frameFor, type View, xIn, yIn } from "../chip/draw.ts";
+import { ChipPicture, frameFor, type View } from "../chip/draw.ts";
 import { chipColors, chipFonts } from "../chip/look.ts";
+import { xIn, yIn } from "../chip/parts.ts";
 import { ChipRun, LAYERS } from "../chip/run.ts";
 import { find, setText } from "../player/dom.ts";
 import { Playback } from "../player/playback.ts";
@@ -262,19 +263,20 @@ function test(): void {
   setText(
     "#found",
     isWhole
-      ? "The check finds nothing wrong."
+      ? "The check finds no torn net."
       : `The check notices it: ${broken.opens.map(({ message }) => message).join(" ")}`,
   );
   setText(
     "#reads",
     broken.reads === undefined
-      ? `The right sum is ${sum}, but nobody can read it. Unknown now: ${listed(broken.unknown)}.`
+      ? `The right sum is ${sum}, but nobody can read it. Unknown: ${listed(broken.unknown)}.`
       : isWhole
         ? `The outputs read ${broken.reads}.`
         : `The outputs still read ${broken.reads}. For these numbers, the missing piece does not matter. Try others.`,
   );
   find("#reads").dataset["state"] = broken.unknown.length > 0 ? "unknown" : "right";
   find<HTMLButtonElement>("#whole").disabled = isWhole;
+  find("#ask").hidden = !isWhole; // the answer takes the place of the question
 }
 function nameOf({ net, lower }: Plug): string {
   const { name } = design.nets[net];

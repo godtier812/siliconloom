@@ -1,13 +1,19 @@
 ---
-/** Everything in bench/results.json. No number on this page is typed in: a script writes that file. */
+/**
+ * The results as pictures: the visitor's device builds 100 chips, and they line up as charts. All numbers open on
+ * click. They come from bench/results.json, which only scripts write. No number on this page is typed in.
+ */
 import results from "../../../../bench/results.json";
 import { shownChip } from "../../chip/shown.ts";
 import { stillOf } from "../../chip/still.ts";
+import More from "../../components/More.astro";
 import Page from "../../layouts/Page.astro";
 import { address, REPO } from "../../layouts/pages.ts";
-import { inWords, number, range } from "../../results/format.ts";
+import { inWords, isMeasured, number, range } from "../../results/format.ts";
+import "../../styles/chart.css";
 import "../../styles/results.css";
 import "../../styles/still.css";
+import "../../styles/story.css";
 import "../../styles/text.css";
 
 const { designs, builtInMath: math, openingShot: shot, machine } = results;
@@ -30,7 +36,6 @@ const chips: [string, (entry: Entry) => string][] = [
   ["Vias between two layers of metal", ({ vias }) => number(vias)],
   ["Contacts to the gates", ({ contacts }) => number(contacts)],
   ["Routing rounds", ({ routing_rounds }) => number(routing_rounds)],
-  ["Delay of the slowest path", ({ critical_path_ns }) => number(critical_path_ns, "ns")],
 ];
 const seeds: [string, keyof Entry["seeds"]][] = [
   ["Wire estimate, gates at random places (µm)", "wire_estimate_at_start_um"],
@@ -64,13 +69,6 @@ const STAGES = [
   ["check", "Check"],
   ["total", "All together"],
 ] as const;
-const TOOLS: Record<string, string> = {
-  klayout: "KLayout: can the factory make it?",
-  magic: "Magic: can the factory make it?",
-  netgen: "Netgen: does the drawing match the design?",
-  opensta: "OpenSTA: how fast is it?",
-  openroad: "OpenROAD: how much wire does it need for the same design?",
-};
 const BROWSERS: Record<string, string> = {
   chromium: "Chromium",
   firefox: "Firefox",
@@ -82,240 +80,423 @@ const nameFor = (table: Record<string, string>, id: string) => {
   return table[id];
 };
 const [small, large] = [shownChip("studio"), shownChip("opening")];
-const [widths, total] = [
-  [small, large].map((chip) => chip.layout.floorplan.core.x2 / 1000),
-  number(math.different),
+const widths = [small, large].map((chip) => chip.layout.floorplan.core.x2 / 1000);
+const [adder, multiplier] = designs;
+
+// The slowest path and the comparisons with other tools come back to this page once somebody has measured them.
+// Until then, the site stops here if a number exists that no table shows.
+for (const { critical_path_ns, tools } of designs) {
+  const measured = [critical_path_ns, ...Object.values(tools)].filter(isMeasured);
+  if (measured.length > 0) throw new Error("A new result has no place on the results page yet.");
+}
+
+const percent = (share: number) => `${Math.round(100 * share)}%`;
+const many = adder.seeds.last - adder.seeds.first + 1;
+const faulty = adder.seeds.with_a_failed_check;
+const {
+  wire_um: wires,
+  wire_estimate_at_start_um: atRandom,
+  wire_estimate_um: placed,
+} = adder.seeds;
+const steps = [
+  { id: "chips", name: "The chips" },
+  { id: "faults", name: "What the check found" },
+  { id: "luck", name: "Lined up by wire" },
+  { id: "placing", name: "Random and placed" },
+  { id: "size", name: "The next size" },
 ];
+const partsOfTime = (["place", "route", "check"] as const).map((stage) => ({
+  stage,
+  name: stage.charAt(0).toUpperCase() + stage.slice(1),
+}));
+const ms = (time: number) => `${time.toLocaleString("en-US", { maximumSignificantDigits: 3 })} ms`;
+const [first, second] = designs.map(
+  ({ runtime_ms }) => runtime_ms.place.median / runtime_ms.total.median,
+);
+const odd = Math.round((100 * math.different) / math.inputs);
+/** Marks some of 100 dots, spread evenly over all of them. */
+const isOdd = (dot: number) => (dot * 37 + 11) % 100 < odd;
+const perSecond = shot.browsers.map(({ name, median_ms }) => ({ name, count: 1000 / median_ms }));
 ---
 
 <Page
   title="Results"
-  description="Every number measured so far for the chips of SiliconLoom, and what nobody has measured yet."
+  description="Your device builds 100 small chips and lines them up as charts: how much wire they need, what the check finds, and how much placing saves. All measured numbers open on click."
   path="results/"
 >
-  <article class="text">
-    <h1>Results</h1>
-    <p>
-      All numbers in the tables come from one file,{" "}
-      <a href={`${REPO}/blob/main/bench/results.json`}>bench/results.json</a>, which only scripts
-      write. The chips were measured on {inWords(results.date)}, on an {machine.cpu} with Node{" "}
-      {machine.node} and version <code>{results.commit}</code> of the engine.
-    </p>
+  {/* Shown after a moment, unless the script has started. */}
+  <p id="problem" role="alert">
+    Your device can build 100 chips here with JavaScript, but the script did not start. You can
+    still read all results.
+  </p>
+  <p id="stopped" role="alert" hidden></p>
 
-    <h2 id="chips">Two finished chips</h2>
-    <div class="pair">
-      {[small, large].map((chip, i) => (
-        <figure style={`--wide: ${widths[i] + 4.3}`}>
-          <Fragment set:html={stillOf(chip, `chip${i}`, `The finished ${names[i]}.`)} />
-          <figcaption class="note">{names[i]}</figcaption>
-        </figure>
+  <div class="story wall-story" id="story" data-step="chips" data-picture="#wall">
+    <div class="bench">
+      <h1>Results</h1>
+      <div id="wall" role="group" aria-label="The chips" data-for="chips faults luck placing size">
+        <canvas id="over" aria-hidden="true"></canvas>
+        <div id="axis" aria-hidden="true"></div>
+      </div>
+      <nav class="dots" aria-label="Steps">
+        {steps.map(({ id, name }) => (
+          <a href={`#${id}`} aria-label={name}></a>
+        ))}
+      </nav>
+
+      <div class="cards">
+        <section class="card" data-for="chips">
+          <Fragment set:html={stillOf(small, "still-chips", "One of the adders.")} />
+          <h2>
+            {many} chips<span class="needs-script">, right now</span>
+          </h2>
+          <p>
+            Same adder, {many} random starts.{" "}
+            <span class="needs-script">Your device builds every one of them.</span>
+          </p>
+          <dl class="live">
+            <div>
+              <dt>adders built</dt>
+              <dd id="built">0</dd>
+            </div>
+            <div>
+              <dt>faults that our check looks for</dt>
+              <dd id="faulty">0</dd>
+            </div>
+            <div>
+              <dt>on this device</dt>
+              <dd id="seconds">0.0 s</dd>
+            </div>
+          </dl>
+          <p class="hint">Click a chip to open it.</p>
+        </section>
+        <section class="card" data-for="faults">
+          <h2 id="verdict">
+            {faulty === 0 ? "No shorts, no torn nets" : `${faulty} of ${many} chips have a fault`}
+          </h2>
+          <p>
+            Our own check follows the metal of every chip. It looks for nets that touch, and for
+            nets that miss a pin.
+          </p>
+          <p class="limit">
+            Factory spacing rules are not checked yet, so these chips cannot be manufactured.
+          </p>
+          <div class="sort" role="group" aria-label="Sort the chips by">
+            {["number", "wire", "vias"].map((name, i) => (
+              <button type="button" data-sort={name} aria-pressed={i === 0 ? "true" : "false"}>
+                {name}
+              </button>
+            ))}
+          </div>
+        </section>
+        <section class="card" data-for="luck">
+          <h2>Luck matters a little</h2>
+          <p>
+            The chips line up by the length of their wires. The luckiest start needs{" "}
+            <b id="spread">{percent(1 - wires.low / wires.high)}</b> less than the unluckiest.
+          </p>
+          <p class="hint">Open the two at the ends.</p>
+        </section>
+        <section class="card" data-for="placing">
+          <h2>
+            Placing saves <span id="saves">{percent(1 - placed.median / atRandom.median)}</span> of
+            the wire
+          </h2>
+          <p>
+            One thread for each chip, as long as its wire estimate: first for the random start, then
+            for the result.
+          </p>
+        </section>
+        <section class="card" data-for="size">
+          <h2>The next size</h2>
+          <p>
+            An 8 × 8 multiplier: {multiplier.gates} gates instead of {adder.gates}, at the same
+            scale.{" "}
+            <span class="needs-script" id="giant">
+              Your device is still building it.
+            </span>
+          </p>
+        </section>
+      </div>
+    </div>
+    <div class="marks" aria-hidden="true">
+      {steps.map(({ id }) => (
+        <div id={id}></div>
       ))}
     </div>
-    <p class="note">
-      Both at the same scale. The adder is {number(widths[0])} µm wide, so{" "}
-      {Math.floor(1000 / widths[0])} of them fit side by side into a millimeter.
-    </p>
-    <table>
-      <thead>
-        <tr>
-          <th scope="col"></th>
-          {names.map((name) => (
-            <th scope="col">{name}</th>
-          ))}
-        </tr>
-      </thead>
-      <tbody>
-        {chips.map(([label, value]) => (
+  </div>
+
+  <div class="details">
+    <section aria-labelledby="about-time">
+      <h2 id="about-time">Where the time goes</h2>
+      <div class="two">
+        {designs.map((entry, i) => (
+          <div>
+            <h3>{["Adder", "Multiplier"][i]}</h3>
+            <dl class="chart bars">
+              {partsOfTime.map(({ stage, name }) => (
+                <>
+                  <dt>{name}</dt>
+                  <dd>
+                    <i
+                      style={`--share: ${entry.runtime_ms[stage].median / entry.runtime_ms.place.median}`}
+                    />
+                    {ms(entry.runtime_ms[stage].median)}
+                  </dd>
+                </>
+              ))}
+            </dl>
+          </div>
+        ))}
+      </div>
+      <p class="note">
+        Placing takes {percent(first)} and {percent(second)} of it.
+      </p>
+    </section>
+    <section aria-labelledby="about-math">
+      <h2 id="about-math">Browsers disagree on math</h2>
+      <div class="chart hundred" role="img" aria-label={`${odd} of 100 dots are marked.`}>
+        {Array.from({ length: 100 }, (_, i) => (
+          <i class:list={[{ odd: isOdd(i) }]} />
+        ))}
+      </div>
+      <p class="note">
+        About {odd} of 100 built-in results differ. So the engine brings its own math.{" "}
+        <span id="same" class="needs-script" aria-live="polite" />
+      </p>
+    </section>
+    <section aria-labelledby="about-shot">
+      <h2 id="about-shot">The 3D view runs smoothly</h2>
+      <dl class="chart bars">
+        {perSecond.map(({ name, count }) => (
+          <>
+            <dt>{nameFor(BROWSERS, name)}</dt>
+            <dd>
+              <i style={`--share: ${count / Math.max(...perSecond.map((one) => one.count))}`} />
+              {Math.round(count)}
+            </dd>
+          </>
+        ))}
+      </dl>
+      <p class="note">Pictures per second on the start page, on an {shot.machine.cpu}.</p>
+    </section>
+  </div>
+
+  <section class="more-parts text" aria-label="All numbers">
+    <More title="Two finished chips" note="all numbers" id="numbers-chips">
+      <div class="pair">
+        {[small, large].map((chip, i) => (
+          <figure style={`--wide: ${widths[i] + 4.3}`}>
+            <Fragment set:html={stillOf(chip, `chip${i}`, `The finished ${names[i]}.`)} />
+            <figcaption class="note">{names[i]}</figcaption>
+          </figure>
+        ))}
+      </div>
+      <p class="note">
+        Both at the same scale. The adder is {number(widths[0])} µm wide, so{" "}
+        {Math.floor(1000 / widths[0])} of them fit side by side into a millimeter.
+      </p>
+      <table>
+        <thead>
           <tr>
-            <th scope="row">{label}</th>
-            {designs.map((entry) => (
-              <td>{value(entry)}</td>
+            <th scope="col"></th>
+            {names.map((name) => (
+              <th scope="col">{name}</th>
             ))}
           </tr>
-        ))}
-      </tbody>
-    </table>
-
-    <h2 id="checks">Are they right?</h2>
-    <p>
-      The checks that passed were made by a separate part of the engine, which compares the finished
-      drawing with the design. No outside tool has looked at these chips yet, so the most important
-      checks are still open.
-    </p>
-    <table>
-      <thead>
-        <tr>
-          <th scope="col"></th>
-          {names.map((name) => (
-            <th scope="col">{name}</th>
-          ))}
-        </tr>
-      </thead>
-      <tbody>
-        {Object.keys(designs[0].checks).map((id) => (
-          <tr>
-            <th scope="row">{nameFor(CHECKS, id)}</th>
-            {designs.map(({ checks }) => (
-              <td data-status={checks[id as keyof typeof checks]}>
-                {checks[id as keyof typeof checks]}
-              </td>
-            ))}
-          </tr>
-        ))}
-      </tbody>
-    </table>
-
-    <h2 id="seeds">One seed could be lucky</h2>
-    <p>
-      The gates start at random places, so every seed gives another chip. This is how much the
-      numbers differ between seeds.
-    </p>
-    {designs.map((entry, i) => (
-      <>
-        <h3>
-          {names[i]}, seeds {entry.seeds.first} to {entry.seeds.last}
-        </h3>
-        <table class="numbers">
-          <thead>
+        </thead>
+        <tbody>
+          {chips.map(([label, value]) => (
             <tr>
-              <th scope="col" />
-              <th scope="col">lowest</th>
-              <th scope="col">median</th>
-              <th scope="col">highest</th>
+              <th scope="row">{label}</th>
+              {designs.map((entry) => (
+                <td>{value(entry)}</td>
+              ))}
             </tr>
-          </thead>
-          <tbody>
-            {seeds.map(([label, key]) => {
-              const { low, median, high } = spreadOf(entry, key);
-              return (
-                <tr>
-                  <th scope="row">{label}</th>
-                  <td>{number(low)}</td>
-                  <td>{number(median)}</td>
-                  <td>{number(high)}</td>
-                </tr>
-              );
-            })}
-          </tbody>
-        </table>
-        <p class="note">
-          Chips with a failed check: {number(entry.seeds.with_a_failed_check)} of{" "}
-          {number(entry.seeds.last - entry.seeds.first + 1)}.
-        </p>
-      </>
-    ))}
-
-    <h2 id="time">Time</h2>
-    <p>
-      In milliseconds: the median, and in parentheses the fastest and the slowest of{" "}
-      {designs[0].runtime_runs} runs for the adder and {designs[1].runtime_runs} for the multiplier.
-      Your device will differ. The <a href={address("studio/")}>studio</a> shows its times.
-    </p>
-    <table class="numbers">
-      <thead>
-        <tr>
-          <th scope="col"></th>
-          {names.map((name) => (
-            <th scope="col">{name}</th>
           ))}
-        </tr>
-      </thead>
-      <tbody>
-        {STAGES.map(([stage, label]) => (
+        </tbody>
+      </table>
+      <p class="note">
+        These numbers come from <a href={`${REPO}/blob/main/bench/results.json`}>one file</a> that
+        only scripts write. The chips were measured on {inWords(results.date)}, on an {machine.cpu}{" "}
+        with Node {machine.node} and version <code>{results.commit}</code> of the engine.
+      </p>
+    </More>
+    <More title="What was checked" note="all numbers" id="numbers-checks">
+      <p>
+        A separate part of the engine compares the finished drawing with the design. No outside tool
+        has looked at these chips yet, so the most important checks have not run.
+      </p>
+      <table>
+        <thead>
           <tr>
-            <th scope="row">{label}</th>
-            {designs.map(({ runtime_ms }) => (
-              <td>{range(runtime_ms[stage])}</td>
+            <th scope="col"></th>
+            {names.map((name) => (
+              <th scope="col">{name}</th>
             ))}
           </tr>
-        ))}
-      </tbody>
-    </table>
-
-    <h2 id="shot">How smoothly the opening shot plays</h2>
-    <p>
-      On the start page, a chip builds itself in 3D. The table shows the time from one picture to
-      the next, not how long it takes to draw one. A screen with 60 pictures per second shows one
-      every {number(1000 / 60)} ms, so the time cannot get much shorter than that. Measured on{" "}
-      {inWords(shot.date)} on an {shot.machine.cpu}, with pictures of {number(shot.width)} ×{" "}
-      {number(shot.height)} points and version <code>{shot.commit}</code>. Nobody has measured it on
-      a phone yet.
-    </p>
-    <table class="numbers">
-      <thead>
-        <tr>
-          <th scope="col">Milliseconds from picture to picture</th>
-          <th scope="col">median</th>
-          <th scope="col">19 of 20 at most</th>
-          <th scope="col">pictures</th>
-        </tr>
-      </thead>
-      <tbody>
-        {shot.browsers.map((browser) => (
-          <tr>
-            <th scope="row">
-              {nameFor(BROWSERS, browser.name)} {browser.version}
-            </th>
-            <td>{number(browser.median_ms)}</td>
-            <td>{number(browser.nineteen_of_twenty_ms)}</td>
-            <td>{number(browser.pictures)}</td>
-          </tr>
-        ))}
-      </tbody>
-    </table>
-
-    <h2 id="tools">Compared with professional tools</h2>
-    <p>
-      Nobody has done this yet. It is planned, and the numbers will also show where a tool does
-      better.
-    </p>
-    <table>
-      <thead>
-        <tr>
-          <th scope="col"></th>
-          {names.map((name) => (
-            <th scope="col">{name}</th>
+        </thead>
+        <tbody>
+          {Object.keys(designs[0].checks).map((id) => (
+            <tr>
+              <th scope="row">{nameFor(CHECKS, id)}</th>
+              {designs.map(({ checks }) => (
+                <td data-status={checks[id as keyof typeof checks]}>
+                  {checks[id as keyof typeof checks]}
+                </td>
+              ))}
+            </tr>
           ))}
-        </tr>
-      </thead>
-      <tbody>
-        {Object.keys(designs[0].tools).map((id) => (
+        </tbody>
+      </table>
+    </More>
+    <More title="Many seeds" note="all numbers" id="numbers-seeds">
+      <p>
+        The gates start at random places, so every seed gives another chip. This is how much the
+        numbers differ between seeds.
+      </p>
+      {designs.map((entry, i) => (
+        <>
+          <h3>
+            {names[i]}, seeds {entry.seeds.first} to {entry.seeds.last}
+          </h3>
+          <table class="numbers">
+            <thead>
+              <tr>
+                <th scope="col" />
+                <th scope="col">lowest</th>
+                <th scope="col">median</th>
+                <th scope="col">highest</th>
+              </tr>
+            </thead>
+            <tbody>
+              {seeds.map(([label, key]) => {
+                const { low, median, high } = spreadOf(entry, key);
+                return (
+                  <tr>
+                    <th scope="row">{label}</th>
+                    <td>{number(low)}</td>
+                    <td>{number(median)}</td>
+                    <td>{number(high)}</td>
+                  </tr>
+                );
+              })}
+            </tbody>
+          </table>
+          <p class="note">
+            Chips with a failed check: {number(entry.seeds.with_a_failed_check)} of{" "}
+            {number(entry.seeds.last - entry.seeds.first + 1)}.
+          </p>
+        </>
+      ))}
+    </More>
+    <More title="Time" note="all numbers" id="numbers-time">
+      <p>
+        In milliseconds: the median, and in parentheses the fastest and the slowest of{" "}
+        {designs[0].runtime_runs} runs for the adder and {designs[1].runtime_runs} for the
+        multiplier. Your device will differ. The <a href={address("studio/")}>studio</a> shows its
+        times.
+      </p>
+      <table class="numbers">
+        <thead>
           <tr>
-            <th scope="row">{nameFor(TOOLS, id)}</th>
-            {designs.map(({ tools }) => (
-              <td>{number(tools[id as keyof typeof tools])}</td>
+            <th scope="col"></th>
+            {names.map((name) => (
+              <th scope="col">{name}</th>
             ))}
           </tr>
-        ))}
-      </tbody>
-    </table>
-
-    <h2 id="math">Why the engine has its own math functions</h2>
-    <p>
-      JavaScript's own <code>Math.exp</code> and its relatives may differ in their last digit from
-      one browser to the next, and one different digit is enough for a different chip. On{" "}
-      {inWords(math.date)}, {total} of {number(math.inputs)} inputs did not give the same result in
-      Node, Chromium, Firefox and WebKit.
-    </p>
-    <table class="numbers">
-      <thead>
-        <tr>
-          <th scope="col">Function</th>
-          <th scope="col">inputs</th>
-          <th scope="col">different</th>
-        </tr>
-      </thead>
-      <tbody>
-        {Object.entries(math.functions).map(([name, { inputs, different }]) => (
+        </thead>
+        <tbody>
+          {STAGES.map(([stage, label]) => (
+            <tr>
+              <th scope="row">{label}</th>
+              {designs.map(({ runtime_ms }) => (
+                <td>{range(runtime_ms[stage])}</td>
+              ))}
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </More>
+    <More title="The 3D view on the start page" note="all numbers" id="numbers-shot">
+      <p>
+        The table shows the time from one picture to the next, not how long it takes to draw one. A
+        screen with 60 pictures per second shows one every {number(1000 / 60)} ms, so the time
+        cannot get much shorter than that. Measured on {inWords(shot.date)} on an {shot.machine.cpu}
+        , with pictures of {number(shot.width)} × {number(shot.height)} points and version{" "}
+        <code>{shot.commit}</code>.
+      </p>
+      <table class="numbers">
+        <thead>
           <tr>
-            <th scope="row">
-              <code>Math.{name}</code>
-            </th>
-            <td>{number(inputs)}</td>
-            <td>{number(different)}</td>
+            <th scope="col">Milliseconds from picture to picture</th>
+            <th scope="col">median</th>
+            <th scope="col">19 of 20 at most</th>
+            <th scope="col">pictures</th>
           </tr>
-        ))}
-      </tbody>
-    </table>
-  </article>
+        </thead>
+        <tbody>
+          {shot.browsers.map((browser) => (
+            <tr>
+              <th scope="row">
+                {nameFor(BROWSERS, browser.name)} {browser.version}
+              </th>
+              <td>{number(browser.median_ms)}</td>
+              <td>{number(browser.nineteen_of_twenty_ms)}</td>
+              <td>{number(browser.pictures)}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </More>
+    <More title="Math functions" note="all numbers" id="numbers-math">
+      <p>
+        JavaScript's own <code>Math.exp</code> and its relatives may differ in their last digit from
+        one browser to the next, and one different digit is enough for a different chip. On{" "}
+        {inWords(math.date)}, {number(math.different)} of {number(math.inputs)} inputs did not give
+        the same result in Node, Chromium, Firefox and WebKit. With the engine's own functions, all
+        four build the same chips.
+      </p>
+      <table class="numbers">
+        <thead>
+          <tr>
+            <th scope="col">Function</th>
+            <th scope="col">inputs</th>
+            <th scope="col">different</th>
+          </tr>
+        </thead>
+        <tbody>
+          {Object.entries(math.functions).map(([name, { inputs, different }]) => (
+            <tr>
+              <th scope="row">
+                <code>Math.{name}</code>
+              </th>
+              <td>{number(inputs)}</td>
+              <td>{number(different)}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </More>
+  </section>
+
+  <dialog id="open" aria-labelledby="open-title">
+    <div class="opened">
+      <canvas id="large" role="img" aria-label="The chip"></canvas>
+      <div class="facts">
+        <h2 id="open-title"></h2>
+        <dl id="facts"></dl>
+        <a class="button" id="to-studio" href={address("studio/")}>
+          Open in the studio
+        </a>
+        <button id="close" type="button">
+          Close
+        </button>
+      </div>
+    </div>
+  </dialog>
 </Page>
+
+<script>
+  import "../../results/page.ts";
+</script>

@@ -90,3 +90,109 @@
 .still .met1 .knot-core {
   stroke: var(--background);
 }
+
+/* --- Before any wire exists: loose threads, marked gates, the box around a net, and the cooling */
+
+.still .loose {
+  fill: none;
+  stroke: var(--text);
+  stroke-width: 6px;
+  opacity: 0.6;
+}
+.still .ends {
+  fill: none;
+  stroke: var(--text);
+  stroke-width: 20px;
+  stroke-linecap: round;
+}
+.still .marked {
+  fill: none;
+  stroke: var(--there);
+  stroke-width: 12px;
+}
+.still .box {
+  fill: var(--there);
+  fill-opacity: 0.09;
+  stroke: var(--there);
+  stroke-width: 6px;
+  stroke-dasharray: 8 22;
+}
+/* The half of the way around that counts: one width and one height. */
+.still .half {
+  fill: none;
+  stroke: var(--there);
+  stroke-width: 16px;
+  stroke-linejoin: round;
+}
+.still circle {
+  fill: var(--text);
+}
+.cooling .area {
+  fill: var(--rail);
+}
+.cooling .line {
+  fill: none;
+  stroke: var(--hot);
+  stroke-width: 3px;
+}
+.still.cooling text {
+  font-size: 20px;
+  text-anchor: start;
+}
+.still.cooling .end {
+  text-anchor: end;
+}
+
+/* --- The pictures along the road from code to a finished chip */
+
+/* What the check looks at: the metal without its colors, and a ring around every pin that it reaches. */
+.still .plain {
+  fill: none;
+  stroke: var(--thread);
+  stroke-width: 14px;
+  stroke-linecap: round;
+}
+.still .reached {
+  fill: none;
+  stroke: var(--text);
+  stroke-width: 62px;
+  stroke-linecap: round;
+}
+.still .inside {
+  fill: none;
+  stroke: var(--ground);
+  stroke-width: 34px;
+  stroke-linecap: round;
+}
+/* A net at 0 is dark, and one at 1 has a light core. */
+.still .zero {
+  opacity: 0.38;
+}
+.still .core {
+  stroke: var(--text);
+  stroke-width: calc(0.42 * var(--wide));
+}
+
+/* --- Small pictures that lead to other pages */
+
+.still .thin {
+  stroke: var(--color);
+  stroke-width: 34px;
+}
+.still .plate {
+  fill: var(--ground);
+}
+.still .patches {
+  fill: var(--patch);
+  stroke: var(--thread);
+  stroke-width: 0.8px;
+}
+.still .post {
+  fill: none;
+  stroke: #8d8879;
+  stroke-width: 1.8px;
+}
+.still .side {
+  stroke: var(--color);
+  stroke-width: 4px;
+}

@@ -1,7 +1,7 @@
 /** The colors of a chip and its cloth, taken from the style sheet, so that all pages look the same. */
 import { color } from "../player/dom.ts";
 import type { ClothColors } from "./cloth.ts";
-import type { ChipColors } from "./draw.ts";
+import type { ChipColors } from "./parts.ts";
 
 const layers = () => ({
   met1: color("--met1"),
@@ -16,6 +16,7 @@ export const chipColors = (): ChipColors => ({
   quiet: color("--thread"),
   dim: color("--dim"),
   pink: color("--pink"),
+  gold: color("--there"),
   ground: color("--ground"),
   rail: color("--rail"),
   patch: color("--patch"),

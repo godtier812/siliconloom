@@ -1,7 +1,5 @@
 ---
 /** The frame around every page: the head, the menu and the footer. */
-import b612License from "../fonts/b612-mono/OFL.txt?url";
-import jostLicense from "../fonts/jost/OFL.txt?url";
 import jost from "../fonts/jost/jost-latin-wght-normal.woff2?url";
 import "../styles/site.css";
 import { address, PAGES } from "./pages.ts";
@@ -63,10 +61,7 @@ const fullTitle = title === "SiliconLoom" ? title : `${title} | SiliconLoom`;
     <footer>
       <slot name="footer" />
       <p>
-        Created by Ashrith Repaka. Fonts: Jost (<a href={jostLicense}>license</a>) and B612 Mono (
-        <a href={b612License}>license</a>). 3D:{" "}
-        <a href={address("three-license.txt")}>Three.js license</a>. Gates:{" "}
-        <a href={address("sky130-license.txt")}>SKY130 license</a>.
+        Created by Ashrith Repaka. <a href={address("licenses/")}>Licenses</a>
       </p>
     </footer>
   </body>
