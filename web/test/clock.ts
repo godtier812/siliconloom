@@ -8,9 +8,9 @@ export async function stopClock(page: Page): Promise<void> {
 }
 
 /**
- * Lets the clock go on until something has ended. Chromium and Firefox draw every picture on the way. GitHub's
- * computers have no graphics card. WebKit only imitates one there, and needs about 30 ms to draw a chip once. So
- * WebKit draws ten pictures for each second. All movements go by the clock, so they end at the same places.
+ * Lets the clock go on until something has ended. Chromium and Firefox draw every picture on the way. On GitHub's
+ * computers, WebKit needs about 30 ms to draw a chip once. So it draws ten pictures for each second. All movements
+ * go by the clock, so they end at the same places.
  */
 export async function letPass(page: Page, milliseconds: number): Promise<void> {
   const isSlow = page.context().browser()!.browserType().name() === "webkit";

@@ -112,6 +112,10 @@ async function misplaced(page: Page, step: string, { gates }: Played) {
   });
 }
 
+// Many tests here ask for pictures faster than any screen shows them.
+test.beforeEach(async ({ page }) => {
+  await page.addInitScript(EXACT_DRAWINGS);
+});
 test.afterEach(({ page }) => {
   expect(problems.get(page) ?? []).toEqual([]);
 });
@@ -255,7 +259,6 @@ test.describe("the five steps show what the recording holds", () => {
     page,
   }) => {
     await page.setViewportSize({ width: 1600, height: 1000 });
-    await page.addInitScript(EXACT_DRAWINGS);
     await openPage(page, PATH);
     await goToStep(page, "result");
     const states = [atRandom(1), stageOf(1, "place").last].map((step) => playedTo(1, step));
