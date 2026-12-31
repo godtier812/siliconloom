@@ -1,6 +1,6 @@
 # Status
 
-Updated December 30, 2026. Current milestone: **M1.5, show, don't tell**. It comes between M1 and M2, and makes the website explain itself with pictures and motion.
+Updated December 31, 2026. M1 and M1.5 are closed. **M2, code to gates**, is next. It is planned, and nothing of it works yet.
 
 ## What works
 
@@ -45,9 +45,11 @@ Nothing that is known. What has not been tested, and what is simplified, is in [
 
 ## Next step
 
-The owner looks at the new pages. If they are approved, the branch `m1.5-show-dont-tell` goes into `main`, and GitHub publishes them. After that comes M2, which is planned. A content security policy for the website is left for later.
+M2 is planned and waits for the owner to start it. A content security policy for the website is left for later.
 
-## M1.5 tasks
+## M1.5, closed
+
+The owner closed M1.5 on December 31, 2026. It came between M1 and M2, and made the website explain itself with pictures and motion.
 
 - [x] Take the limits, the credits and everything "not built yet" or "not measured yet" off the website
 - [x] The page about placement, as a story with one chip
@@ -56,7 +58,7 @@ The owner looks at the new pages. If they are approved, the branch `m1.5-show-do
 - [x] About 40 words for each part, on all pages
 - [x] A sharp 3D view on phones in low-power mode
 - [x] Ideas to decide on after M6, and more time for the five slowest tests
-- [ ] The owner's approval, and the merge into `main`
+- [x] The owner's approval, and the merge into `main`
 
 ## M1, closed
 
