@@ -22,6 +22,14 @@ export async function openPage(page: Page, path: string): Promise<void> {
   await page.locator("html[data-ready]").waitFor();
 }
 
+/**
+ * Lets everything on an open page show at once instead of fading in. A browser does not count what is still
+ * invisible. So on a fast computer, a test could look before a text is there, and would miss it.
+ */
+export async function withoutFading(page: Page): Promise<void> {
+  await page.addStyleTag({ content: "* { transition: none !important }" });
+}
+
 /** The texts of all script files that the page has loaded. */
 export async function scriptsOf(page: Page): Promise<string[]> {
   const addresses = await page.evaluate(() =>

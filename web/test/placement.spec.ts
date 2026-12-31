@@ -10,7 +10,7 @@ import { roomAround } from "../src/algorithms/story.ts";
 import { cameraFor } from "../src/chip/moving.ts";
 import { chipFor, type Played, playedTo, stageOf } from "./chip-played.ts";
 import { letPass, lookOften, stopClock } from "./clock.ts";
-import { EXACT_DRAWINGS, goTo, openPage, problems } from "./open.ts";
+import { EXACT_DRAWINGS, goTo, openPage, problems, withoutFading } from "./open.ts";
 import { colorsAt } from "./pixels.ts";
 
 const PATH = "algorithms/placement/";
@@ -407,6 +407,7 @@ for (const [name, size] of [
     await page.setViewportSize(size);
     await stopClock(page);
     await openPage(page, PATH);
+    await withoutFading(page);
     const look = () =>
       page.evaluate(() => {
         const isSeen = (element: Element) =>
@@ -441,6 +442,8 @@ for (const [name, size] of [
               return top < 0 || bottom > innerHeight;
             })
             .map(start),
+          /** Those that do not show, so nothing above has compared them. */
+          unseen: own.filter((part) => part.checkVisibility() && !isSeen(part)).map(start),
         };
       });
     // Whatever the screen, the picture stays large enough to see something in it.
@@ -460,8 +463,9 @@ for (const [name, size] of [
       }, top);
       const where = `scrolled by ${Math.round(top)}`;
       await lookOften(page, 900, async () => {
-        const { step, isHeat, overlaps, hidden } = await look();
+        const { step, isHeat, overlaps, hidden, unseen } = await look();
         expect(overlaps, where).toEqual([]);
+        expect(unseen, where).toEqual([]);
         // The texts and the buttons of a step are inside the window, once the menu has scrolled away.
         if (top > 80) expect(hidden, where).toEqual([]);
         // The thermometer shows only in the steps that use it.

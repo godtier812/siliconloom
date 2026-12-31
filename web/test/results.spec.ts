@@ -3,7 +3,7 @@ import { expect, type Page, test } from "playwright/test";
 import results from "../../bench/results.json" with { type: "json" };
 import type { SmallChip, WallNews } from "../src/results/small.ts";
 import { chipFor } from "./chip-played.ts";
-import { openPage, problems } from "./open.ts";
+import { openPage, problems, withoutFading } from "./open.ts";
 
 const PATH = "results/";
 const SEEDS = Array.from({ length: 100 }, (_, i) => i + 1);
@@ -409,6 +409,7 @@ for (const [name, size] of [
     await page.emulateMedia({ reducedMotion: "reduce" });
     await page.setViewportSize(size);
     await openBuilt(page);
+    await withoutFading(page);
     // Whatever the screen, the picture stays large enough to see something in it.
     const box = (await page.locator("#wall").boundingBox())!;
     expect(Math.min(box.width, box.height)).toBeGreaterThan(
@@ -460,17 +461,21 @@ for (const [name, size] of [
             if (!isApart) overlaps.push(`${element.textContent} and ${other.textContent}`);
           }
         }
-        const hidden = [...document.querySelectorAll(".card.on > :not(.still)")].filter((part) => {
+        const own = [...document.querySelectorAll(".card.on > :not(.still)")];
+        const hidden = own.filter((part) => {
           const { top, bottom } = part.getBoundingClientRect();
           return top < 0 || bottom > innerHeight;
         });
+        const unseen = own.filter((part) => part.checkVisibility() && !isSeen(part));
         return {
           overlaps,
           hidden: hidden.map((part) => part.outerHTML.slice(0, 40)),
+          unseen: unseen.map((part) => part.outerHTML.slice(0, 40)), // so nothing has compared them
           step: document.querySelector<HTMLElement>("#story")!.dataset["step"]!,
         };
       }, top);
       expect(found.overlaps, `scrolled by ${Math.round(top)}, ${found.step}`).toEqual([]);
+      expect(found.unseen, `scrolled by ${Math.round(top)}, ${found.step}`).toEqual([]);
       if (top > 80) expect(found.hidden, `scrolled by ${Math.round(top)}`).toEqual([]);
       seen.add(found.step);
     }
