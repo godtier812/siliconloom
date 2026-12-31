@@ -8,7 +8,8 @@ export const problems = new WeakMap<Page, string[]>();
 export async function goTo(page: Page, path: string): Promise<void> {
   const list: string[] = [];
   problems.set(page, list);
-  page.on("pageerror", (error) => list.push(error.message));
+  // With the stack, which says whether a script of the page has failed or the tool that drives the page.
+  page.on("pageerror", (error) => list.push(`${error.message}\n${error.stack}`));
   page.on("console", (message) => message.type() === "error" && list.push(message.text()));
   page.on("requestfailed", (request) => list.push(`failed: ${request.url()}`));
   await page.goto(path);
