@@ -42,9 +42,10 @@ export async function scriptsOf(page: Page): Promise<string[]> {
 }
 
 /**
- * Runs in the page before its own scripts, for tests that compare drawings pixel by pixel. Then the browser makes
- * them for reading, without the graphics card. On GitHub's computers, WebKit only imitates such a card, and it
- * smooths an edge a little differently when it draws the same shape again.
+ * Runs in the page before its own scripts. Then the browser draws on every canvas without the graphics card. On
+ * GitHub's computers, WebKit only imitates such a card. It smooths an edge a little differently when it draws the
+ * same shape again, which matters to tests that compare drawings pixel by pixel. And it falls behind when a test
+ * asks for many pictures in a row. Then the whole page can stand still for five seconds.
  */
 export const EXACT_DRAWINGS = () => {
   const own = HTMLCanvasElement.prototype;

@@ -4,7 +4,7 @@ import { viewOf, FLOORS } from "../src/about/tilt.ts";
 import { cameraAt } from "../src/about/weave.ts";
 import { chipFor } from "./chip-played.ts";
 import { letPass, stopClock } from "./clock.ts";
-import { goTo, openPage, problems } from "./open.ts";
+import { EXACT_DRAWINGS, goTo, openPage, problems } from "./open.ts";
 import { colorsAt, countColor } from "./pixels.ts";
 
 const PATH = "about/";
@@ -38,6 +38,10 @@ function isCovered(layer: string, x: number, y: number): boolean {
   );
 }
 
+// Some tests here ask for pictures faster than any screen shows them.
+test.beforeEach(async ({ page }) => {
+  await page.addInitScript(EXACT_DRAWINGS);
+});
 test.afterEach(({ page }) => {
   expect(problems.get(page) ?? []).toEqual([]);
 });
